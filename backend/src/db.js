@@ -677,6 +677,7 @@ function ensureShape(target) {
   if (!target || typeof target !== 'object') return target;
   if (!Array.isArray(target.kyc) || target.kyc.length === 0) target.kyc = seed().kyc;
   if (!Array.isArray(target.community) || target.community.length === 0) target.community = seed().community;
+  if (!Array.isArray(target.payouts)) target.payouts = [];
   if (!target.counters || typeof target.counters !== 'object') target.counters = {};
   if (!target.counters.kyc) target.counters.kyc = target.kyc.length;
   if (!target.counters.community) target.counters.community = target.community.length;
@@ -695,7 +696,22 @@ function ensureShape(target) {
       if (!u.signupSource) u.signupSource = u.role === 'admin' ? 'seed' : 'web';
       if (u.suspendedUntil === undefined) u.suspendedUntil = null;
       if (u.banReason === undefined) u.banReason = '';
-      if (u.lastLoginAt === undefined) u.lastLoginAt = null;
+      if (u.lastLoginAt === undefined || u.lastLoginAt === null) u.lastLoginAt = u.createdAt || null;
+      if (!u.loginCount) u.loginCount = u.lastLoginAt ? 1 : 0;
+    }
+  }
+  if (!Array.isArray(target.logins)) {
+    target.logins = [];
+    for (const u of target.users || []) {
+      if (u.lastLoginAt) {
+        target.logins.push({
+          id: `lgn_seed_${u.id}`,
+          userId: u.id,
+          role: u.role,
+          source: u.signupSource || 'web',
+          at: u.lastLoginAt,
+        });
+      }
     }
   }
   return target;

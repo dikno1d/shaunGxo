@@ -32,7 +32,11 @@ A prebuilt APK is committed at `../apk/BioPulse-Shaun-release.apk`.
 
 New members create their account in the app. The seeded member demo is
 `demo@biopulse.earth / Demo@123`; the admin account
-(`admin@biopulse.earth / Admin@123`) is for the web control room only.
+(`admin@biopulse.earth / Admin@123`) is for the operator-only web control room
+(users and merchants are rejected there).
+
+The app bundles Manrope (body) and Sora (display) fonts and uses an indigo/cyan
+theme; the server address is baked in and cannot be edited in the UI.
 
 ## Structure
 

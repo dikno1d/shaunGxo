@@ -43,8 +43,15 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
-      body: Center(
+      body: Container(
+        decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF0B1020), Color(0xFF1E1B4B), Color(0xFF312E81)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -61,9 +68,10 @@ class _Splash extends StatelessWidget {
             const Text(
               'BioPulse',
               style: TextStyle(
+                fontFamily: AppTheme.fontDisplay,
                 color: Colors.white,
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 letterSpacing: -0.6,
               ),
             ),
@@ -71,6 +79,7 @@ class _Splash extends StatelessWidget {
             const Text(
               'VERIFIED IMPACT LEDGER',
               style: TextStyle(
+                fontFamily: AppTheme.fontBody,
                 color: AppColors.mint,
                 fontSize: 10.5,
                 fontWeight: FontWeight.w700,
@@ -85,6 +94,7 @@ class _Splash extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

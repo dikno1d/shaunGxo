@@ -13,6 +13,10 @@ function buildStats() {
   const users = db.users;
   const actions = db.actions;
   const verified = actions.filter((a) => a.status === 'verified');
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const logins = Array.isArray(db.logins) ? db.logins : [];
+  const weekAgo = Date.now() - 7 * 86400000;
+  const loggedIn = (u) => Boolean(u.lastLoginAt);
   const totalCo2e = round(
     verified.reduce((s, a) => s + toNum(a.co2eKg), 0),
     2
@@ -47,6 +51,16 @@ function buildStats() {
       kycPending: users.filter((u) => u.kycStatus === 'pending').length,
       newToday: users.filter((u) => String(u.createdAt).slice(0, 10) === new Date().toISOString().slice(0, 10)).length,
       new7d: users.filter((u) => new Date(u.createdAt).getTime() >= Date.now() - 7 * 86400000).length,
+      loggedInTotal: users.filter(loggedIn).length,
+      loggedInToday: users.filter((u) => String(u.lastLoginAt || '').slice(0, 10) === todayKey).length,
+      loggedIn7d: users.filter((u) => loggedIn(u) && new Date(u.lastLoginAt).getTime() >= weekAgo).length,
+    },
+    logins: {
+      events: logins.length,
+      today: logins.filter((l) => String(l.at).slice(0, 10) === todayKey).length,
+      last7d: logins.filter((l) => new Date(l.at).getTime() >= weekAgo).length,
+      uniqueToday: new Set(logins.filter((l) => String(l.at).slice(0, 10) === todayKey).map((l) => l.userId)).size,
+      unique7d: new Set(logins.filter((l) => new Date(l.at).getTime() >= weekAgo).map((l) => l.userId)).size,
     },
     actions: {
       total: actions.length,
@@ -67,6 +81,7 @@ function buildStats() {
           .reduce((s, l) => s + Math.abs(toNum(l.amountVics)), 0),
         2
       ),
+      vicsCirculating: round(users.reduce((s, u) => s + toNum(u.vicsBalance), 0), 2),
     },
     sponsors: sponsorCapacity(),
     projects: {
@@ -94,6 +109,16 @@ function buildStats() {
       posts: db.community.length,
       comments: db.community.reduce((s, p) => s + (p.comments || []).length, 0),
       likes: db.community.reduce((s, p) => s + (p.likes || []).length, 0),
+    },
+    payouts: {
+      count: (db.payouts || []).length,
+      vics: round((db.payouts || []).reduce((s, p) => s + toNum(p.vics), 0), 2),
+      thisMonth: round(
+        (db.payouts || [])
+          .filter((p) => String(p.createdAt).slice(0, 7) === new Date().toISOString().slice(0, 7))
+          .reduce((s, p) => s + toNum(p.vics), 0),
+        2
+      ),
     },
     daily,
     pathwayCounts,
@@ -430,6 +455,34 @@ router.get('/products', (_req, res) => {
     listings: db.listings.map((l) => ({ ...l, seller: publicUser(findUserById(l.sellerId)) })),
   });
 });
+
+router.post('/products', (req, res) => {
+  const title = str(req.body?.title, 120);
+  const description = str(req.body?.description, 800);
+  const category = str(req.body?.category, 30) || 'biopulse';
+  const priceLocal = clamp(toNum(req.body?.priceLocal, 0), 0, 10_000_000);
+  const vicsBonus = clamp(toNum(req.body?.vicsBonus, 0), 0, 100);
+  if (title.length < 3) return res.status(400).json({ error: 'Product title is too short' });
+  const image = typeof req.body?.image === 'string' && req.body.image.length < 400000 ? req.body.image : '';
+  const listing = {
+    id: nextId('lst'),
+    sellerId: req.user.id,
+    title,
+    description,
+    category,
+    priceLocal: round(priceLocal, 2),
+    vicsBonus: round(vicsBonus, 2),
+    image,
+    status: 'active',
+    source: 'biopulse',
+    createdAt: new Date().toISOString(),
+  };
+  db.listings.unshift(listing);
+  audit(req.user.id, 'product.create', `Added product ${title}`);
+  save();
+  res.status(201).json({ listing: { ...listing, seller: publicUser(req.user) } });
+});
+
 router.patch('/products/:id', updateListing);
 router.patch('/listings/:id', updateListing);
 
@@ -473,9 +526,16 @@ router.post('/kyc/:id/reject', (req, res) => kycDecision(req, res, 'rejected'));
 router.get('/signups', (req, res) => {
   const days = clamp(toNum(req.query.days, 30), 7, 90);
   const keys = lastNDays(days);
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const weekAgo = Date.now() - 7 * 86400000;
+  const logins = Array.isArray(db.logins) ? db.logins : [];
   const daily = keys.map((day) => ({
     day,
     count: db.users.filter((u) => String(u.createdAt).slice(0, 10) === day).length,
+  }));
+  const loginDaily = keys.map((day) => ({
+    day,
+    count: logins.filter((l) => String(l.at).slice(0, 10) === day).length,
   }));
   const sources = {};
   for (const u of db.users) {
@@ -495,6 +555,7 @@ router.get('/signups', (req, res) => {
     });
   res.json({
     daily,
+    loginDaily,
     sources,
     recent,
     totals: {
@@ -504,8 +565,90 @@ router.get('/signups', (req, res) => {
       kycPending: db.users.filter((u) => u.kycStatus === 'pending').length,
       banned: db.users.filter((u) => u.status === 'banned').length,
       suspended: db.users.filter((u) => u.status === 'suspended').length,
+      loggedInEver: db.users.filter((u) => Boolean(u.lastLoginAt)).length,
+      loggedInToday: db.users.filter((u) => String(u.lastLoginAt || '').slice(0, 10) === todayKey).length,
+      loggedIn7d: db.users.filter((u) => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= weekAgo).length,
+      loginEventsToday: logins.filter((l) => String(l.at).slice(0, 10) === todayKey).length,
+      loginEvents7d: logins.filter((l) => new Date(l.at).getTime() >= weekAgo).length,
     },
   });
+});
+
+router.get('/logins', (req, res) => {
+  const days = clamp(toNum(req.query.days, 30), 7, 90);
+  const logins = Array.isArray(db.logins) ? db.logins : [];
+  const keys = lastNDays(days);
+  const daily = keys.map((day) => ({
+    day,
+    count: logins.filter((l) => String(l.at).slice(0, 10) === day).length,
+  }));
+  const events = [...logins]
+    .sort((a, b) => new Date(b.at) - new Date(a.at))
+    .slice(0, 120)
+    .map((l) => ({ ...l, user: publicUser(findUserById(l.userId)) }));
+  res.json({ daily, events });
+});
+
+router.get('/payouts', (_req, res) => {
+  const payouts = (db.payouts || [])
+    .slice()
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map((p) => ({ ...p, user: publicUser(findUserById(p.userId)) }));
+  res.json({
+    payouts,
+    totals: {
+      count: payouts.length,
+      vics: round(payouts.reduce((s, p) => s + toNum(p.vics), 0), 2),
+      thisMonth: round(
+        payouts
+          .filter((p) => String(p.createdAt).slice(0, 7) === new Date().toISOString().slice(0, 7))
+          .reduce((s, p) => s + toNum(p.vics), 0),
+        2
+      ),
+    },
+  });
+});
+
+router.post('/payouts', (req, res) => {
+  const user = findUserById(str(req.body?.userId, 40));
+  if (!user) return res.status(404).json({ error: 'Member not found' });
+  if (user.role === 'admin') return res.status(400).json({ error: 'Payouts go to members, not operators' });
+  if (user.status !== 'active') {
+    return res.status(400).json({ error: 'Member is restricted. Reactivate the account first.' });
+  }
+  const vics = round(toNum(req.body?.vics, 0), 2);
+  if (!(vics > 0)) return res.status(400).json({ error: 'Payout amount must be positive' });
+  const methods = ['instant_wallet', 'upi', 'bank', 'cash'];
+  const method = methods.includes(str(req.body?.method, 30)) ? str(req.body?.method, 30) : 'instant_wallet';
+  const note = str(req.body?.note, 240) || 'Operator payout';
+  const payout = {
+    id: nextId('pay'),
+    userId: user.id,
+    vics,
+    method,
+    note,
+    status: 'paid',
+    actorId: req.user.id,
+    createdAt: new Date().toISOString(),
+  };
+  try {
+    const entry = mintVics({
+      user,
+      vics,
+      co2eKg: 0,
+      referenceType: 'payout',
+      referenceId: payout.id,
+      note,
+      actorId: req.user.id,
+    });
+    payout.ledgerId = entry.id;
+    db.payouts.unshift(payout);
+    audit(req.user.id, 'payout.issue', `${vics} VIC paid to ${user.email} (${method})`);
+    save();
+    res.status(201).json({ payout: { ...payout, user: publicUser(user) }, balance: user.vicsBalance });
+  } catch (err) {
+    res.status(400).json({ error: err.message, code: err.code });
+  }
 });
 
 router.get('/token-flow', (req, res) => {

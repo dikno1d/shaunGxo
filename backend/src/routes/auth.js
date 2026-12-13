@@ -10,6 +10,21 @@ const router = Router();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function recordLogin(user, source) {
+  const at = new Date().toISOString();
+  user.lastLoginAt = at;
+  user.loginCount = Number(user.loginCount || 0) + 1;
+  if (!Array.isArray(db.logins)) db.logins = [];
+  db.logins.push({
+    id: nextId('lgn'),
+    userId: user.id,
+    role: user.role,
+    source: source || 'app',
+    at,
+  });
+  if (db.logins.length > 3000) db.logins.splice(0, db.logins.length - 3000);
+}
+
 router.post('/register', (req, res) => {
   const limiter = rateLimit(`register:${req.ip}`, 10, 60 * 60 * 1000);
   if (!limiter.ok) return res.status(429).json({ error: 'Too many registrations from this IP. Try later.' });
@@ -42,9 +57,11 @@ router.post('/register', (req, res) => {
     suspendedUntil: null,
     banReason: '',
     lastLoginAt: new Date().toISOString(),
+    loginCount: 0,
     createdAt: new Date().toISOString(),
   };
   db.users.push(user);
+  recordLogin(user, user.signupSource);
   audit(user.id, 'user.register', `New ${role} account: ${email}`);
   save();
   res.status(201).json({ token: signToken(user), user: publicUser(user) });
@@ -56,9 +73,15 @@ router.post('/login', (req, res) => {
 
   const email = str(req.body?.email, 160).toLowerCase();
   const password = String(req.body?.password || '');
+  const scope = str(req.body?.scope, 20);
   const user = findUserByEmail(email);
   if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
     return res.status(401).json({ error: 'Invalid email or password' });
+  }
+  if (scope === 'admin' && user.role !== 'admin') {
+    return res.status(403).json({
+      error: 'This portal is for BioPulse operators only. Member accounts sign in on the mobile app.',
+    });
   }
   if (user.status === 'suspended' && user.suspendedUntil && new Date(user.suspendedUntil) <= new Date()) {
     user.status = 'active';
@@ -69,7 +92,7 @@ router.post('/login', (req, res) => {
     const code = user.status === 'banned' ? 'ACCOUNT_BANNED' : 'ACCOUNT_SUSPENDED';
     return res.status(403).json({ error: blocked, code, suspendedUntil: user.suspendedUntil || null });
   }
-  user.lastLoginAt = new Date().toISOString();
+  recordLogin(user, str(req.body?.source, 20) || 'web');
   save();
   res.json({ token: signToken(user), user: publicUser(user) });
 });

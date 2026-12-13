@@ -190,7 +190,9 @@ class _MarketScreenState extends State<MarketScreen> {
                 ? 'Your listing'
                 : !active
                     ? 'Not available'
-                    : 'Buy · ${fmtVic(numOf(listing['priceLocal']))} local',
+                    : strOf(listing['source']) == 'biopulse'
+                        ? 'Claim offer · ${fmtVic(numOf(listing['priceLocal']))} local'
+                        : 'Buy · ${fmtVic(numOf(listing['priceLocal']))} local',
             icon: own ? Icons.sell_outlined : Icons.shopping_bag_outlined,
             onPressed: own || !active
                 ? null
@@ -200,7 +202,11 @@ class _MarketScreenState extends State<MarketScreen> {
                       Navigator.pop(context);
                       showSnack(
                         context,
-                        ok ? 'Purchase confirmed. VIC bonus minted to the seller.' : (state.error ?? 'Purchase failed'),
+                        ok
+                            ? strOf(listing['source']) == 'biopulse'
+                                ? 'Offer claimed. VIC bonus minted to the seller.'
+                                : 'Purchase confirmed. VIC bonus minted to the seller.'
+                            : (state.error ?? 'Purchase failed'),
                       );
                     }
                   },

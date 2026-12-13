@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, publicAIConfig, APP_DIR } from './config.js';
 import { db, initPersistence, persistenceStatus } from './db.js';
+import { authRequired } from './auth.js';
 import { sponsorCapacity } from './economics.js';
 import { fetchClimateContext } from './satellite.js';
 import { round } from './util.js';
@@ -82,7 +83,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/marketplace', marketplaceRoutes);
 app.use('/api/kyc', kycRoutes);
 app.use('/api/community', communityRoutes);
-app.use('/api/admin', adminRoutes);
+app.use('/api/admin', authRequired, adminRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
 

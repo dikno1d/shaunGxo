@@ -23,7 +23,9 @@ const TABS = [
   ['actions', 'Action queue'],
   ['kyc', 'KYC queue'],
   ['signups', 'Signups'],
-  ['users', 'Users'],
+  ['logins', 'Logins'],
+  ['users', 'Users & bans'],
+  ['payouts', 'Payouts'],
   ['tokens', 'Token flow'],
   ['products', 'Products'],
   ['community', 'Community'],
@@ -95,10 +97,12 @@ async function adminContent(tab) {
     const maxP = Math.max(1, ...Object.values(pcounts));
     return `
       <div class="stat-grid">
-        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Users</div><div class="v">${fmt(stats.users.total)}</div><div class="d">${fmt(stats.users.activeUsers)} active</div></div>
+        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Users</div><div class="v">${fmt(stats.users.total)}</div><div class="d">${fmt(stats.users.loggedInToday)} signed in today</div></div>
+        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Logged in today</div><div class="v">${fmt(stats.logins.uniqueToday)}</div><div class="d">${fmt(stats.logins.today)} events · ${fmt(stats.users.loggedIn7d)} this week</div></div>
         <div class="stat-card"><div class="ic">${icon('check')}</div><div class="k">Verified actions</div><div class="v">${fmt(stats.actions.verified)}</div><div class="d">${fmt(stats.actions.pending)} pending</div></div>
         <div class="stat-card"><div class="ic">${icon('leaf')}</div><div class="k">CO₂e verified</div><div class="v">${fmt(stats.climate.co2eVerified, 1)}</div><div class="d">kilograms</div></div>
-        <div class="stat-card"><div class="ic">${icon('bolt')}</div><div class="k">VICs minted</div><div class="v">${fmt(stats.climate.vicsMinted)}</div><div class="d">${fmt(stats.climate.vicsRedeemed)} redeemed</div></div>
+        <div class="stat-card"><div class="ic">${icon('bolt')}</div><div class="k">Circulating VIC</div><div class="v">${fmtVic(stats.climate.vicsCirculating)}</div><div class="d">${fmtVic(stats.climate.vicsMinted)} minted · ${fmtVic(stats.climate.vicsRedeemed)} redeemed</div></div>
+        <div class="stat-card"><div class="ic">${icon('money')}</div><div class="k">Payouts issued</div><div class="v">${fmtVic(stats.payouts.vics)}</div><div class="d">${fmt(stats.payouts.count)} payout(s) · ${fmtVic(stats.payouts.thisMonth)} this month</div></div>
         <div class="stat-card"><div class="ic">${icon('money')}</div><div class="k">Sponsor available</div><div class="v">${fmt(stats.sponsors.available)}</div><div class="d">VIC capacity</div></div>
         <div class="stat-card"><div class="ic">${icon('tree')}</div><div class="k">Projects at risk</div><div class="v">${fmt(stats.projects.atRisk)}</div><div class="d">${fmt(stats.projects.total)} total sites</div></div>
       </div>
@@ -193,7 +197,7 @@ async function adminContent(tab) {
         <div class="section-title"><h2>Users &amp; roles</h2><span class="hint">${users.length} accounts</span></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Trust</th><th>Actions</th><th></th></tr></thead>
+            <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Trust</th><th>Actions</th><th>Logins</th><th>Last seen</th><th></th></tr></thead>
             <tbody>
               ${users
                 .map(
@@ -207,6 +211,8 @@ async function adminContent(tab) {
                     <td>${statusPill(u.status)}</td>
                     <td><input class="input" type="number" min="0" max="100" value="${u.trustScore}" data-trust="${u.id}" style="width:76px;padding:7px 9px;font-size:12px" /></td>
                     <td class="small muted">${u.verifiedCount}/${u.actionCount}</td>
+                    <td class="mono small">${fmt(u.loginCount || 0)}</td>
+                    <td class="small muted">${u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'never'}</td>
                     <td><button class="btn small ${u.status === 'active' ? 'danger' : 'ghost'}" data-suspend="${u.id}" data-status="${u.status}">${u.status === 'active' ? 'Suspend' : 'Reactivate'}</button></td>
                   </tr>`
                 )
@@ -283,8 +289,10 @@ async function adminContent(tab) {
       <div class="stat-grid" style="margin-bottom:16px">
         <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Total members</div><div class="v">${fmt(totals.total)}</div><div class="d">${fmt(totals.last7)} joined in 7d</div></div>
         <div class="stat-card"><div class="ic">${icon('plus')}</div><div class="k">Today</div><div class="v">${fmt(totals.today)}</div><div class="d">new signups</div></div>
+        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Logged in 7d</div><div class="v">${fmt(totals.loggedIn7d)}</div><div class="d">${fmt(totals.loggedInToday)} today · ${fmt(totals.loggedInEver)} ever</div></div>
         <div class="stat-card"><div class="ic">${icon('admin')}</div><div class="k">KYC pending</div><div class="v">${fmt(totals.kycPending)}</div><div class="d">awaiting review</div></div>
         <div class="stat-card"><div class="ic">${icon('x')}</div><div class="k">Restricted</div><div class="v">${fmt(totals.banned)}</div><div class="d">${fmt(totals.suspended)} suspended</div></div>
+        <div class="stat-card"><div class="ic">${icon('bolt')}</div><div class="k">Login events 7d</div><div class="v">${fmt(totals.loginEvents7d)}</div><div class="d">${fmt(totals.loginEventsToday)} today</div></div>
       </div>
       <div class="card" style="margin-bottom:16px">
         <div class="section-title"><h2>Signups · last 21 days</h2><span class="hint">daily</span></div>
@@ -299,7 +307,7 @@ async function adminContent(tab) {
         <div class="section-title"><h2>Recent signups</h2><span class="hint">${recent.length} newest</span></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Member</th><th>Joined</th><th>Source</th><th>KYC</th><th>Status</th><th></th></tr></thead>
+            <thead><tr><th>Member</th><th>Joined</th><th>Source</th><th>KYC</th><th>Status</th><th>Logins</th><th>Last seen</th><th></th></tr></thead>
             <tbody>
               ${recent
                 .map(
@@ -309,6 +317,8 @@ async function adminContent(tab) {
                     <td class="small muted">${esc(u.signupSource || 'web')}</td>
                     <td class="small muted">${esc(u.kycStatus || 'unverified')}</td>
                     <td>${statusPill(u.status || 'active')}</td>
+                    <td class="mono small">${fmt(u.loginCount || 0)}</td>
+                    <td class="small muted">${u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'never'}</td>
                     <td style="white-space:nowrap">
                       ${
                         u.status === 'active'
@@ -320,6 +330,121 @@ async function adminContent(tab) {
                   </tr>`
                 )
                 .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'logins') {
+    const [data, usersRes] = await Promise.all([api('/admin/logins?days=30'), api('/admin/users')]);
+    const users = (usersRes.users || []).filter((u) => u.role !== 'admin');
+    const events = data.events || [];
+    const daily = data.daily || [];
+    const todayKey = new Date().toISOString().slice(0, 10);
+    const weekAgo = Date.now() - 7 * 86400000;
+    const loggedEver = users.filter((u) => u.lastLoginAt).length;
+    const loggedToday = users.filter((u) => String(u.lastLoginAt || '').slice(0, 10) === todayKey).length;
+    const logged7d = users.filter((u) => u.lastLoginAt && new Date(u.lastLoginAt).getTime() >= weekAgo).length;
+    const events7d = daily.slice(-7).reduce((s, d) => s + d.count, 0);
+    const max = Math.max(1, ...daily.map((d) => d.count));
+    const bars = daily
+      .slice(-21)
+      .map(
+        (d) =>
+          `<div title="${esc(d.day)}: ${d.count}" style="flex:1;display:flex;align-items:flex-end"><i style="display:block;width:100%;border-radius:4px 4px 0 0;background:${
+            d.count ? 'var(--emerald-2)' : 'rgba(148,163,184,.25)'
+          };height:${Math.max(4, Math.round((d.count / max) * 80))}px"></i></div>`
+      )
+      .join('');
+    return `
+      <div class="stat-grid" style="margin-bottom:16px">
+        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Members logged in</div><div class="v">${fmt(loggedEver)}</div><div class="d">of ${fmt(users.length)} members</div></div>
+        <div class="stat-card"><div class="ic">${icon('clock')}</div><div class="k">Today</div><div class="v">${fmt(loggedToday)}</div><div class="d">signed in today</div></div>
+        <div class="stat-card"><div class="ic">${icon('chart')}</div><div class="k">This week</div><div class="v">${fmt(logged7d)}</div><div class="d">active members / 7d</div></div>
+        <div class="stat-card"><div class="ic">${icon('bolt')}</div><div class="k">Login events</div><div class="v">${fmt(events7d)}</div><div class="d">last 7 days</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title"><h2>Login activity · last 21 days</h2><span class="hint">events / day</span></div>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:90px">${bars}</div>
+      </div>
+      <div class="card tight">
+        <div class="section-title"><h2>Recent logins</h2><span class="hint">${events.length} newest</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>Role</th><th>Source</th><th>When</th></tr></thead>
+            <tbody>
+              ${events
+                .map(
+                  (l) => `<tr>
+                    <td><b>${esc(l.user?.name || 'Unknown')}</b><div class="small faint">${esc(l.user?.email || '')}</div></td>
+                    <td class="small muted">${esc(roleLabel(l.role))}</td>
+                    <td><span class="pill plain small">${esc(l.source || 'app')}</span></td>
+                    <td class="small muted">${timeAgo(l.at)}</td>
+                  </tr>`
+                )
+                .join('') || '<tr><td colspan="4" class="empty">No logins recorded yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'payouts') {
+    const [usersRes, payoutsRes] = await Promise.all([api('/admin/users'), api('/admin/payouts')]);
+    const members = (usersRes.users || []).filter((u) => u.role !== 'admin' && u.status === 'active');
+    const payouts = payoutsRes.payouts || [];
+    const totals = payoutsRes.totals || {};
+    return `
+      <div class="stat-grid" style="margin-bottom:16px">
+        <div class="stat-card"><div class="ic">${icon('money')}</div><div class="k">Total paid out</div><div class="v">${fmtVic(totals.vics)}</div><div class="d">VIC to members</div></div>
+        <div class="stat-card"><div class="ic">${icon('clock')}</div><div class="k">This month</div><div class="v">${fmtVic(totals.thisMonth)}</div><div class="d">VIC issued</div></div>
+        <div class="stat-card"><div class="ic">${icon('check')}</div><div class="k">Payouts</div><div class="v">${fmt(totals.count)}</div><div class="d">completed</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title"><h2>Issue a member payout</h2><span class="hint">credited to VIC wallet</span></div>
+        <form id="payout-form" style="display:grid;gap:13px">
+          <div class="row">
+            <div class="field"><label>Member</label>
+              <select class="select" name="userId" required>
+                <option value="">Select an active member</option>
+                ${members.map((u) => `<option value="${u.id}">${esc(u.name)} - ${esc(u.email)} (${fmtVic(u.vicsBalance)} VIC)</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label>VIC amount</label><input class="input" name="vics" type="number" min="1" step="0.01" required placeholder="250" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Rail</label>
+              <select class="select" name="method">
+                <option value="instant_wallet">Instant wallet</option>
+                <option value="upi">UPI</option>
+                <option value="bank">Bank transfer</option>
+                <option value="cash">Cash</option>
+              </select>
+            </div>
+            <div class="field"><label>Note</label><input class="input" name="note" placeholder="Quarterly impact payout" /></div>
+          </div>
+          <button class="btn primary" type="submit">${icon('money')} Pay member</button>
+        </form>
+      </div>
+      <div class="card tight">
+        <div class="section-title"><h2>Payout history</h2><span class="hint">${payouts.length} payout(s)</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>VIC</th><th>Rail</th><th>Note</th><th>Issued by</th><th>When</th></tr></thead>
+            <tbody>
+              ${payouts
+                .map(
+                  (p) => `<tr>
+                    <td><b>${esc(p.user?.name || 'Unknown')}</b><div class="small faint">${esc(p.user?.email || '')}</div></td>
+                    <td class="mono">${fmtVic(p.vics)}</td>
+                    <td><span class="pill plain small">${esc((p.method || 'wallet').replace(/_/g, ' '))}</span></td>
+                    <td class="small muted">${esc(p.note || '')}</td>
+                    <td class="small muted">${esc(p.actorId === state.user.id ? 'You' : 'Operator')}</td>
+                    <td class="small muted">${timeAgo(p.createdAt)}</td>
+                  </tr>`
+                )
+                .join('') || '<tr><td colspan="6" class="empty">No payouts issued yet.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -425,6 +550,22 @@ async function adminContent(tab) {
   if (tab === 'products') {
     const { listings } = await api('/admin/products');
     return `
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title"><h2>Add a product for members</h2><span class="hint">claimable in the mobile app</span></div>
+        <form id="product-form" style="display:grid;gap:13px">
+          <div class="row">
+            <div class="field"><label>Product title</label><input class="input" name="title" required placeholder="Refurbished desk lamp" /></div>
+            <div class="field"><label>Category</label><input class="input" name="category" placeholder="electronics" /></div>
+          </div>
+          <div class="row">
+            <div class="field"><label>Price (local)</label><input class="input" name="priceLocal" type="number" min="0" step="1" value="0" /></div>
+            <div class="field"><label>VIC bonus</label><input class="input" name="vicsBonus" type="number" min="0" max="100" step="1" value="5" /></div>
+          </div>
+          <div class="field"><label>Description</label><input class="input" name="description" placeholder="What members receive and why it matters" /></div>
+          <div class="field"><label>Image URL (optional)</label><input class="input" name="image" placeholder="https://..." /></div>
+          <button class="btn primary" type="submit">${icon('plus')} Publish product</button>
+        </form>
+      </div>
       <div class="card tight">
         <div class="section-title"><h2>Marketplace products</h2><span class="hint">${listings.length} listings</span></div>
         <div class="table-wrap">
@@ -815,7 +956,43 @@ function bindAdminContent(tab, slot) {
     );
   }
 
+  if (tab === 'payouts') {
+    $('#payout-form', slot)?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const payload = Object.fromEntries(new FormData(form).entries());
+      payload.vics = Number(payload.vics);
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await api('/admin/payouts', { method: 'POST', body: payload });
+        toast('Paid ' + fmtVic(res.payout.vics) + ' VIC to ' + (res.payout.user?.name || 'member'), 'success');
+        refreshView();
+      } catch (err) {
+        toast(err.message, 'error');
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
   if (tab === 'products') {
+    $('#product-form', slot)?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const payload = Object.fromEntries(new FormData(form).entries());
+      payload.priceLocal = Number(payload.priceLocal);
+      payload.vicsBonus = Number(payload.vicsBonus);
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        await api('/admin/products', { method: 'POST', body: payload });
+        toast('Product published to the member app', 'success');
+        refreshView();
+      } catch (err) {
+        toast(err.message, 'error');
+        if (btn) btn.disabled = false;
+      }
+    });
     $$('[data-psave]', slot).forEach((btn) =>
       btn.addEventListener('click', async () => {
         const id = btn.dataset.psave;

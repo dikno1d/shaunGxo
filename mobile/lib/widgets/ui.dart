@@ -33,6 +33,15 @@ class AppCard extends StatelessWidget {
         color: color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: border ?? theme.dividerColor.withValues(alpha: 0.7)),
+        boxShadow: color == null && theme.brightness == Brightness.light
+            ? [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.035),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ]
+            : null,
       ),
       child: child,
     );
@@ -166,14 +175,14 @@ class AvatarCircle extends StatelessWidget {
       AppColors.amberSoft,
       AppColors.purpleSoft,
       AppColors.blueSoft,
-      const Color(0xFFE4F1D9),
+      const Color(0xFFE8E4FF),
     ];
     final fgPalette = [
       AppColors.mintInk,
       const Color(0xFF95601F),
       const Color(0xFF5547B8),
       const Color(0xFF2E5FA8),
-      const Color(0xFF4C6B2C),
+      const Color(0xFF4338CA),
     ];
     final idx = name.isEmpty ? 0 : name.codeUnits.fold(0, (a, b) => a + b) % palette.length;
     final bg = background ?? (dark ? AppColors.mint : palette[idx]);
@@ -276,7 +285,7 @@ class PrimaryButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: color ?? AppColors.primary,
           disabledBackgroundColor: (color ?? AppColors.primary).withValues(alpha: 0.55),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.symmetric(horizontal: 18),
         ),
         child: child,
@@ -521,8 +530,8 @@ class TagChip extends StatelessWidget {
     'refill': AppColors.blue,
     'repair': AppColors.amber,
     'recycle': AppColors.mintInk,
-    'food': const Color(0xFF8BA53F),
-    'energy': const Color(0xFFE0A15A),
+    'food': const Color(0xFF8B5CF6),
+    'energy': AppColors.amber,
     'hazard': AppColors.red,
     'restoration': AppColors.primary,
     'market': AppColors.purple,
@@ -819,7 +828,7 @@ class AppBottomBar extends StatelessWidget {
                             size: 23,
                             color: i == index
                                 ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark ? const Color(0xFF8FA39A) : AppColors.muted),
+                                : (dark ? const Color(0xFF9AA3C0) : AppColors.muted),
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -830,7 +839,7 @@ class AppBottomBar extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             color: i == index
                                 ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark ? const Color(0xFF8FA39A) : AppColors.muted),
+                                : (dark ? const Color(0xFF9AA3C0) : AppColors.muted),
                           ),
                         ),
                       ],
