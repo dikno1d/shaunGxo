@@ -1,30 +1,31 @@
 <!-- ============================================================ -->
-<!--  BioPulse Ledger — animated GitHub header (capsule-render)    -->
+<!--  Shaun — animated GitHub header (capsule-render)              -->
 <!-- ============================================================ -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=230&section=header&text=BioPulse%20Ledger&fontSize=72&fontAlignY=34&fontAlign=50&desc=AI-Verified%20Circular%20Economy%20%26%20Satellite-Audited%20Restoration&descAlignY=58&descAlign=50&animation=fadeIn&fontColor=ffffff" alt="BioPulse Ledger banner" width="100%">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=230&section=header&text=Shaun&fontSize=80&fontAlignY=34&fontAlign=50&desc=AI-Verified%20Climate%20Action%20%26%20In-App%20Rewards&descAlignY=58&descAlign=50&animation=fadeIn&fontColor=ffffff" alt="Shaun banner" width="100%">
 </p>
 
 <p align="center">
-  <img src="mobile/assets/icon/app_icon.png" alt="BioPulse Ledger app icon" width="110" height="110">
+  <img src="mobile/assets/icon/app_icon.png" alt="Shaun app icon" width="110" height="110">
 </p>
 
-<h1 align="center">BioPulse Ledger</h1>
+<h1 align="center">Shaun</h1>
 
 <p align="center">
-  <strong>Real climate action. Verified by AI. Paid in real value.</strong>
+  <strong>Real climate action. Verified by AI. Rewarded in-app.</strong>
 </p>
 
 <!-- Animated typing line (readme-typing-svg) -->
 <p align="center">
   <a href="https://github.com/dikno1d/shaunGxo">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=900&color=6366F1&center=true&vCenter=true&width=720&lines=Snap+a+photo+of+a+real+climate+action;AI+verifies+it+in+seconds+—+no+greenwashing;Earn+VICs+%3D+1+kg+verified+CO%E2%82%82e+avoided;Redeem+for+repairs%2C+refills%2C+cashback+%26+tree+restoration" alt="BioPulse Ledger — animated highlights" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=900&color=6366F1&center=true&vCenter=true&width=720&lines=Snap+a+photo+of+a+real+climate+action;AI+verifies+it+in+seconds+—+no+greenwashing;Earn+VICs+%3D+1+kg+verified+CO%E2%82%82e+avoided;Redeem+in-app+for+rewards%2C+perks%2C+vouchers+%26+products" alt="Shaun — animated highlights" />
   </a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-100%25_Software%20%7C%20Zero_Hardware-6366f1?style=for-the-badge" alt="100% software">
   <img src="https://img.shields.io/badge/AI-Gemini_Vision_+_LLM_Fallback-06b6d4?style=for-the-badge" alt="AI stack">
+  <img src="https://img.shields.io/badge/Rewards-In-App_Only_%7C%20No_Cashout-ef4444?style=for-the-badge" alt="In-app rewards only, no cashout">
   <img src="https://img.shields.io/badge/Client-Flutter_%2B_Web_PWA-10b981?style=for-the-badge" alt="Flutter and PWA">
   <img src="https://img.shields.io/badge/Backend-Node.js_%2B_Express_%2B_MongoDB-f59e0b?style=for-the-badge" alt="Backend stack">
 </p>
@@ -35,32 +36,26 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#how-your-data-trains-and-improves-the-ai">How your data trains the AI</a> ·
   <a href="#languages-and-tech-stack">Languages &amp; stack</a> ·
-  <a href="#team-ember">Team Ember</a>
+  <a href="#team-trojans">Team Trojans</a>
+</p>
+
+<p align="center">
+  <span style="background:linear-gradient(90deg,#6366f1,#06b6d4);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">6 earning pathways</span>
+  &nbsp;
+  <span style="background:linear-gradient(90deg,#06b6d4,#10b981);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">AI-verified proof</span>
+  &nbsp;
+  <span style="background:linear-gradient(90deg,#10b981,#f59e0b);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">VIC wallet</span>
+  &nbsp;
+  <span style="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">Redeem: rewards · perks · vouchers · products</span>
 </p>
 
 ---
 
-## <span style="color:#6366f1">◆</span> The 30-second pitch
-
-> **Existing green apps fail** because they reward unverified claims, push people to buy more "eco" merchandise, and fund tree-planting drives nobody checks.
->
-> **BioPulse Ledger fixes all three with pure software:** a multimodal AI verifies a *real* action from a photo + a few facts, converts it into **Verified Impact Credits (VICs)** — `1 VIC = 1 kg CO₂e avoided` — that users redeem for repairs, refills and cashback, while restoration money is released to NGOs only when vegetation health actually improves.
-
-<table>
-  <tr>
-    <td align="center" width="25%"><b><span style="color:#6366f1">SNAP</span></b><br><br>Photo + short description + 1–2 numbers (km, kg, kWh…) of a real action</td>
-    <td align="center" width="25%"><b><span style="color:#06b6d4">AI VERIFIES</span></b><br><br>Gemini vision first, LLM fallback chain, then a deterministic heuristic</td>
-    <td align="center" width="25%"><b><span style="color:#10b981">◆ VICs MINTED</span></b><br><br>Server-side emission factors compute CO₂e — the AI never invents numbers</td>
-    <td align="center" width="25%"><b><span style="color:#f59e0b">VALUE UNLOCKED</span></b><br><br>Repairs, refills, transit, cashback — or fund satellite-audited forests</td>
-  </tr>
-</table>
-
----
-
-## <span name="team-ember" style="color:#f97316">◆</span> Team Ember — Hackathon Team
+<a id="team-trojans"></a>
+## <span style="color:#f97316">◆</span> Team Trojans — Hackathon Team
 
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:f97316,ef4444,f59e0b&height=70&section=header&text=TEAM%20EMBER&fontSize=38&fontAlignY=55&fontColor=ffffff&animation=fadeIn" alt="Team Ember" width="100%">
+  <img src="https://capsule-render.vercel.app/api?type=rect&color=0:f97316,ef4444,f59e0b&height=70&section=header&text=TEAM%20TROJANS&fontSize=38&fontAlignY=55&fontColor=ffffff&animation=fadeIn" alt="Team Trojans" width="100%">
 </p>
 
 <table align="center">
@@ -71,14 +66,14 @@
     <th align="center" width="25%"><span style="color:#f59e0b">Member</span></th>
   </tr>
   <tr>
-    <td align="center"><b>Anukalp Yadav</b><br><sub>Team Ember</sub></td>
-    <td align="center"><b>Saksham Ojha</b><br><sub>Team Ember</sub></td>
-    <td align="center"><b>Aditya P. Yadav</b><br><sub>Team Ember</sub></td>
-    <td align="center"><b>Rosey Yadav</b><br><sub>Team Ember</sub></td>
+    <td align="center"><b>Anukalp Yadav</b><br><sub>Team Trojans</sub></td>
+    <td align="center"><b>Saksham Ojha</b><br><sub>Team Trojans</sub></td>
+    <td align="center"><b>Aditya P. Yadav</b><br><sub>Team Trojans</sub></td>
+    <td align="center"><b>Rosey Yadav</b><br><sub>Team Trojans</sub></td>
   </tr>
 </table>
 
-<p align="center"><sub>Built together as <b>Team Ember</b> — one team, one ledger, verified impact.</sub></p>
+<p align="center"><sub>Built together as <b>Team Trojans</b> — one team, one ledger, verified impact.</sub></p>
 
 ---
 
@@ -87,7 +82,7 @@
 - [Core Features](#core-features)
 - [How It Works](#how-it-works)
 - [How Your Data Trains and Improves the AI](#how-your-data-trains-and-improves-the-ai)
-- [How BioPulse Encourages Everyone to Use the AI](#how-biopulse-encourages-everyone-to-use-the-ai)
+- [How Shaun Encourages Everyone to Use the AI](#how-shaun-encourages-everyone-to-use-the-ai)
 - [Languages and Tech Stack](#languages-and-tech-stack)
 - [Architecture & Repository Map](#architecture--repository-map)
 - [Quick Start](#quick-start)
@@ -95,56 +90,58 @@
 - [Security & Anti-Cheat](#security--anti-cheat)
 - [Roadmap](#roadmap)
 - [Honest Limitations](#honest-limitations)
-- [Team Ember](#team-ember)
+- [Team Trojans](#team-trojans)
 
 ---
 
-## Core Features
+## <span style="color:#6366f1">◆</span> Core Features
 
-### The 7 ways anyone can earn — no new shopping required
+### The 6 ways anyone can earn — no new shopping required
 
 Credits can **never** be earned by buying a new product. Every pathway rewards *avoiding* emissions that would otherwise happen:
 
-| # | Pathway | What the user submits | The AI / system checks | Reward |
+| # | Pathway | What the user submits | The AI / system checks | In-app reward |
 | --- | --- | --- | --- | --- |
-| 1 | **Circular Repair & Part Rescue** | Broken phone / appliance / garment + repair proof photo | Before/after state matches the claim (`backend/src/ai.js`) | 5–40 VIC + repair discounts |
-| 2 | **Zero-Packaging Refill** | Reusable container refilled at a partner store | Container-reuse + merchant code (`merchantCode`) | Daily VICs + refill rebate |
-| 3 | **Low-Carbon Commute** | Walk / cycle / bus / carpool trip: mode + distanceKm | Plausible mode + distance; clamped 0–80 km (`economics.js`) | Per-km VICs + transit vouchers |
-| 4 | **Energy Reduction** | Utility bill showing a real kWh drop (`billDeltaKwh`) | OCR-style bill check + weather-normalised baseline idea | Monthly VICs + bill cashback |
-| 5 | **Civic Hazard Scouting** | Blocked drain, illegal burning, heat spot, fire/landslide risk | Hazard-type image classification + severity bounty | Bounty VICs + leaderboard status |
-| 6 | **Surplus Food Rescue** | Edible surplus / compostables before spoilage (`foodKg`) | Volume/freshness + recipient confirmation | Methane-avoidance VICs + sale income |
-| 7 | **Recycling & E-Waste Drop** | Sorted material + weight at a verified collector | Material classifier (plastic/metal/e-waste…) + weight-band sanity | VICs + direct scrap payout |
+| 1 | **Zero-Packaging Refill** | Reusable container refilled at a partner store | Container-reuse + merchant code (`merchantCode`) | Daily VICs + refill vouchers |
+| 2 | **Low-Carbon Commute** | Walk / cycle / bus / carpool trip: mode + distanceKm | Plausible mode + distance; clamped 0–80 km (`economics.js`) | Per-km VICs + transit vouchers |
+| 3 | **Energy Reduction** | Utility bill showing a real kWh drop (`billDeltaKwh`) | OCR-style bill check + weather-normalised baseline | Monthly VICs + energy vouchers |
+| 4 | **Civic Hazard Scouting** | Blocked drain, illegal burning, heat spot, fire/landslide risk | Hazard-type image classification + severity bounty | Bounty VICs + leaderboard status |
+| 5 | **Surplus Food Rescue** | Edible surplus / compostables before spoilage (`foodKg`) | Volume/freshness + recipient confirmation | Methane-avoidance VICs + food-rescue rewards |
+| 6 | **Recycling & E-Waste Drop** | Sorted material + weight at a verified collector | Material classifier (plastic/metal/e-waste…) + weight-band sanity | VICs + recycling rewards |
 
-### Platform features around the AI
+### The token economy — centralized inside the app
+
+> **VICs never leave Shaun.** There is **no cashout, no bank transfer, no crypto withdrawal**. Tokens are minted inside the app, tracked on an internal ledger, and spent **only in the Redeem section** of Shaun — on rewards, perks, vouchers and reward/products claimed from the in-app catalogue.
 
 | Area | What exists in this repo |
 | --- | --- |
-| **VIC wallet & ledger** | Append-only ledger (mint / redeem / allocate), balance, `totalCo2eSaved`, trust score — `backend/src/economics.js`, `routes/users.js` |
-| **Circular marketplace** | List rescued parts, refurbished goods, upcycled textiles, surplus food; buyers pay locally, sellers earn VIC bonus — `routes/marketplace.js` |
-| **Restoration projects** | Register a site, allocate VICs to escrow, release money in **30 / 30 / 40 tranches** gated by vegetation (NDVI) audits — `routes/projects.js`, `satellite.js` |
+| **VIC wallet & internal ledger** | Append-only ledger (mint / redeem / allocate), in-app balance, `totalCo2eSaved`, trust score — no cashout path exists anywhere in the codebase (`backend/src/economics.js`, `routes/users.js`) |
+| **Redeem section** | The single place to spend tokens: rewards, perks, vouchers and products from the in-app catalogue — redeem burns VICs permanently from your balance |
+| **Circular marketplace** | List refurbished goods, upcycled textiles, surplus food; buyers transact per listing, sellers earn an in-app VIC bonus — `routes/marketplace.js` |
+| **Restoration projects** | Register a site, allocate VICs to escrow, release funds in **30 / 30 / 40 tranches** gated by vegetation (NDVI) audits — `routes/projects.js`, `satellite.js` |
 | **Sponsor escrow** | Corporate Scope-3 / CSR pools pre-fund VICs; minting stops when the pool is exhausted — no inflating credits out of thin air |
 | **Community & leaderboard** | Posts, likes, comments, and a public CO₂e leaderboard that makes verified action socially visible — `routes/community.js` |
-| **KYC** | Document + selfie verification queue for payouts (admin-reviewed) — `routes/kyc.js` |
-| **Member app** | Flutter app (Android APK + web): signup, Earn, Wallet, Market, Community, KYC, Projects, Insights, Trust, Proof — `mobile/lib/screens/` |
-| **Web admin control room** | Operator-only panel: login tracking, bans/suspensions, payouts, product publishing, manual action review, KYC queue, AI insights, audit log — `app/` + `routes/admin.js` |
+| **KYC** | Document + selfie verification queue for premium reward claims (admin-reviewed) — `routes/kyc.js` |
+| **Member app** | Flutter app (Android APK + web): signup, Earn, Wallet, Market, Community, KYC, Projects, Insights, Trust, Proof, **Redeem** — `mobile/lib/screens/` |
+| **Web admin control room** | Operator-only panel: login tracking, bans/suspensions, reward fulfilment, product publishing, manual action review, KYC queue, AI insights, audit log — `app/` + `routes/admin.js` |
 | **AI insights briefing** | Admin snapshot → headline, risks, opportunities, recommended actions, fraud watch — `deepseekInsights()` in `ai.js` |
 | **Satellite / climate context** | NASA POWER rainfall & temperature per location, with a heuristic fallback + 6-hour cache — `satellite.js` |
 
-> **Unit economics rule:** `1 VIC = 1 kg verified CO₂e avoided`. Emission factors are deterministic server tables (`economics.js`) — e.g. e-waste 20 kg CO₂e/kg, metal 8, plastic 1.8, food waste 2.5 (methane), grid 0.71 kg CO₂e/kWh. The AI judges *whether the action is real*; the server decides *what it is worth*.
+> **Unit economics rule:** `1 VIC = 1 kg verified CO₂e avoided`. Emission factors are deterministic server tables (`economics.js`) — e.g. e-waste 20 kg CO₂e/kg, metal 8, plastic 1.8, food waste 2.5 (methane), grid 0.71 kg CO₂e/kWh. The AI judges *whether the action is real*; the server decides *what it is worth*. **Tokens are app-internal only** — spent on in-app rewards, never converted to cash.
 
 ---
 
-## How It Works
+## <span style="color:#06b6d4">◆</span> How It Works
 
 ```mermaid
 flowchart LR
     A["User snaps photo<br/>+ description + facts"] --> B["AI Verification<br/>Gemini Vision → LLM fallback<br/>→ heuristic (ai.js)"]
     B --> C{"Confidence ≥ 0.6<br/>and no severe flags?"}
-    C -- Yes --> D["◆ Server computes kg CO₂e<br/>economics.js — AI never<br/>invents the numbers"]
+    C -- Yes --> D["Server computes kg CO₂e<br/>economics.js — AI never<br/>invents the numbers"]
     C -- No / unsure --> E["Admin manual review<br/>(pending queue)"]
     E --> D
-    D --> F["◆ VICs minted to wallet<br/>1 VIC = 1 kg CO₂e avoided"]
-    F --> G["Redeem: repairs · refills<br/>transit · cashback"]
+    D --> F["VICs minted to<br/>in-app wallet<br/>1 VIC = 1 kg CO₂e avoided"]
+    F --> G["Redeem section:<br/>rewards · perks<br/>vouchers · products"]
     F --> H["Allocate to a restoration<br/>project escrow"]
     H --> I["NDVI/climate audit<br/>tranches 30/30/40 released<br/>only on verified growth"]
     F -. labelled outcome .-> J["Learning loop<br/>better prompts, thresholds<br/>& future classifiers"]
@@ -153,7 +150,7 @@ flowchart LR
 
 **Step by step**
 
-1. **Submit proof** — in the Flutter app (or web PWA): pick one of the 7 pathways, add a photo, a ≥8-character description, and the pathway's facts (distance, weight, kWh saved…). `POST /api/actions`.
+1. **Submit proof** — in the Flutter app (or web PWA): pick one of the 6 pathways, add a photo, a ≥8-character description, and the pathway's facts (distance, weight, kWh saved…). `POST /api/actions`.
 2. **AI verification** (`verifyAction()` in `backend/src/ai.js`):
    - **Gemini (multimodal vision)** looks at the actual image *and* the claim when a key is configured.
    - If Gemini is unavailable, a **text-LLM fallback chain** runs: DeepSeek → OpenRouter → NVIDIA NIM → Zhipu GLM. If a photo was attached but the text model can't see it, the submission is explicitly flagged `image_unverified`.
@@ -161,25 +158,25 @@ flowchart LR
    - Every verdict returns structured JSON: `matchesPathway`, `confidence` (0–1), `observations`, `riskFlags`, `suggestedCategory`, `humanReviewNeeded`.
 3. **Deterministic scoring** (`computeImpact()` in `backend/src/economics.js`) — clamped, server-side emission factors turn the claim into kg CO₂e and VICs. Models are *forbidden* by prompt from outputting VIC/CO₂ numbers.
 4. **Decision** (`routes/actions.js`): auto-verified only if the pathway matches, confidence ≥ threshold (default 0.6), no severe risk flags, and impact > 0. Exact duplicate images are blocked by hash. Low-confidence or flagged actions go to the **admin review queue**; clearly fake ones are rejected and the user's trust score drops.
-5. **Mint & spend** — verified actions mint VICs from the sponsor pool into the user's wallet. Users redeem for partner discounts/cashback, earn in the marketplace, or allocate VICs to a restoration project.
+5. **Mint & redeem (in-app only)** — verified actions mint VICs from the sponsor pool into your in-app wallet. Tokens are **centralized inside the Shaun system** and can only be spent in the **Redeem section** — claiming rewards, perks, vouchers and reward/products from the app catalogue. Redeemed VICs are burned; **no cashout exists**.
 6. **Satellite-audited restoration** — project funds sit in escrow; audits combine NASA POWER climate context with NDVI modelling (`satellite.js`). Tranches release at planting, canopy establishment, and ≥75% multi-season survival — failed sites stop getting paid.
 
 ---
 
-## How Your Data Trains and Improves the AI
+## <span style="color:#10b981">◆</span> How Your Data Trains and Improves the AI
 
-This is the heart of BioPulse: **every honest submission makes the verifier smarter for the next person.** Here is exactly what happens to the data you give the app — no black box.
+This is the heart of Shaun: **every honest submission makes the verifier smarter for the next person.** Here is exactly what happens to the data you give the app — no black box.
 
 ### What you provide vs. what happens to it
 
 | You provide | Used instantly to verify you | How it teaches the AI over time |
 | --- | --- | --- |
-| **Photo** of the repair / refill / hazard / material | Gemini vision checks the image actually evidences the claimed pathway; a hash (`imageHash`) blocks re-submitting the same photo | Becomes a labelled example: *this image + this pathway = verified/rejected*. Repeated patterns (same bottle, screen photos, stock images) teach duplicate & fraud detection |
+| **Photo** of the refill / hazard / material | Gemini vision checks the image actually evidences the claimed pathway; a hash (`imageHash`) blocks re-submitting the same photo | Becomes a labelled example: *this image + this pathway = verified/rejected*. Repeated patterns (same bottle, screen photos, stock images) teach duplicate & fraud detection |
 | **Description** (what you did, where, with whom) | Cross-checked against the image and pathway by the verifier prompt | Clear, specific descriptions that pass review become the gold-standard examples that calibrate confidence scoring |
 | **Facts** — `distanceKm`, `mode`, `weightKg`, `material`, `foodKg`, `billDeltaKwh`, `containers`, `severity`… | Server clamps every value to a plausible range and computes impact deterministically | Distribution of real values per city/material/mode tunes emission factors, caps and anomaly thresholds (e.g. "3 kg e-waste" is normal; "300 kg" from one household is flagged) |
 | **Location** (`lat`/`lng`, optional) | Climate/satellite context for the claim and for project audits | Aggregated, coarse-grained patterns reveal local hotspots — blocked drains, heat islands, deforestation risk — that prioritise civic bounties and restoration sites |
 | **Outcome signals** — admin verdict, trust score ±, duplicate flags, collector/merchant confirmation | Decide verified / pending / rejected for *your* submission | These human labels are the training signal: they correct the AI, expose its mistakes, and are used to re-tune prompts, the 0.6 threshold and the heuristic fallback |
-| **Marketplace & community activity** | Listing quality, pickup confirmations, community consensus on hazards | Teaches the circular graph which repairs, materials and merchants are real and reliable in each neighbourhood |
+| **Marketplace & community activity** | Listing quality, pickup confirmations, community consensus on hazards | Teaches the circular graph which listings, materials and merchants are real and reliable in each neighbourhood |
 
 ### The learning loop — today vs. next
 
@@ -193,7 +190,7 @@ This is the heart of BioPulse: **every honest submission makes the verifier smar
       • No single submission retrains a foundation model live — and the app never pretends otherwise.
     </td>
     <td>
-      • Fine-tune/evaluate <b>specialised classifiers</b> on the curated, consented dataset: material grading, hazard detection, repair before/after matching.<br>
+      • Fine-tune/evaluate <b>specialised classifiers</b> on the curated, consented dataset: material grading, hazard detection, before/after evidence matching.<br>
       • Calibrate confidence per pathway and per region (Nepali waste streams ≠ European ones).<br>
       • Train the graph-anomaly detector on collusion patterns (user↔merchant loops, Sybil bursts).<br>
       • Publish precision/recall benchmarks so trust is earned with numbers, not slogans.
@@ -203,41 +200,41 @@ This is the heart of BioPulse: **every honest submission makes the verifier smar
 
 ### Your privacy rules
 
-- **Verification first, training second.** Data is collected to verify *your* action and pay *your* rewards; training use is on reviewed, de-identified examples — never on raw KYC identity documents, which stay in the admin-only KYC flow.
+- **Verification first, training second.** Data is collected to verify *your* action and grant *your* in-app rewards; training use is on reviewed, de-identified examples — never on raw KYC identity documents, which stay in the admin-only KYC flow.
 - **Passwords are bcrypt-hashed**, secrets live in env vars, and public profiles never expose password hashes (`publicUser()` in `db.js`).
 - **Location is optional** for most pathways and only as precise as the feature needs — submit a merchant/collector code instead of GPS where you prefer.
 - **Don't photograph people, faces, home interiors with documents, or licence plates** unless a KYC step explicitly asks for it. Usernames on bills/IDs should be cropped out before uploading.
 - **You can ask for your data to be removed** — contact the team (below); verified ledger entries needed for audit may be anonymised rather than deleted so other users' rewards can't be rewritten.
 
-> **The virtuous cycle:** you submit honest proof → the AI gets better at spotting real action *and* fake action → honest users get verified faster and paid sooner → more people submit → the dataset, and the planet, grow.
+> **The virtuous cycle:** you submit honest proof → the AI gets better at spotting real action *and* fake action → honest users get verified faster and rewarded sooner → more people submit → the dataset, and the planet, grow.
 
 ---
 
-## How BioPulse Encourages Everyone to Use the AI
+## <span style="color:#f59e0b">◆</span> How Shaun Encourages Everyone to Use the AI
 
-AI only helps if people actually use it. BioPulse is designed so that **the AI does the hard part, and the human just shows up:**
+AI only helps if people actually use it. Shaun is designed so that **the AI does the hard part, and the human just shows up:**
 
-- **Photo-first, zero expertise** — no forms to master, no carbon jargon. Snap the repair, the refill container, the blocked drain; type one honest sentence. The multimodal AI does the classification, OCR-style reading and cross-checking.
-- **Instant, explained feedback** — every verdict returns plain-language `observations` ("repair state is consistent; embodied-carbon avoidance confirmed") so users *learn what good evidence looks like* and resubmit better next time, instead of hitting a silent rejection wall.
-- **Real money logic, not points theatre** — VICs convert to repair/refill discounts, transit vouchers, wallet cashback, scrap payouts and marketplace income. People use the AI because it pays for verified behaviour, not for buying things.
-- **7 doors in, nobody excluded** — students (commutes), homemakers (refills, bills), farmers (crop rescue), shopkeepers (repairs), and youth groups (hazard scouting) all have a pathway that fits their day. Low-confidence cases go to a human admin, never a dead end.
+- **Photo-first, zero expertise** — no forms to master, no carbon jargon. Snap the refill container, the blocked drain, the sorted recycling; type one honest sentence. The multimodal AI does the classification, OCR-style reading and cross-checking.
+- **Instant, explained feedback** — every verdict returns plain-language `observations` so users *learn what good evidence looks like* and resubmit better next time, instead of hitting a silent rejection wall.
+- **Real in-app rewards, not fake points** — VICs unlock **rewards, perks, vouchers and products** in the Shaun Redeem section. People use the AI because verified behaviour pays inside the app, not because they bought something.
+- **6 doors in, nobody excluded** — students (commutes), homemakers (refills, bills), farmers (crop rescue), collectors (recycling), and youth groups (hazard scouting) all have a pathway that fits their day. Low-confidence cases go to a human admin, never a dead end.
 - **Gamification with honesty** — leaderboard, trust score (rises with verified actions, falls with rejected ones) and community posts make verified impact visible and copyable. Cheating is harder than participating.
 - **Works even with no AI keys / weak connectivity** — the heuristic fallback, rate-limit-friendly payloads and the web PWA mean the core loop never hard-fails; the AI layer upgrades the experience rather than gating it.
 - **Admins get an AI briefing, not a data dump** — `deepseekInsights()` turns platform stats into risks, opportunities and concrete next actions (`/api/admin/insights`), encouraging operators to act on the AI's findings.
 
 ---
 
-## Languages and Tech Stack
+## <span style="color:#06b6d4">◆</span> Languages and Tech Stack
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=flutter,dart,javascript,nodejs,express,html,css,mongodb,git,githubactions,vscode&theme=dark&perline=11" alt="Languages and tools used to build BioPulse Ledger">
+  <img src="https://skillicons.dev/icons?i=flutter,dart,javascript,nodejs,express,html,css,mongodb,git,githubactions,vscode&theme=dark&perline=11" alt="Languages and tools used to build Shaun">
 </p>
 
 ### Programming languages actually used in this repo
 
 | Language | Where | What it builds |
 | --- | --- | --- |
-| **Dart** | `mobile/lib/` (Flutter 3.x, Dart SDK ^3.10.3) | The member app: login, Earn, Wallet, Market, Community, KYC, Projects, Insights, admin screens; bundled Manrope + Sora fonts |
+| **Dart** | `mobile/lib/` (Flutter 3.x, Dart SDK ^3.10.3) | The member app: login, Earn, Wallet, Redeem, Market, Community, KYC, Projects, Insights, admin screens; bundled Manrope + Sora fonts |
 | **JavaScript (ES modules)** | `backend/src/` (Node ≥ 20) | Express API: AI verification pipeline, VIC ledger & economics, auth/JWT, satellite audits, admin operations — dependencies: `express`, `mongodb`, `jsonwebtoken`, `bcryptjs`, `cors` |
 | **JavaScript + HTML + CSS** | `app/` (vanilla JS PWA) | The web client & operator control room served by the backend, with service worker (`sw.js`) and manifest |
 | **Kotlin / Gradle (config)** | `mobile/android/*.kts` | Android build configuration for the release APK only — app logic is Dart |
@@ -250,6 +247,7 @@ AI only helps if people actually use it. BioPulse is designed so that **the AI d
 | **AI verification** | Google **Gemini** (multimodal vision) → **DeepSeek** → **OpenRouter** → **NVIDIA NIM** → **Zhipu GLM** (text fallback chain) → built-in **heuristic** (`backend/src/ai.js`) |
 | **AI ops briefing** | Same LLM chain via `deepseekInsights()` — admin headline/risks/actions |
 | **Deterministic scoring** | Server-side emission-factor tables + clamps (`economics.js`) — AI never mints numbers |
+| **Token system** | Fully centralized in-app VIC ledger — mint on verified action, burn on Redeem claim, zero withdrawal/cashout endpoints |
 | **Geospatial / climate** | NASA POWER API (rainfall, temperature) + NDVI vegetation modelling for project audits (`satellite.js`); Sentinel-2 NDVI / MODIS are the roadmap upgrade path |
 | **Persistence** | MongoDB Atlas when `MONGODB_URI` is set, local JSON store otherwise (`backend/src/db.js`) |
 | **Auth & security** | JWT bearer tokens, bcrypt password hashing, role scopes (`user` / `merchant` / `ngo` / `admin`), rate limits, duplicate-image hashing |
@@ -258,17 +256,18 @@ AI only helps if people actually use it. BioPulse is designed so that **the AI d
 
 ---
 
-## Architecture & Repository Map
+## <span style="color:#6366f1">◆</span> Architecture & Repository Map
 
 ```mermaid
 flowchart TB
     M["Flutter member app<br/>mobile/ — Dart"] -->|HTTPS JSON + JWT| API["Express API<br/>backend/src/server.js"]
     W["Web PWA + Admin<br/>app/ — HTML/CSS/JS"] --> API
     API --> AI["ai.js<br/>Gemini → LLM chain → heuristic"]
-    API --> EC["◆ economics.js<br/>CO₂e + VIC minting"]
+    API --> EC["economics.js<br/>CO₂e + VIC minting"]
     API --> SAT["satellite.js<br/>NASA POWER + NDVI audit"]
     API --> DB[("MongoDB Atlas<br/>or local JSON — db.js")]
     AI -->|only ever judges| EC
+    EC -->|tokens live here only| RED["Redeem section<br/>rewards · perks<br/>vouchers · products"]
 ```
 
 ```
@@ -289,8 +288,8 @@ mobile/             Flutter app (Android + web)
     core/           API client, theme, data helpers
     state/          AppState store (member + admin flows)
     widgets/        Shared UI kit (cards, pills, charts, sheets)
-    screens/        Home, Earn, Wallet, Market, Community, KYC, Profile,
-                    Projects, Insights, Trust, Proof, admin/*
+    screens/        Home, Earn, Wallet, Redeem, Market, Community, KYC,
+                    Profile, Projects, Insights, Trust, Proof, admin/*
 apk/                Prebuilt release APK (BioPulse-Shaun-release.apk)
 render.yaml         Render Blueprint (free plan, rootDir: backend)
 .github/workflows/  Scheduled keep-alive ping for the Render service
@@ -298,7 +297,7 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 
 ---
 
-## Quick Start
+## <span style="color:#10b981">◆</span> Quick Start
 
 ### Backend (API + web control room)
 
@@ -322,10 +321,10 @@ flutter build web --release                   # -> build/web
 flutter analyze && flutter test               # checks
 ```
 
-- **Prebuilt APK:** [`apk/BioPulse-Shaun-release.apk`](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build).
+- **Prebuilt APK:** [**Shaun release APK**](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build — file keeps its original build name).
 - **UI:** bundled Manrope (body) + Sora (display) fonts with an indigo/cyan theme; no runtime font downloads.
 - The API base URL is baked in as the Render deployment (`https://shaungxo.onrender.com`) and not shown in the UI; rebuild with `--dart-define=API_BASE=...` for a different host.
-- Member accounts only (`role: user`) can sign in to the app; the web panel is operator-only (`scope: admin`). Demo accounts — **change in production:** `demo@biopulse.earth / Demo@123` (app), `admin@biopulse.earth / Admin@123` (web control room).
+- Member accounts only (`role: user`) can sign in to the app; the web panel is operator-only (`scope: admin`). Seeded demo & admin accounts live in `backend/src/db.js` and `backend/.env.example` — **change them before production**.
 
 ### Deployment (Render free plan)
 
@@ -344,7 +343,7 @@ Create a Blueprint from this repo (`render.yaml`): root directory `backend`, bui
 
 ---
 
-## API Map
+## <span style="color:#ef4444">◆</span> API Map
 
 | Base path | What it does |
 | --- | --- |
@@ -353,18 +352,18 @@ Create a Blueprint from this repo (`render.yaml`): root directory `backend`, bui
 | `GET /api/satellite/context?lat=&lng=` | NASA POWER climate context for a point |
 | `/api/auth` | Signup / login (`backend/src/routes/auth.js`) |
 | `/api/actions` | Submit & list proof-of-action, leaderboard (`routes/actions.js`) |
-| `/api/users` | Profiles, wallet, VIC redeem/allocate (`routes/users.js`) |
+| `/api/users` | Profiles, in-app wallet, VIC redeem/allocate (`routes/users.js`) |
 | `/api/projects` | Restoration projects, escrow, NDVI audits, tranches (`routes/projects.js`) |
 | `/api/marketplace` | Circular listings (`routes/marketplace.js`) |
 | `/api/kyc` | KYC submissions & review (`routes/kyc.js`) |
 | `/api/community` | Community posts (`routes/community.js`) |
-| `/api/admin` *(auth, admin scope)* | Operator console: accounts, payouts, verification queue, insights, audit log (`routes/admin.js`) |
+| `/api/admin` *(auth, admin scope)* | Operator console: accounts, reward fulfilment, verification queue, insights, audit log (`routes/admin.js`) |
 
 ---
 
-## Security & Anti-Cheat
+## <span style="color:#f59e0b">◆</span> Security & Anti-Cheat
 
-Money-backed credits attract fraud, so verification is layered (`backend/src/ai.js`, `routes/actions.js`, `economics.js`):
+Reward-backed credits attract fraud, so verification is layered (`backend/src/ai.js`, `routes/actions.js`, `economics.js`):
 
 | Attack | Defence |
 | --- | --- |
@@ -373,7 +372,7 @@ Money-backed credits attract fraud, so verification is layered (`backend/src/ai.
 | Inflated numbers (fake km, kg, kWh) | Every metadata value clamped server-side; AI is prompt-forbidden from inventing measurements |
 | Low-confidence gaming | Below-threshold or severe-flag actions are **pending**, correctly matched but weak evidence never auto-mints |
 | Merchant collusion / bots | Rate limits (6/min burst, 30/day/action-user), trust-score penalties, sponsor-pool caps |
-| Credit inflation | VICs mint only against pre-funded sponsor escrow; redeemed VICs are burned from the balance permanently |
+| Token inflation / laundering | VICs mint only against pre-funded sponsor escrow; tokens are **app-internal with zero cashout endpoints**, and VICs spent on Redeem claims are burned permanently |
 | Account takeover | bcrypt-hashed passwords, JWT auth, role-scoped APIs (member app vs admin panel separation) |
 
 <details>
@@ -386,24 +385,24 @@ These are designed defences documented for the next phase; the current build shi
 
 ---
 
-## Roadmap
+## <span style="color:#6366f1">◆</span> Roadmap
 
 <details>
 <summary><b>10-year vision (2026–2036)</b> — from Kathmandu Valley to a global circular ledger</summary>
 
 | Phase | Scope | Milestones |
 | --- | --- | --- |
-| **Years 1–2 (2026–2028)** | Kathmandu Valley, Pokhara, Nepali municipalities | PWA + Flutter launch, 500+ repair/refill partners, satellite audits for local NGOs — target 100k users, 18k t CO₂e avoided, 250k verified surviving trees |
-| **Years 3–5 (2028–2031)** | South & Southeast Asia | Multilingual voice/vision assistant, municipal & e-wallet API integrations, first fine-tuned classifiers on the labelled dataset — target 2.5M users |
+| **Years 1–2 (2026–2028)** | Kathmandu Valley, Pokhara, Nepali municipalities | PWA + Flutter launch, 500+ refill & recycling partners, satellite audits for local NGOs — target 100k users, 18k t CO₂e avoided, 250k verified surviving trees |
+| **Years 3–5 (2028–2031)** | South & Southeast Asia | Multilingual voice/vision assistant, municipal API integrations, richer in-app reward catalogue, first fine-tuned classifiers on the labelled dataset — target 2.5M users |
 | **Years 6–10 (2031–2036)** | Global interoperability | Open federated Circular Ledger protocol, manufacturer take-back APIs, Digital Product Passport alignment — target 25M+ users, 12M+ t CO₂e avoided/yr |
 
-**Financial architecture that keeps it solvent:** corporate Scope-3/CSR pools pre-fund VIC escrow (70% user rebates & NGO tranches, 20% operations, 10% reserve), merchants pay a 3–5% success commission, and an automatic 5% protocol fee funds restoration even when users spend 100% of their VICs on themselves.
+**Financial architecture that keeps it solvent:** corporate Scope-3/CSR pools pre-fund VIC escrow (70% user rewards & NGO tranches, 20% operations, 10% reserve), merchants pay a 3–5% success commission, and an automatic 5% protocol fee funds restoration — while user tokens stay fully inside the app's Redeem economy.
 
 </details>
 
 ---
 
-## Honest Limitations
+## <span style="color:#10b981">◆</span> Honest Limitations
 
 Good science keeps receipts. Current state vs. design intent:
 
@@ -411,35 +410,37 @@ Good science keeps receipts. Current state vs. design intent:
 - **Satellite audits** currently combine real NASA POWER climate data with modelled NDVI series (`satellite.js`); direct Sentinel-2 imagery ingestion is the planned upgrade, and demo figures in seed data are illustrative projections.
 - **Emission factors** are configurable regional defaults, not yet locally audited per-city measurements.
 - **Single-node JSON/Mongo state** (`db.js`) is a hackathon-grade store — horizontal scaling and append-only ledger replication are production work.
+- **Tokens are deliberately non-transferable** — by design there is no cashout, withdrawal or conversion feature; all value stays inside the Shaun Redeem section.
 - Demo credentials and seed data exist for judging convenience and **must be changed/removed in production**.
 
 ---
 
-## <span style="color:#f97316">◆</span> Team Ember
+## <span style="color:#f97316">◆</span> Team Trojans
 
-<p align="center"><b>Team EMBER</b> — built BioPulse Ledger at the hackathon.</p>
+<p align="center"><b>Team TROJANS</b> — built <b>Shaun</b> at the hackathon.</p>
 
 <table align="center">
   <tr><th align="center">Anukalp Yadav</th><th align="center">Saksham Ojha</th><th align="center">Aditya P. Yadav</th><th align="center">Rosey Yadav</th></tr>
   <tr>
-    <td align="center"><sub>Team Ember</sub></td><td align="center"><sub>Team Ember</sub></td><td align="center"><sub>Team Ember</sub></td><td align="center"><sub>Team Ember</sub></td>
+    <td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Team-Ember-6366f1?style=for-the-badge" alt="Team Ember">
-  <img src="https://img.shields.io/badge/Project-BioPulse_Ledger-10b981?style=for-the-badge" alt="BioPulse Ledger">
+  <img src="https://img.shields.io/badge/Team-Trojans-6366f1?style=for-the-badge" alt="Team Trojans">
+  <img src="https://img.shields.io/badge/Project-Shaun-10b981?style=for-the-badge" alt="Shaun">
   <img src="https://img.shields.io/badge/Stack-Flutter_%7C_Node.js_%7C_MongoDB_%7C_Gemini-06b6d4?style=for-the-badge" alt="Stack">
+  <img src="https://img.shields.io/badge/Rewards-In-App_Only-ef4444?style=for-the-badge" alt="In-app rewards only">
 </p>
 
 ---
 
 ## License
 
-Released for hackathon and research purposes. Contact **Team Ember** before production reuse.
+Released for hackathon and research purposes. Contact **Team Trojans** before production reuse.
 
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=120&section=footer&text=BioPulse%20Ledger&fontSize=36&fontColor=ffffff&animation=fadeIn" alt="BioPulse Ledger footer" width="100%">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=120&section=footer&text=Shaun&fontSize=40&fontColor=ffffff&animation=fadeIn" alt="Shaun footer" width="100%">
 </p>
 
-<p align="center"><em>BioPulse Ledger — verifying real climate action, one human at a time.</em><br><sub>Team Ember · Anukalp Yadav · Saksham Ojha · Aditya P. Yadav · Rosey Yadav</sub></p>
+<p align="center"><em>Shaun — verifying real climate action, one human at a time.</em><br><sub>Team Trojans · Anukalp Yadav · Saksham Ojha · Aditya P. Yadav · Rosey Yadav</sub></p>
