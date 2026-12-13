@@ -299,6 +299,44 @@ router.post('/actions/:id/reject', (req, res) => {
   res.json({ action });
 });
 
+router.delete('/actions/:id', (req, res) => {
+  const idx = db.actions.findIndex((a) => a.id === req.params.id);
+  if (idx === -1) return res.status(404).json({ error: 'Action not found' });
+  const action = db.actions[idx];
+  const user = findUserById(action.userId);
+  const minted = db.ledger.filter(
+    (l) => l.referenceType === 'action' && l.referenceId === action.id && l.type === 'mint'
+  );
+  let reversedVics = 0;
+  if (minted.length && user) {
+    reversedVics = round(minted.reduce((s, l) => s + toNum(l.amountVics), 0), 2);
+    user.vicsBalance = round(Math.max(0, toNum(user.vicsBalance) - reversedVics), 2);
+    user.totalVicsEarned = round(Math.max(0, toNum(user.totalVicsEarned) - reversedVics), 2);
+    user.totalCo2eSaved = round(
+      Math.max(0, toNum(user.totalCo2eSaved) - toNum(action.co2eKg)),
+      2
+    );
+    let remaining = reversedVics;
+    for (let i = db.sponsors.length - 1; i >= 0 && remaining > 0; i -= 1) {
+      const sponsor = db.sponsors[i];
+      const take = Math.min(toNum(sponsor.allocatedVics), remaining);
+      sponsor.allocatedVics = round(toNum(sponsor.allocatedVics) - take, 2);
+      remaining = round(remaining - take, 2);
+    }
+  }
+  db.ledger = db.ledger.filter(
+    (l) => !(l.referenceType === 'action' && l.referenceId === action.id)
+  );
+  db.actions.splice(idx, 1);
+  audit(
+    req.user.id,
+    'action.delete',
+    `Deleted action ${action.id} (${action.status})${reversedVics ? `, reversed ${reversedVics} VIC` : ''}`
+  );
+  save();
+  res.json({ ok: true, deleted: action.id, reversedVics });
+});
+
 router.get('/ledger', (req, res) => {
   const type = str(req.query.type, 20);
   let entries = [...db.ledger];

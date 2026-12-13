@@ -175,8 +175,11 @@ async function adminContent(tab) {
                       <input class="input" type="number" min="0.1" step="0.1" value="${a.vics}" data-vics="${a.id}" />
                       <button class="btn small primary" data-approve="${a.id}">${icon('check')} Approve</button>
                       <button class="btn small danger" data-reject="${a.id}">${icon('x')} Reject</button>
+                      <button class="btn small danger" data-action-del="${a.id}">${icon('x')} Delete</button>
                     </div>`
-                  : ''
+                  : `<div class="aa-actions">
+                      <button class="btn small danger" data-action-del="${a.id}">${icon('x')} Delete</button>
+                    </div>`
               }
             </div>`
           )
@@ -865,6 +868,30 @@ function bindAdminContent(tab, slot) {
         try {
           await api('/admin/actions/' + btn.dataset.reject + '/reject', { method: 'POST', body: { note } });
           toast('Action rejected');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+    $$('[data-action-del]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        if (
+          !confirm(
+            'Delete this user submission permanently? If it was verified, minted VICs and CO2e totals will be reversed.'
+          )
+        ) {
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const res = await api('/admin/actions/' + btn.dataset.actionDel, { method: 'DELETE' });
+          toast(
+            res.reversedVics
+              ? `Submission deleted, ${res.reversedVics} VIC reversed`
+              : 'Submission deleted'
+          );
           refreshView();
         } catch (err) {
           toast(err.message, 'error');
