@@ -13,6 +13,8 @@ import userRoutes from './routes/users.js';
 import projectRoutes from './routes/projects.js';
 import marketplaceRoutes from './routes/marketplace.js';
 import adminRoutes from './routes/admin.js';
+import kycRoutes from './routes/kyc.js';
+import communityRoutes from './routes/community.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = APP_DIR;
@@ -78,6 +80,8 @@ app.use('/api/actions', actionRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/marketplace', marketplaceRoutes);
+app.use('/api/kyc', kycRoutes);
+app.use('/api/community', communityRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));

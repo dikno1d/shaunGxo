@@ -6,6 +6,17 @@ export function signToken(user) {
   return jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, { expiresIn: '30d' });
 }
 
+export function blockReason(user) {
+  if (!user) return 'Account not found';
+  if (user.status === 'banned') return 'Account banned';
+  if (user.status === 'suspended') {
+    const until = user.suspendedUntil ? new Date(user.suspendedUntil).getTime() : null;
+    if (until && until <= Date.now()) return null;
+    return 'Account suspended';
+  }
+  return null;
+}
+
 function readToken(req) {
   const header = req.headers.authorization || '';
   if (header.startsWith('Bearer ')) return header.slice(7).trim();
@@ -19,7 +30,11 @@ export function authRequired(req, res, next) {
     const payload = jwt.verify(token, config.jwtSecret);
     const user = findUserById(payload.sub);
     if (!user) return res.status(401).json({ error: 'Account not found' });
-    if (user.status === 'suspended') return res.status(403).json({ error: 'Account suspended' });
+    const blocked = blockReason(user);
+    if (blocked) {
+      const code = user.status === 'banned' ? 'ACCOUNT_BANNED' : 'ACCOUNT_SUSPENDED';
+      return res.status(403).json({ error: blocked, code, suspendedUntil: user.suspendedUntil || null });
+    }
     req.user = user;
     req.publicUser = publicUser(user);
     next();
@@ -34,7 +49,7 @@ export function optionalAuth(req, _res, next) {
     try {
       const payload = jwt.verify(token, config.jwtSecret);
       const user = findUserById(payload.sub);
-      if (user && user.status !== 'suspended') {
+      if (user && !blockReason(user)) {
         req.user = user;
         req.publicUser = publicUser(user);
       }

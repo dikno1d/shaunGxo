@@ -41,7 +41,12 @@ function buildStats() {
         return acc;
       }, {}),
       suspended: users.filter((u) => u.status === 'suspended').length,
+      banned: users.filter((u) => u.status === 'banned').length,
       activeUsers: users.filter((u) => u.status === 'active').length,
+      kycVerified: users.filter((u) => u.kycStatus === 'approved').length,
+      kycPending: users.filter((u) => u.kycStatus === 'pending').length,
+      newToday: users.filter((u) => String(u.createdAt).slice(0, 10) === new Date().toISOString().slice(0, 10)).length,
+      new7d: users.filter((u) => new Date(u.createdAt).getTime() >= Date.now() - 7 * 86400000).length,
     },
     actions: {
       total: actions.length,
@@ -78,6 +83,17 @@ function buildStats() {
         db.listings.filter((l) => l.status === 'sold').reduce((s, l) => s + toNum(l.priceLocal), 0),
         2
       ),
+    },
+    kyc: {
+      total: db.kyc.length,
+      pending: db.kyc.filter((k) => k.status === 'pending').length,
+      approved: db.kyc.filter((k) => k.status === 'approved').length,
+      rejected: db.kyc.filter((k) => k.status === 'rejected').length,
+    },
+    community: {
+      posts: db.community.length,
+      comments: db.community.reduce((s, p) => s + (p.comments || []).length, 0),
+      likes: db.community.reduce((s, p) => s + (p.likes || []).length, 0),
     },
     daily,
     pathwayCounts,
@@ -149,13 +165,30 @@ router.patch('/users/:id', (req, res) => {
     user.role = req.body.role;
   }
   if (req.body?.status !== undefined) {
-    if (!['active', 'suspended'].includes(req.body.status)) {
+    if (!['active', 'suspended', 'banned'].includes(req.body.status)) {
       return res.status(400).json({ error: 'Invalid status' });
     }
-    if (user.id === req.user.id && req.body.status === 'suspended') {
-      return res.status(400).json({ error: 'You cannot suspend yourself' });
+    if (user.id === req.user.id && req.body.status !== 'active') {
+      return res.status(400).json({ error: 'You cannot restrict your own admin account' });
     }
     user.status = req.body.status;
+    if (req.body.status === 'suspended') {
+      const days = clamp(toNum(req.body?.suspendedDays, 7), 1, 365);
+      user.suspendedUntil = new Date(Date.now() + days * 86400000).toISOString();
+      user.banReason = str(req.body?.reason, 240) || `Suspended for ${days} day(s)`;
+    } else if (req.body.status === 'banned') {
+      user.suspendedUntil = null;
+      user.banReason = str(req.body?.reason, 240) || 'Permanent ban by admin';
+    } else {
+      user.suspendedUntil = null;
+      user.banReason = '';
+    }
+  }
+  if (req.body?.kycStatus !== undefined) {
+    if (!['unverified', 'pending', 'approved', 'rejected'].includes(req.body.kycStatus)) {
+      return res.status(400).json({ error: 'Invalid KYC status' });
+    }
+    user.kycStatus = req.body.kycStatus;
   }
   if (req.body?.trustScore !== undefined) {
     user.trustScore = clamp(toNum(req.body.trustScore, user.trustScore), 0, 100);
@@ -367,6 +400,189 @@ router.patch('/sponsors/:id', (req, res) => {
 router.get('/listings', (_req, res) => {
   res.json({
     listings: db.listings.map((l) => ({ ...l, seller: publicUser(findUserById(l.sellerId)) })),
+  });
+});
+
+function updateListing(req, res) {
+  const listing = db.listings.find((l) => l.id === req.params.id);
+  if (!listing) return res.status(404).json({ error: 'Listing not found' });
+  if (req.body?.title !== undefined) listing.title = str(req.body.title, 120) || listing.title;
+  if (req.body?.description !== undefined) listing.description = str(req.body.description, 800);
+  if (req.body?.category !== undefined) listing.category = str(req.body.category, 30) || listing.category;
+  if (req.body?.priceLocal !== undefined)
+    listing.priceLocal = clamp(toNum(req.body.priceLocal, listing.priceLocal), 0, 10_000_000);
+  if (req.body?.vicsBonus !== undefined)
+    listing.vicsBonus = clamp(toNum(req.body.vicsBonus, listing.vicsBonus), 0, 100);
+  if (req.body?.image !== undefined && typeof req.body.image === 'string') listing.image = req.body.image;
+  if (req.body?.status !== undefined) {
+    if (!['active', 'sold', 'removed', 'removed_by_admin'].includes(req.body.status)) {
+      return res.status(400).json({ error: 'Invalid listing status' });
+    }
+    listing.status = req.body.status;
+  }
+  audit(req.user.id, 'listing.update', `Updated listing ${listing.id}`);
+  save();
+  res.json({ listing: { ...listing, seller: publicUser(findUserById(listing.sellerId)) } });
+}
+
+router.get('/products', (_req, res) => {
+  res.json({
+    listings: db.listings.map((l) => ({ ...l, seller: publicUser(findUserById(l.sellerId)) })),
+  });
+});
+router.patch('/products/:id', updateListing);
+router.patch('/listings/:id', updateListing);
+
+router.get('/kyc', (req, res) => {
+  const status = str(req.query.status, 20);
+  let items = [...db.kyc];
+  if (status) items = items.filter((k) => k.status === status);
+  items = items
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .map((k) => ({ ...k, user: publicUser(findUserById(k.userId)) }));
+  res.json({ kyc: items });
+});
+
+function kycDecision(req, res, decision) {
+  const submission = db.kyc.find((k) => k.id === req.params.id);
+  if (!submission) return res.status(404).json({ error: 'KYC submission not found' });
+  const user = findUserById(submission.userId);
+  if (!user) return res.status(404).json({ error: 'Submitter not found' });
+  submission.status = decision;
+  submission.note =
+    str(req.body?.note, 300) ||
+    (decision === 'approved'
+      ? 'Manual KYC review passed.'
+      : 'KYC rejected. Please resubmit clearer documents.');
+  submission.reviewedBy = req.user.id;
+  submission.reviewedAt = new Date().toISOString();
+  user.kycStatus = decision;
+  if (decision === 'approved') {
+    user.trustScore = clamp(toNum(user.trustScore) + 8, 0, 100);
+  } else {
+    user.trustScore = clamp(toNum(user.trustScore) - 5, 0, 100);
+  }
+  audit(req.user.id, `kyc.${decision}`, `${submission.legalName} (${user.email}) ${decision}`);
+  save();
+  res.json({ kyc: submission, user: publicUser(user) });
+}
+
+router.post('/kyc/:id/approve', (req, res) => kycDecision(req, res, 'approved'));
+router.post('/kyc/:id/reject', (req, res) => kycDecision(req, res, 'rejected'));
+
+router.get('/signups', (req, res) => {
+  const days = clamp(toNum(req.query.days, 30), 7, 90);
+  const keys = lastNDays(days);
+  const daily = keys.map((day) => ({
+    day,
+    count: db.users.filter((u) => String(u.createdAt).slice(0, 10) === day).length,
+  }));
+  const sources = {};
+  for (const u of db.users) {
+    const src = u.signupSource || 'web';
+    sources[src] = (sources[src] || 0) + 1;
+  }
+  const recent = [...db.users]
+    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+    .slice(0, 40)
+    .map((u) => {
+      const mine = db.actions.filter((a) => a.userId === u.id);
+      return {
+        ...publicUser(u),
+        actionCount: mine.length,
+        verifiedCount: mine.filter((a) => a.status === 'verified').length,
+      };
+    });
+  res.json({
+    daily,
+    sources,
+    recent,
+    totals: {
+      total: db.users.length,
+      today: daily[daily.length - 1]?.count || 0,
+      last7: db.users.filter((u) => new Date(u.createdAt).getTime() >= Date.now() - 7 * 86400000).length,
+      kycPending: db.users.filter((u) => u.kycStatus === 'pending').length,
+      banned: db.users.filter((u) => u.status === 'banned').length,
+      suspended: db.users.filter((u) => u.status === 'suspended').length,
+    },
+  });
+});
+
+router.get('/token-flow', (req, res) => {
+  const days = clamp(toNum(req.query.days, 30), 7, 90);
+  const keys = lastNDays(days);
+  const ledger = db.ledger;
+  const sum = (items) => round(items.reduce((s, l) => s + Math.abs(toNum(l.amountVics)), 0), 2);
+  const inRange = (l) => new Date(l.createdAt).getTime() >= Date.now() - days * 86400000;
+  const byType = {};
+  for (const l of ledger) {
+    const key = l.type || 'other';
+    byType[key] = byType[key] || { count: 0, vics: 0 };
+    byType[key].count += 1;
+    byType[key].vics = round(byType[key].vics + Math.abs(toNum(l.amountVics)), 2);
+  }
+  const redeemedByType = {};
+  for (const l of ledger.filter((l) => l.type === 'redeem')) {
+    const key = l.referenceId || l.referenceType || 'cashback';
+    redeemedByType[key] = round((redeemedByType[key] || 0) + Math.abs(toNum(l.amountVics)), 2);
+  }
+  const daily = keys.map((day) => {
+    const dayItems = ledger.filter((l) => String(l.createdAt).slice(0, 10) === day);
+    return {
+      day,
+      minted: sum(dayItems.filter((l) => l.type === 'mint')),
+      redeemed: sum(dayItems.filter((l) => l.type === 'redeem')),
+      allocated: sum(dayItems.filter((l) => l.type === 'allocate')),
+    };
+  });
+  const topEarners = [...db.users]
+    .sort((a, b) => toNum(b.totalVicsEarned) - toNum(a.totalVicsEarned))
+    .slice(0, 8)
+    .map((u) => ({
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      totalVicsEarned: round(u.totalVicsEarned, 2),
+      vicsBalance: round(u.vicsBalance, 2),
+    }));
+  const spentByUser = {};
+  for (const l of ledger.filter((l) => ['redeem', 'allocate'].includes(l.type))) {
+    spentByUser[l.userId] = round((spentByUser[l.userId] || 0) + Math.abs(toNum(l.amountVics)), 2);
+  }
+  const topSpenders = Object.entries(spentByUser)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([id, vics]) => {
+      const u = findUserById(id);
+      return { id, name: u?.name || 'Unknown', email: u?.email || '', spentVics: vics };
+    });
+  const projectsFunded = db.ledger
+    .filter((l) => l.type === 'allocate')
+    .reduce((acc, l) => {
+      const key = l.referenceId || 'unassigned';
+      acc[key] = round((acc[key] || 0) + Math.abs(toNum(l.amountVics)), 2);
+      return acc;
+    }, {});
+  res.json({
+    windowDays: days,
+    totals: {
+      minted: sum(ledger.filter((l) => l.type === 'mint')),
+      redeemed: sum(ledger.filter((l) => l.type === 'redeem')),
+      allocated: sum(ledger.filter((l) => l.type === 'allocate')),
+      protocolFees: round(
+        (sum(ledger.filter((l) => l.type === 'redeem')) * toNum(db.settings.protocolFeePct, 5)) / 100,
+        2
+      ),
+      inWindow: sum(ledger.filter(inRange)),
+      circulating: round(db.users.reduce((s, u) => s + toNum(u.vicsBalance), 0), 2),
+    },
+    byType,
+    redeemedByType,
+    daily,
+    topEarners,
+    topSpenders,
+    projectsFunded,
+    sponsors: sponsorCapacity(),
   });
 });
 

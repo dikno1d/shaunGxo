@@ -491,9 +491,139 @@ function seed() {
     },
   ];
 
+  const kyc = [
+    {
+      id: 'kyc_1',
+      userId: 'usr_demo',
+      legalName: 'Aarav Sharma',
+      idType: 'national_id',
+      idNumber: 'NP-2781-4490',
+      dob: '1996-04-12',
+      address: 'Lazimpat, Kathmandu 44600',
+      documentFront: '',
+      documentBack: '',
+      selfie: '',
+      status: 'approved',
+      riskFlags: [],
+      note: 'Identity matched public registry extract. Manual review completed.',
+      reviewedBy: 'usr_admin',
+      reviewedAt: daysAgo(50),
+      createdAt: daysAgo(52),
+    },
+    {
+      id: 'kyc_2',
+      userId: 'usr_pooja',
+      legalName: 'Pooja Gurung',
+      idType: 'national_id',
+      idNumber: 'NP-3320-7712',
+      dob: '1999-09-03',
+      address: 'Baneshwor, Kathmandu 44600',
+      documentFront: '',
+      documentBack: '',
+      selfie: '',
+      status: 'pending',
+      riskFlags: ['missing_back_document'],
+      note: '',
+      reviewedBy: null,
+      reviewedAt: null,
+      createdAt: daysAgo(2),
+    },
+    {
+      id: 'kyc_3',
+      userId: 'usr_bikash',
+      legalName: 'Bikash Thapa',
+      idType: 'passport',
+      idNumber: 'PA-8821-03',
+      dob: '1994-01-22',
+      address: 'Lalitpur 44700',
+      documentFront: '',
+      documentBack: '',
+      selfie: '',
+      status: 'rejected',
+      riskFlags: ['blurry_document'],
+      note: 'Passport photo was blurry. Please resubmit a clear capture in daylight.',
+      reviewedBy: 'usr_admin',
+      reviewedAt: daysAgo(9),
+      createdAt: daysAgo(11),
+    },
+  ];
+
+  const community = [
+    {
+      id: 'post_1',
+      userId: 'usr_demo',
+      body: 'Cycled 4.2 km to work today instead of driving. The GPS trace verified the route and 0.63 VIC landed in my wallet. Small habit, real carbon.',
+      tag: 'commute',
+      image: '',
+      likes: ['usr_pooja', 'usr_bikash'],
+      comments: [
+        {
+          id: 'cmt_1',
+          userId: 'usr_pooja',
+          body: 'Love this. The morning bike lane on Lazimpat is finally clear too.',
+          createdAt: daysAgo(0.05),
+        },
+      ],
+      createdAt: daysAgo(0.1),
+    },
+    {
+      id: 'post_2',
+      userId: 'usr_pooja',
+      body: 'Refilled my steel bottle at the Lalitpur station for the 4th time this month. Zero packaging, 0.08 VIC each check-in, and the chai is better than the plastic bottle one.',
+      tag: 'refill',
+      image: '',
+      likes: ['usr_demo'],
+      comments: [],
+      createdAt: daysAgo(1),
+    },
+    {
+      id: 'post_3',
+      userId: 'usr_merchant',
+      body: 'Sita Repair House update: we rescued 18 phones and 7 laptops from e-waste this week. Every repair passport now carries a verified VIC receipt.',
+      tag: 'repair',
+      image: '',
+      likes: ['usr_demo', 'usr_pooja', 'usr_bikash'],
+      comments: [
+        {
+          id: 'cmt_2',
+          userId: 'usr_bikash',
+          body: 'Dropping my old laptop battery tomorrow. Do you take swollen cells?',
+          createdAt: daysAgo(0.4),
+        },
+        {
+          id: 'cmt_3',
+          userId: 'usr_merchant',
+          body: 'Yes, sealed safety box at the counter. We log it as hazardous e-waste.',
+          createdAt: daysAgo(0.3),
+        },
+      ],
+      createdAt: daysAgo(2),
+    },
+    {
+      id: 'post_4',
+      userId: 'usr_bikash',
+      body: 'Cleaned 3.2 kg of mixed recycling from the riverside with the ward team. Plastic went to the co-op, glass to the refill depot. Receipt hash saved.',
+      tag: 'recycle',
+      image: '',
+      likes: ['usr_demo'],
+      comments: [],
+      createdAt: daysAgo(3),
+    },
+    {
+      id: 'post_5',
+      userId: 'usr_ngo',
+      body: 'Shivapuri audit update: Sentinel-2 NDVI is at 0.48 versus a 0.34 baseline. 81% sapling survival across 12.5 hectares. Next tranche review is open for community observers.',
+      tag: 'restoration',
+      image: '',
+      likes: ['usr_demo', 'usr_pooja'],
+      comments: [],
+      createdAt: daysAgo(4),
+    },
+  ];
+
   return {
     meta: { version: 1, createdAt: new Date().toISOString() },
-    counters: { action: 1006, ledger: 5, listing: 4, project: 3, user: 6, sponsor: 3, audit: 2 },
+    counters: { action: 1006, ledger: 5, listing: 4, project: 3, user: 6, sponsor: 3, audit: 2, kyc: 3, community: 5 },
     settings: {
       platformName: 'BioPulse Ledger',
       protocolFeePct: config.protocolFeePct,
@@ -538,18 +668,48 @@ function seed() {
     listings,
     sponsors,
     audit,
+    kyc,
+    community,
   };
+}
+
+function ensureShape(target) {
+  if (!target || typeof target !== 'object') return target;
+  if (!Array.isArray(target.kyc) || target.kyc.length === 0) target.kyc = seed().kyc;
+  if (!Array.isArray(target.community) || target.community.length === 0) target.community = seed().community;
+  if (!target.counters || typeof target.counters !== 'object') target.counters = {};
+  if (!target.counters.kyc) target.counters.kyc = target.kyc.length;
+  if (!target.counters.community) target.counters.community = target.community.length;
+  if (Array.isArray(target.users)) {
+    for (const u of target.users) {
+      if (!u.kycStatus) {
+        u.kycStatus =
+          u.id === 'usr_demo'
+            ? 'approved'
+            : u.id === 'usr_pooja'
+              ? 'pending'
+              : u.id === 'usr_bikash'
+                ? 'rejected'
+                : 'unverified';
+      }
+      if (!u.signupSource) u.signupSource = u.role === 'admin' ? 'seed' : 'web';
+      if (u.suspendedUntil === undefined) u.suspendedUntil = null;
+      if (u.banReason === undefined) u.banReason = '';
+      if (u.lastLoginAt === undefined) u.lastLoginAt = null;
+    }
+  }
+  return target;
 }
 
 function load() {
   if (fs.existsSync(DB_FILE)) {
     try {
-      return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+      return ensureShape(JSON.parse(fs.readFileSync(DB_FILE, 'utf8')));
     } catch (err) {
       console.error('[db] Failed to parse db.json, reseeding:', err.message);
     }
   }
-  const fresh = seed();
+  const fresh = ensureShape(seed());
   fs.writeFileSync(DB_FILE, JSON.stringify(fresh, null, 2));
   return fresh;
 }
@@ -587,6 +747,7 @@ export async function initPersistence() {
     if (doc && doc.data) {
       for (const key of Object.keys(data)) delete data[key];
       Object.assign(data, doc.data);
+      ensureShape(data);
       persistence.lastSyncAt = new Date().toISOString();
       console.log('[db] Loaded persisted state from MongoDB.');
     } else {

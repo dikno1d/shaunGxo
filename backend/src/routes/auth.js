@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { db, save, findUserByEmail, publicUser, nextId, audit } from '../db.js';
-import { signToken, authRequired } from '../auth.js';
+import { signToken, authRequired, blockReason } from '../auth.js';
 import { str, rateLimit, round } from '../util.js';
 import { publicAIConfig } from '../config.js';
 import { sponsorCapacity } from '../economics.js';
@@ -37,6 +37,11 @@ router.post('/register', (req, res) => {
     totalCo2eSaved: 0,
     totalVicsEarned: 0,
     phone: str(req.body?.phone, 30),
+    kycStatus: 'unverified',
+    signupSource: str(req.body?.source, 30) || 'app',
+    suspendedUntil: null,
+    banReason: '',
+    lastLoginAt: new Date().toISOString(),
     createdAt: new Date().toISOString(),
   };
   db.users.push(user);
@@ -55,7 +60,17 @@ router.post('/login', (req, res) => {
   if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
-  if (user.status === 'suspended') return res.status(403).json({ error: 'Account suspended' });
+  if (user.status === 'suspended' && user.suspendedUntil && new Date(user.suspendedUntil) <= new Date()) {
+    user.status = 'active';
+    user.suspendedUntil = null;
+  }
+  const blocked = blockReason(user);
+  if (blocked) {
+    const code = user.status === 'banned' ? 'ACCOUNT_BANNED' : 'ACCOUNT_SUSPENDED';
+    return res.status(403).json({ error: blocked, code, suspendedUntil: user.suspendedUntil || null });
+  }
+  user.lastLoginAt = new Date().toISOString();
+  save();
   res.json({ token: signToken(user), user: publicUser(user) });
 });
 
