@@ -182,6 +182,9 @@ BioPulse Ledger is built and operated with a multi-model AI stack. Each model is
 | --- | --- | --- |
 | **Google Gemini** | Multimodal vision + reasoning | Material Passport image analysis, hazard-photo classification, bill/document OCR interpretation, and cross-checking image content against user claims. Handles the heavy multimodal understanding in the Proof-of-Action Verifier. |
 | **DeepSeek** | Reasoning & structured analysis | Carbon factor lookups, emission-calculation reasoning, fraud-signal triage, marketplace matching logic, and generating audit summaries for the satellite escrow engine. |
+| **OpenRouter** | Multi-model routing fallback | Automatic failover to free/community models when DeepSeek is unavailable, keeping AI insights online on free-tier hosting. |
+| **NVIDIA NIM** | Accelerated inference fallback | Secondary reasoning endpoint for structured audit summaries and fraud triage. |
+| **Zhipu GLM** | Vision/reasoning fallback | Final provider in the failover chain; also supports multimodal verification when Gemini is rate-limited. |
 | **opencode** | AI coding agent | Used by the development team to scaffold, review, and maintain the codebase, write documentation (including this README), and accelerate prototyping of the AI verification pipelines. |
 
 > **Verification note:** No single model is trusted blindly. All AI outputs pass through deterministic server-side scoring, emission-factor tables, and multi-signal cross-checks before any Verified Impact Credit (VIC) is minted.
@@ -193,12 +196,44 @@ BioPulse Ledger is built and operated with a multi-model AI stack. Each model is
 | Layer | Technology |
 | --- | --- |
 | **Client** | Progressive Web App + cross-platform mobile (offline-first) |
-| **AI Models** | Google Gemini (multimodal vision/reasoning), DeepSeek (reasoning & analysis), opencode (AI coding agent) |
+| **AI Models** | Google Gemini (multimodal vision), DeepSeek (reasoning & analysis), OpenRouter / NVIDIA NIM / Zhipu GLM (fallback chain), opencode (AI coding agent) |
 | **Computer Vision** | On-device / server material classifiers, perceptual hashing, embedding similarity search |
 | **Fraud ML** | Sensor-fusion kinematics, EXIF/solar cross-checks, graph anomaly detection, device attestation |
 | **Geospatial & Satellites** | Sentinel-2 NDVI, MODIS LST, NASA POWER, Landsat historical baselines, H3 coarse grids |
 | **Backend** | Zero-trust signed scoring endpoints, OCR, weather-normalized baselines |
 | **Data** | Public Earth-observation APIs, IPCC/regional emission factors, Digital Product Passport alignment |
+
+---
+
+## Repository Structure
+
+```
+backend/            Express API + PWA static host (deployed to Render)
+  src/
+    server.js       App entry, /api routes, static hosting, keep-alive
+    config.js       Env loading + multi-provider AI configuration
+    db.js           JSON store with optional MongoDB persistence
+    ai.js           Gemini vision + DeepSeek/OpenRouter/NVIDIA/Zhipu failover
+    routes/         auth, actions, users, projects, marketplace, admin
+  data/             Local JSON fallback (gitignored)
+app/                PWA frontend (index.html, views/, sw.js, manifest)
+render.yaml         Render Blueprint (free plan, rootDir: backend)
+.github/workflows/  Scheduled keep-alive ping for the Render service
+```
+
+## Running Locally & Deployment
+
+```bash
+cd backend
+npm install
+npm start          # http://localhost:3000
+```
+
+**Render (free plan):** create a Blueprint from this repo (`render.yaml`) or a Web Service with root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`. Add secrets (`MONGODB_URI`, `JWT_SECRET`, AI keys, admin credentials) in the Render dashboard.
+
+**Never-sleep strategy:** the server self-pings `/api/health` using `RENDER_EXTERNAL_URL`, and `.github/workflows/keepalive.yml` pings every 10 minutes. Add the deployed URL as the `RENDER_URL` GitHub Actions secret. Optionally add an UptimeRobot HTTP monitor as a third layer.
+
+Demo accounts: `admin@biopulse.earth / Admin@123` and `demo@biopulse.earth / Demo@123` (change in production).
 
 ---
 

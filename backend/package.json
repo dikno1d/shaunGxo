@@ -1,0 +1,22 @@
+{
+  "name": "biopulse-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BioPulse Ledger — AI-verified circular economy & satellite-audited restoration platform",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "reset": "node scripts/reset.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^7.10.0"
+  }
+}

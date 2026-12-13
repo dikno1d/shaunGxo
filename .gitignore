@@ -1,0 +1,17 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+envcrediantials/
+data/db.json
+data/*.tmp
+backend/data/
+backend/data/*.tmp
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+coverage/
+dist/
