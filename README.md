@@ -195,7 +195,7 @@ BioPulse Ledger is built and operated with a multi-model AI stack. Each model is
 
 | Layer | Technology |
 | --- | --- |
-| **Client** | Progressive Web App + cross-platform mobile (offline-first) |
+| **Client** | Flutter app (Android APK + web build) and an Express-served PWA, sharing one API |
 | **AI Models** | Google Gemini (multimodal vision), DeepSeek (reasoning & analysis), OpenRouter / NVIDIA NIM / Zhipu GLM (fallback chain), opencode (AI coding agent) |
 | **Computer Vision** | On-device / server material classifiers, perceptual hashing, embedding similarity search |
 | **Fraud ML** | Sensor-fusion kinematics, EXIF/solar cross-checks, graph anomaly detection, device attestation |
@@ -214,11 +214,38 @@ backend/            Express API + PWA static host (deployed to Render)
     config.js       Env loading + multi-provider AI configuration
     db.js           JSON store with optional MongoDB persistence
     ai.js           Gemini vision + DeepSeek/OpenRouter/NVIDIA/Zhipu failover
-    routes/         auth, actions, users, projects, marketplace, admin
+    routes/         auth, actions, users, projects, marketplace,
+                    kyc, community, admin (KYC, accounts, token flow, products)
   data/             Local JSON fallback (gitignored)
 app/                PWA frontend (index.html, views/, sw.js, manifest)
+mobile/             Flutter app (Android + web)
+  lib/
+    core/           API client, theme, data helpers
+    state/          AppState store (member + admin flows)
+    widgets/        Shared UI kit (cards, pills, charts, sheets)
+    screens/        Home, Earn, Wallet, Market, Community, KYC, Profile,
+                    Projects, Insights, Trust, Proof, admin/*
+  assets/icon/      BioPulse app logo (master 1024px)
+apk/                Prebuilt release APK (BioPulse-Shaun-release.apk)
 render.yaml         Render Blueprint (free plan, rootDir: backend)
 .github/workflows/  Scheduled keep-alive ping for the Render service
+```
+
+## Flutter App (Android + Web)
+
+The Flutter client mirrors the reference designs and talks to the same Express API. It covers the member journey (proof-of-action upload, VIC wallet, marketplace, community) and the admin org panel (KYC review, manual verification, signups/ban/suspend, token flow, product updates).
+
+- **Prebuilt APK:** [`apk/BioPulse-Shaun-release.apk`](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build).
+- **App logo:** `mobile/assets/icon/app_icon.png`, applied to Android launcher icons and web PWA icons.
+- **Server URL:** defaults to `http://10.0.2.2:4000` on Android and `http://localhost:4000` on web; override with `--dart-define=API_BASE=https://your-api.onrender.com` or from Profile → server settings.
+
+```bash
+cd mobile
+flutter pub get
+flutter run                                   # device/emulator
+flutter build apk --release                  # -> build/app/outputs/flutter-apk/
+flutter build web --release                  # -> build/web
+flutter analyze && flutter test              # checks
 ```
 
 ## Running Locally & Deployment
@@ -226,14 +253,14 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 ```bash
 cd backend
 npm install
-npm start          # http://localhost:3000
+npm start          # http://localhost:4000 (PORT env overrides)
 ```
 
 **Render (free plan):** create a Blueprint from this repo (`render.yaml`) or a Web Service with root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`. Add secrets (`MONGODB_URI`, `JWT_SECRET`, AI keys, admin credentials) in the Render dashboard.
 
 **Never-sleep strategy:** the server self-pings `/api/health` using `RENDER_EXTERNAL_URL`, and `.github/workflows/keepalive.yml` pings every 10 minutes. Add the deployed URL as the `RENDER_URL` GitHub Actions secret. Optionally add an UptimeRobot HTTP monitor as a third layer.
 
-Demo accounts: `admin@biopulse.earth / Admin@123` and `demo@biopulse.earth / Demo@123` (change in production).
+Demo accounts: `admin@biopulse.earth / Admin@123` (org panel), `demo@biopulse.earth / Demo@123` (member), and `merchant@biopulse.earth / Merchant@123` (marketplace seller). Change these in production.
 
 ---
 

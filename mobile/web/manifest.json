@@ -1,11 +1,11 @@
 {
-    "name": "biopulse",
-    "short_name": "biopulse",
+    "name": "BioPulse Ledger",
+    "short_name": "BioPulse",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0F1714",
+    "theme_color": "#0B5D4B",
+    "description": "Verified climate action, VIC wallet, circular marketplace, and restoration ledger.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

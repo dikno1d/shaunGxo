@@ -1,16 +1,44 @@
-# biopulse
+# BioPulse Ledger — Flutter app
 
-A new Flutter project.
+Cross-platform client for BioPulse Ledger: verified climate actions, VIC wallet,
+circular marketplace, community feed, KYC, and the admin org panel. Talks to the
+Express API in `../backend`.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+The API base URL defaults to `http://10.0.2.2:4000` on Android and
+`http://localhost:4000` elsewhere. Override it with:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```bash
+flutter run --dart-define=API_BASE=https://your-deployment.onrender.com
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+You can also change the server URL from Profile → server settings at runtime.
+
+## Build
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --release   # -> build/app/outputs/flutter-apk/
+flutter build web --release   # -> build/web
+```
+
+A prebuilt APK is committed at `../apk/BioPulse-Shaun-release.apk`.
+
+Demo accounts: `admin@biopulse.earth / Admin@123` (org panel),
+`demo@biopulse.earth / Demo@123` (member),
+`merchant@biopulse.earth / Merchant@123` (seller).
+
+## Structure
+
+- `lib/core` — API client, theme, data helpers
+- `lib/state` — `AppState` store for member and admin flows
+- `lib/widgets` — shared UI kit
+- `lib/screens` — member screens plus `screens/admin/*`
+- `assets/icon` — app logo master artwork
