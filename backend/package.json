@@ -1,8 +1,8 @@
 {
-  "name": "biopulse-ledger",
+  "name": "shaun-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "BioPulse Ledger — AI-verified circular economy & satellite-audited restoration platform",
+  "description": "Shaun - AI-verified circular economy & satellite-audited restoration platform",
   "type": "module",
   "engines": {
     "node": ">=20.0.0"

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-label="Shaun — AI-Verified Climate Action and In-App Rewards">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="0.5" stop-color="#0891b2"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="320" rx="24" fill="url(#bg)"/>
+
+  <circle cx="140" cy="70" r="130" fill="#ffffff" opacity="0.07"/>
+  <circle cx="1060" cy="260" r="170" fill="#ffffff" opacity="0.07"/>
+  <circle cx="980" cy="60" r="70" fill="#ffffff" opacity="0.06"/>
+
+  <rect x="-260" y="0" width="200" height="320" fill="url(#shine)" opacity="0.5">
+    <animate attributeName="x" from="-260" to="1460" dur="7s" repeatCount="indefinite"/>
+  </rect>
+
+  <text x="600" y="132" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="#ffffff" letter-spacing="3">Shaun</text>
+  <text x="600" y="186" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Helvetica, Arial, sans-serif" font-size="27" font-weight="600" fill="#ffffff" opacity="0.92">AI-Verified Climate Action &#183; In-App Rewards</text>
+
+  <rect x="472" y="210" width="256" height="36" rx="18" fill="#ffffff" opacity="0.18"/>
+  <text x="600" y="235" text-anchor="middle" font-family="'Segoe UI', Ubuntu, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#ffffff" letter-spacing="3">TEAM TROJANS</text>
+
+  <path d="M0 282 H300 l20 -30 l18 60 l22 -44 l16 14 H1200" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="14 10">
+    <animate attributeName="stroke-dashoffset" from="0" to="-48" dur="1.6s" repeatCount="indefinite"/>
+  </path>
+</svg>

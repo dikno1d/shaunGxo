@@ -1,6 +1,6 @@
-# BioPulse Ledger — Flutter app
+# Shaun - Flutter app
 
-Member client for BioPulse Ledger: create an account, log verified climate
+Member client for Shaun: create an account, log verified climate
 actions, use the VIC wallet, circular marketplace, community feed, KYC, and
 profile. Talks to the Express API in `../backend`. Only member accounts
 (role `user`) can sign in; merchants and organisation admins use the web.

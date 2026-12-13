@@ -38,10 +38,15 @@ class _KycScreenState extends State<KycScreen> {
 
   Future<void> _pick(String which) async {
     final picker = ImagePicker();
-    final file = await picker.pickImage(source: ImageSource.gallery, maxWidth: 1400, imageQuality: 70);
+    final file = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 1400,
+      imageQuality: 70,
+    );
     if (file == null) return;
     final bytes = await file.readAsBytes();
-    final data = 'data:${file.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}';
+    final data =
+        'data:${file.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}';
     setState(() {
       if (which == 'front') _front = data;
       if (which == 'back') _back = data;
@@ -67,33 +72,33 @@ class _KycScreenState extends State<KycScreen> {
 
     final (bg, fg, icon, title, message) = switch (status) {
       'approved' => (
-          AppColors.mintSoft,
-          AppColors.mintInk,
-          Icons.verified_rounded,
-          'Identity verified',
-          'Your KYC is approved. This unlocks higher trust and faster manual checks.'
-        ),
+        AppColors.mintSoft,
+        AppColors.mintInk,
+        Icons.verified_rounded,
+        'Identity verified',
+        'Your KYC is approved. This unlocks higher trust and faster manual checks.',
+      ),
       'pending' => (
-          AppColors.amberSoft,
-          const Color(0xFF95601F),
-          Icons.schedule_rounded,
-          'Under manual review',
-          'The admin org panel has your submission. Most reviews finish within one working day.'
-        ),
+        AppColors.amberSoft,
+        const Color(0xFF95601F),
+        Icons.schedule_rounded,
+        'Under manual review',
+        'The admin org panel has your submission. Most reviews finish within one working day.',
+      ),
       'rejected' => (
-          AppColors.redSoft,
-          AppColors.red,
-          Icons.cancel_outlined,
-          'Needs another try',
-          strOf(submission['note'], 'Please resubmit clearer documents.')
-        ),
+        AppColors.redSoft,
+        AppColors.red,
+        Icons.cancel_outlined,
+        'Needs another try',
+        strOf(submission['note'], 'Please resubmit clearer documents.'),
+      ),
       _ => (
-          theme.colorScheme.surface,
-          AppColors.muted,
-          Icons.badge_outlined,
-          'Verify your identity',
-          'Manual KYC is required before large redemptions and merchant payouts.'
-        ),
+        theme.colorScheme.surface,
+        AppColors.muted,
+        Icons.badge_outlined,
+        'Verify your identity',
+        'Manual KYC is required before large redemptions and merchant payouts.',
+      ),
     };
 
     return Scaffold(
@@ -118,9 +123,17 @@ class _KycScreenState extends State<KycScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title, style: theme.textTheme.titleMedium?.copyWith(color: fg)),
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(color: fg),
+                      ),
                       const SizedBox(height: 3),
-                      Text(message, style: theme.textTheme.bodySmall?.copyWith(color: fg.withValues(alpha: 0.85))),
+                      Text(
+                        message,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: fg.withValues(alpha: 0.85),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -135,13 +148,31 @@ class _KycScreenState extends State<KycScreen> {
                 children: [
                   Text('Submitted details', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
-                  KeyValueRow('Legal name', strOf(submission['legalName'], _legalName.text)),
-                  KeyValueRow('ID type', strOf(submission['idType'], _idType).replaceAll('_', ' ')),
-                  KeyValueRow('ID number', _mask(strOf(submission['idNumber'], _idNumber.text))),
-                  KeyValueRow('Address', strOf(submission['address'], _address.text)),
-                  KeyValueRow('Submitted', shortDate(strOf(submission['createdAt']))),
+                  KeyValueRow(
+                    'Legal name',
+                    strOf(submission['legalName'], _legalName.text),
+                  ),
+                  KeyValueRow(
+                    'ID type',
+                    strOf(submission['idType'], _idType).replaceAll('_', ' '),
+                  ),
+                  KeyValueRow(
+                    'ID number',
+                    _mask(strOf(submission['idNumber'], _idNumber.text)),
+                  ),
+                  KeyValueRow(
+                    'Address',
+                    strOf(submission['address'], _address.text),
+                  ),
+                  KeyValueRow(
+                    'Submitted',
+                    shortDate(strOf(submission['createdAt'])),
+                  ),
                   if (asList(submission['riskFlags']).isNotEmpty)
-                    KeyValueRow('Review flags', asList(submission['riskFlags']).join(', ')),
+                    KeyValueRow(
+                      'Review flags',
+                      asList(submission['riskFlags']).join(', '),
+                    ),
                 ],
               ),
             )
@@ -155,16 +186,27 @@ class _KycScreenState extends State<KycScreen> {
                   TextField(
                     controller: _legalName,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Full legal name'),
+                    decoration: const InputDecoration(
+                      labelText: 'Full legal name',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
                     initialValue: _idType,
                     decoration: const InputDecoration(labelText: 'ID type'),
                     items: const [
-                      DropdownMenuItem(value: 'national_id', child: Text('National ID')),
-                      DropdownMenuItem(value: 'passport', child: Text('Passport')),
-                      DropdownMenuItem(value: 'driver_license', child: Text('Driver license')),
+                      DropdownMenuItem(
+                        value: 'national_id',
+                        child: Text('National ID'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'passport',
+                        child: Text('Passport'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'driver_license',
+                        child: Text('Driver license'),
+                      ),
                     ],
                     onChanged: (v) => setState(() => _idType = v ?? _idType),
                   ),
@@ -176,13 +218,17 @@ class _KycScreenState extends State<KycScreen> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: _dob,
-                    decoration: const InputDecoration(labelText: 'Date of birth (YYYY-MM-DD)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Date of birth (YYYY-MM-DD)',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _address,
                     maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'Residential address'),
+                    decoration: const InputDecoration(
+                      labelText: 'Residential address',
+                    ),
                   ),
                 ],
               ),
@@ -224,14 +270,20 @@ class _KycScreenState extends State<KycScreen> {
             ),
             const SizedBox(height: 16),
             PrimaryButton(
-              label: status == 'rejected' ? 'Resubmit for review' : 'Submit for manual review',
+              label: status == 'rejected'
+                  ? 'Resubmit for review'
+                  : 'Submit for manual review',
               icon: Icons.send_rounded,
               loading: state.busy,
               onPressed: () async {
                 if (_legalName.text.trim().length < 3 ||
                     _idNumber.text.trim().length < 4 ||
                     _address.text.trim().length < 5) {
-                  showSnack(context, 'Complete your name, ID number, and address', error: true);
+                  showSnack(
+                    context,
+                    'Complete your name, ID number, and address',
+                    error: true,
+                  );
                   return;
                 }
                 final result = await state.submitKyc({
@@ -247,7 +299,9 @@ class _KycScreenState extends State<KycScreen> {
                 if (context.mounted) {
                   showSnack(
                     context,
-                    result != null ? 'KYC submitted to the admin org panel' : (state.error ?? 'Submission failed'),
+                    result != null
+                        ? 'KYC submitted to the admin org panel'
+                        : (state.error ?? 'Submission failed'),
                   );
                 }
               },
@@ -271,7 +325,12 @@ class _KycScreenState extends State<KycScreen> {
 }
 
 class _DocTile extends StatelessWidget {
-  const _DocTile({required this.label, required this.image, required this.icon, required this.onTap});
+  const _DocTile({
+    required this.label,
+    required this.image,
+    required this.icon,
+    required this.onTap,
+  });
 
   final String label;
   final String? image;
@@ -315,7 +374,11 @@ class _DocTile extends StatelessWidget {
                 style: theme.textTheme.labelLarge,
               ),
             ),
-            const Icon(Icons.upload_file_outlined, size: 19, color: AppColors.muted),
+            const Icon(
+              Icons.upload_file_outlined,
+              size: 19,
+              color: AppColors.muted,
+            ),
           ],
         ),
       ),

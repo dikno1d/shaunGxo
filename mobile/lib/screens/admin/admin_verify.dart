@@ -63,9 +63,15 @@ class _AdminVerifyState extends State<AdminVerify> {
                         margin: EdgeInsets.only(right: s == 'rejected' ? 0 : 8),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: _status == s ? AppColors.ink : theme.colorScheme.surface,
+                          color: _status == s
+                              ? AppColors.ink
+                              : theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: _status == s ? AppColors.ink : theme.dividerColor),
+                          border: Border.all(
+                            color: _status == s
+                                ? AppColors.ink
+                                : theme.dividerColor,
+                          ),
                         ),
                         child: Text(
                           '${s[0].toUpperCase()}${s.substring(1)}',
@@ -73,7 +79,9 @@ class _AdminVerifyState extends State<AdminVerify> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: _status == s ? Colors.white : theme.colorScheme.onSurface,
+                            color: _status == s
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -87,11 +95,15 @@ class _AdminVerifyState extends State<AdminVerify> {
               EmptyState(
                 icon: Icons.fact_check_outlined,
                 title: 'No $_status actions',
-                message: 'Claims that need a human decision appear here with the photo, claim, and AI confidence.',
+                message:
+                    'Claims that need a human decision appear here with the photo, claim, and AI confidence.',
               )
             else
               for (final action in state.adminActions) ...[
-                _ActionCard(action: action, onTap: () => _review(context, state, action)),
+                _ActionCard(
+                  action: action,
+                  onTap: () => _review(context, state, action),
+                ),
                 const SizedBox(height: 10),
               ],
           ],
@@ -100,7 +112,11 @@ class _AdminVerifyState extends State<AdminVerify> {
     );
   }
 
-  Future<void> _review(BuildContext context, AppState state, Map<String, dynamic> action) async {
+  Future<void> _review(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> action,
+  ) async {
     final user = asMap(action['user']);
     final metadata = asMap(action['metadata']);
     final vics = TextEditingController(text: fmtVic(numOf(action['vics'])));
@@ -123,7 +139,10 @@ class _AdminVerifyState extends State<AdminVerify> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(strOf(action['title'], 'Claim'), style: Theme.of(ctx).textTheme.titleMedium),
+                        Text(
+                          strOf(action['title'], 'Claim'),
+                          style: Theme.of(ctx).textTheme.titleMedium,
+                        ),
                         Text(
                           '${pathwayLabel(intOf(action['pathway']))} · ${timeAgo(strOf(action['createdAt']))}',
                           style: Theme.of(ctx).textTheme.bodySmall,
@@ -137,13 +156,13 @@ class _AdminVerifyState extends State<AdminVerify> {
                     color: status == 'verified'
                         ? AppColors.mintSoft
                         : status == 'rejected'
-                            ? AppColors.redSoft
-                            : AppColors.amberSoft,
+                        ? AppColors.redSoft
+                        : AppColors.amberSoft,
                     textColor: status == 'verified'
                         ? AppColors.mintInk
                         : status == 'rejected'
-                            ? AppColors.red
-                            : const Color(0xFF95601F),
+                        ? AppColors.red
+                        : const Color(0xFF95601F),
                   ),
                 ],
               ),
@@ -160,13 +179,28 @@ class _AdminVerifyState extends State<AdminVerify> {
                 ),
                 const SizedBox(height: 12),
               ],
-              Text(strOf(action['description']), style: Theme.of(ctx).textTheme.bodyMedium),
+              Text(
+                strOf(action['description']),
+                style: Theme.of(ctx).textTheme.bodyMedium,
+              ),
               const SizedBox(height: 12),
-              KeyValueRow('Claimant', '${strOf(user['name'])} · ${strOf(user['email'])}'),
+              KeyValueRow(
+                'Claimant',
+                '${strOf(user['name'])} · ${strOf(user['email'])}',
+              ),
               KeyValueRow('Claimant trust', '${intOf(user['trustScore'])}'),
-              KeyValueRow('AI confidence', '${(numOf(action['confidence']) * 100).round()}%'),
+              KeyValueRow(
+                'AI confidence',
+                '${(numOf(action['confidence']) * 100).round()}%',
+              ),
               KeyValueRow('Verifier', strOf(action['verifier'], 'heuristic')),
-              if (metadata.isNotEmpty) KeyValueRow('Metadata', metadata.entries.map((e) => '${e.key}: ${e.value}').join(', ')),
+              if (metadata.isNotEmpty)
+                KeyValueRow(
+                  'Metadata',
+                  metadata.entries
+                      .map((e) => '${e.key}: ${e.value}')
+                      .join(', '),
+                ),
               if (asList(action['riskFlags']).isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Wrap(
@@ -190,15 +224,21 @@ class _AdminVerifyState extends State<AdminVerify> {
                   Expanded(
                     child: TextField(
                       controller: vics,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'VIC to mint'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'VIC to mint',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: co2e,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(labelText: 'CO₂e kg'),
                     ),
                   ),
@@ -222,7 +262,10 @@ class _AdminVerifyState extends State<AdminVerify> {
                         onPressed: state.busy
                             ? null
                             : () async {
-                                final ok = await state.rejectAction(strOf(action['id']), note: note.text.trim());
+                                final ok = await state.rejectAction(
+                                  strOf(action['id']),
+                                  note: note.text.trim(),
+                                );
                                 if (ctx.mounted && ok) {
                                   Navigator.pop(ctx);
                                   showSnack(context, 'Claim rejected');
@@ -284,8 +327,12 @@ class _ActionCard extends StatelessWidget {
           IconBadge(
             Icons.eco_rounded,
             size: 42,
-            background: confidence >= 60 ? AppColors.mintSoft : AppColors.amberSoft,
-            color: confidence >= 60 ? AppColors.mintInk : const Color(0xFF95601F),
+            background: confidence >= 60
+                ? AppColors.mintSoft
+                : AppColors.amberSoft,
+            color: confidence >= 60
+                ? AppColors.mintInk
+                : const Color(0xFF95601F),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -313,12 +360,16 @@ class _ActionCard extends StatelessWidget {
                     if (asList(action['riskFlags']).isNotEmpty)
                       Text(
                         '${asList(action['riskFlags']).length} flags',
-                        style: theme.textTheme.labelSmall?.copyWith(color: AppColors.red),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.red,
+                        ),
                       ),
                     const Spacer(),
                     Text(
                       '${fmtVic(numOf(action['vics']))} VIC',
-                      style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ],
                 ),

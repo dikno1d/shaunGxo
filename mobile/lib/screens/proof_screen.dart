@@ -6,14 +6,20 @@ import '../core/theme.dart';
 import '../widgets/ui.dart';
 
 class ProofScreen extends StatelessWidget {
-  const ProofScreen({super.key, required this.action, this.verification = const {}, this.impact = const {}});
+  const ProofScreen({
+    super.key,
+    required this.action,
+    this.verification = const {},
+    this.impact = const {},
+  });
 
   final Map<String, dynamic> action;
   final Map<String, dynamic> verification;
   final Map<String, dynamic> impact;
 
   String _hash() {
-    final seed = '${strOf(action['id'])}${strOf(action['imageHash'])}${strOf(action['createdAt'])}';
+    final seed =
+        '${strOf(action['id'])}${strOf(action['imageHash'])}${strOf(action['createdAt'])}';
     var value = 0x811c9dc5;
     for (final unit in seed.codeUnits) {
       value = ((value ^ unit) * 0x01000193) & 0xffffffff;
@@ -34,15 +40,33 @@ class ProofScreen extends StatelessWidget {
     final verified = status == 'verified';
     final rejected = status == 'rejected';
     final metadata = asMap(action['metadata']);
-    final confidence = numOf(action['confidence'] ?? verification['confidence']);
-    final provider = strOf(action['verifier'] ?? verification['provider'], 'heuristic');
+    final confidence = numOf(
+      action['confidence'] ?? verification['confidence'],
+    );
+    final provider = strOf(
+      action['verifier'] ?? verification['provider'],
+      'heuristic',
+    );
+    final observations = verification['observations'] is List
+        ? (verification['observations'] as List)
+              .map((e) => e.toString())
+              .where((e) => e.trim().isNotEmpty)
+              .toList()
+        : <String>[];
+    final riskFlags = (verification['riskFlags'] ?? action['riskFlags']) is List
+        ? ((verification['riskFlags'] ?? action['riskFlags']) as List)
+              .map((e) => e.toString())
+              .where((e) => e.trim().isNotEmpty)
+              .toList()
+        : <String>[];
+    final aiNote = strOf(action['aiReason']);
     final hash = _hash();
 
     final (statusBg, statusFg, statusLabel) = verified
         ? (AppColors.mintSoft, AppColors.mintInk, 'Verified')
         : rejected
-            ? (AppColors.redSoft, AppColors.red, 'Rejected')
-            : (AppColors.amberSoft, const Color(0xFF95601F), 'Pending review');
+        ? (AppColors.redSoft, AppColors.red, 'Rejected')
+        : (AppColors.amberSoft, const Color(0xFF95601F), 'Pending review');
 
     return Scaffold(
       appBar: AppBar(
@@ -81,7 +105,10 @@ class ProofScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            strOf(action['title'], pathwayLabel(intOf(action['pathway']))),
+                            strOf(
+                              action['title'],
+                              pathwayLabel(intOf(action['pathway'])),
+                            ),
                             style: theme.textTheme.titleMedium,
                           ),
                           const SizedBox(height: 2),
@@ -93,7 +120,10 @@ class ProofScreen extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
                       decoration: BoxDecoration(
                         color: statusBg,
                         borderRadius: BorderRadius.circular(999),
@@ -104,15 +134,19 @@ class ProofScreen extends StatelessWidget {
                             verified
                                 ? Icons.verified_rounded
                                 : rejected
-                                    ? Icons.cancel_outlined
-                                    : Icons.schedule_rounded,
+                                ? Icons.cancel_outlined
+                                : Icons.schedule_rounded,
                             size: 14,
                             color: statusFg,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             statusLabel,
-                            style: TextStyle(color: statusFg, fontWeight: FontWeight.w700, fontSize: 11),
+                            style: TextStyle(
+                              color: statusFg,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                            ),
                           ),
                         ],
                       ),
@@ -122,7 +156,8 @@ class ProofScreen extends StatelessWidget {
                 const SizedBox(height: 20),
                 Text.rich(
                   TextSpan(
-                    text: '${verified ? '+' : ''}${fmtVic(numOf(action['vics']))}',
+                    text:
+                        '${verified ? '+' : ''}${fmtVic(numOf(action['vics']))}',
                     style: TextStyle(
                       color: verified ? AppColors.primary : AppColors.ink,
                       fontSize: 52,
@@ -147,32 +182,156 @@ class ProofScreen extends StatelessWidget {
                   verified
                       ? 'Credited to your wallet'
                       : rejected
-                          ? 'No credits minted — see reviewer note'
-                          : 'Awaiting manual admin review',
+                      ? 'No credits minted — see reviewer note'
+                      : 'Awaiting manual admin review',
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 16),
                 SizedBox(
                   height: 1,
                   width: double.infinity,
-                  child: CustomPaint(painter: _DashedLinePainter(theme.dividerColor)),
+                  child: CustomPaint(
+                    painter: _DashedLinePainter(theme.dividerColor),
+                  ),
                 ),
                 const SizedBox(height: 8),
-                KeyValueRow('CO₂e avoided', '${fmtNum(numOf(action['co2eKg']))} kg'),
-                if (metadata['distanceKm'] != null) KeyValueRow('Distance', '${fmtNum(numOf(metadata['distanceKm']))} km'),
-                if (metadata['weightKg'] != null) KeyValueRow('Weight', '${fmtNum(numOf(metadata['weightKg']))} kg'),
-                if (metadata['material'] != null) KeyValueRow('Material', strOf(metadata['material']).toUpperCase()),
-                if (metadata['containers'] != null) KeyValueRow('Containers', '${intOf(metadata['containers'])}'),
-                if (metadata['billDeltaKwh'] != null) KeyValueRow('Electricity saved', '${fmtNum(numOf(metadata['billDeltaKwh']))} kWh'),
-                if (metadata['mode'] != null) KeyValueRow('Travel mode', strOf(metadata['mode'])),
-                if (metadata['category'] != null) KeyValueRow('Item', strOf(metadata['category'])),
+                KeyValueRow(
+                  'CO₂e avoided',
+                  '${fmtNum(numOf(action['co2eKg']))} kg',
+                ),
+                if (metadata['distanceKm'] != null)
+                  KeyValueRow(
+                    'Distance',
+                    '${fmtNum(numOf(metadata['distanceKm']))} km',
+                  ),
+                if (metadata['weightKg'] != null)
+                  KeyValueRow(
+                    'Weight',
+                    '${fmtNum(numOf(metadata['weightKg']))} kg',
+                  ),
+                if (metadata['material'] != null)
+                  KeyValueRow(
+                    'Material',
+                    strOf(metadata['material']).toUpperCase(),
+                  ),
+                if (metadata['containers'] != null)
+                  KeyValueRow('Containers', '${intOf(metadata['containers'])}'),
+                if (metadata['billDeltaKwh'] != null)
+                  KeyValueRow(
+                    'Electricity saved',
+                    '${fmtNum(numOf(metadata['billDeltaKwh']))} kWh',
+                  ),
+                if (metadata['mode'] != null)
+                  KeyValueRow('Travel mode', strOf(metadata['mode'])),
+                if (metadata['category'] != null)
+                  KeyValueRow('Item', strOf(metadata['category'])),
                 KeyValueRow('Verification method', provider),
-                if (confidence > 0) KeyValueRow('AI confidence', '${(confidence * 100).round()}%'),
+                if (confidence > 0)
+                  KeyValueRow(
+                    'AI confidence',
+                    '${(confidence * 100).round()}%',
+                  ),
                 KeyValueRow('Block hash', hash, mono: true),
                 KeyValueRow('Previous block', _previous(), mono: true),
               ],
             ),
           ),
+          if (observations.isNotEmpty ||
+              riskFlags.isNotEmpty ||
+              aiNote.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            AppCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      IconBadge(
+                        Icons.auto_awesome_rounded,
+                        size: 38,
+                        background: AppColors.mintSoft,
+                        color: AppColors.mintInk,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'AI verification',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              provider.split(':').join(' / '),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (confidence > 0)
+                        Pill(
+                          '${(confidence * 100).round()}% confidence',
+                          dense: true,
+                          color: verified
+                              ? AppColors.mintSoft
+                              : AppColors.amberSoft,
+                          textColor: verified
+                              ? AppColors.mintInk
+                              : const Color(0xFF95601F),
+                        ),
+                    ],
+                  ),
+                  if (observations.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    for (final line in observations)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.only(top: 5),
+                              child: Icon(
+                                Icons.circle,
+                                size: 5,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                line,
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                  ] else if (aiNote.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(aiNote, style: theme.textTheme.bodySmall),
+                  ],
+                  if (riskFlags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final flag in riskFlags)
+                          Pill(
+                            flag.replaceAll('_', ' '),
+                            dense: true,
+                            color: AppColors.redSoft,
+                            textColor: AppColors.red,
+                          ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           AppCard(
             child: Row(
@@ -183,7 +342,10 @@ class ProofScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Shareable receipt', style: theme.textTheme.titleSmall),
+                      Text(
+                        'Shareable receipt',
+                        style: theme.textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         'Every ledger entry is append-only. Scan the code or copy the hash to verify this action.',
@@ -210,17 +372,28 @@ class ProofScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome_rounded, color: AppColors.mintInk, size: 19),
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: AppColors.mintInk,
+                    size: 19,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Verifier note', style: theme.textTheme.labelLarge?.copyWith(color: AppColors.mintInk)),
+                        Text(
+                          'Verifier note',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: AppColors.mintInk,
+                          ),
+                        ),
                         const SizedBox(height: 3),
                         Text(
                           strOf(action['decisionReason']),
-                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mintInk),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.mintInk,
+                          ),
                         ),
                       ],
                     ),
@@ -238,7 +411,7 @@ class ProofScreen extends StatelessWidget {
                   icon: Icons.ios_share_rounded,
                   onPressed: () => _copyHash(
                     context,
-                    'BioPulse proof: ${strOf(action['title'])} · ${fmtVic(numOf(action['vics']))} VIC · $hash',
+                    'Shaun proof: ${strOf(action['title'])} · ${fmtVic(numOf(action['vics']))} VIC · $hash',
                   ),
                 ),
               ),

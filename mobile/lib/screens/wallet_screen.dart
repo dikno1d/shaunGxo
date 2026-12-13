@@ -94,7 +94,11 @@ class _WalletScreenState extends State<WalletScreen> {
                         children: const [
                           TextSpan(
                             text: ' VIC',
-                            style: TextStyle(color: AppColors.mint, fontSize: 17, fontWeight: FontWeight.w800),
+                            style: TextStyle(
+                              color: AppColors.mint,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ],
                       ),
@@ -103,16 +107,32 @@ class _WalletScreenState extends State<WalletScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: _WalletStat(label: 'Earned', value: fmtVic(minted), color: AppColors.mint),
+                          child: _WalletStat(
+                            label: 'Earned',
+                            value: fmtVic(minted),
+                            color: AppColors.mint,
+                          ),
                         ),
-                        Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.16)),
+                        Container(
+                          width: 1,
+                          height: 34,
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(left: 16),
-                            child: _WalletStat(label: 'Spent', value: fmtVic(spent), color: Colors.white),
+                            child: _WalletStat(
+                              label: 'Spent',
+                              value: fmtVic(spent),
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                        Container(width: 1, height: 34, color: Colors.white.withValues(alpha: 0.16)),
+                        Container(
+                          width: 1,
+                          height: 34,
+                          color: Colors.white.withValues(alpha: 0.16),
+                        ),
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(left: 16),
@@ -140,7 +160,11 @@ class _WalletScreenState extends State<WalletScreen> {
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.redeem_rounded, size: 18, color: AppColors.darkBg),
+                                  Icon(
+                                    Icons.redeem_rounded,
+                                    size: 18,
+                                    color: AppColors.darkBg,
+                                  ),
                                   SizedBox(width: 7),
                                   Text(
                                     'Redeem',
@@ -159,18 +183,26 @@ class _WalletScreenState extends State<WalletScreen> {
                         Expanded(
                           child: GestureDetector(
                             onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(builder: (_) => const ProjectsScreen()),
+                              MaterialPageRoute(
+                                builder: (_) => const ProjectsScreen(),
+                              ),
                             ),
                             child: Container(
                               height: 46,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(15),
-                                border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                ),
                               ),
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.forest_outlined, size: 18, color: Colors.white),
+                                  Icon(
+                                    Icons.forest_outlined,
+                                    size: 18,
+                                    color: Colors.white,
+                                  ),
                                   SizedBox(width: 7),
                                   Text(
                                     'Restore',
@@ -195,9 +227,19 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 22),
               Row(
                 children: [
-                  Text('Activity', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    'Activity',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                   const Spacer(),
-                  _FilterChip(label: 'All', value: 'all', current: _filter, onTap: (v) => setState(() => _filter = v)),
+                  _FilterChip(
+                    label: 'All',
+                    value: 'all',
+                    current: _filter,
+                    onTap: (v) => setState(() => _filter = v),
+                  ),
                   const SizedBox(width: 6),
                   _FilterChip(
                     label: 'Earned',
@@ -219,7 +261,8 @@ class _WalletScreenState extends State<WalletScreen> {
                 EmptyState(
                   icon: Icons.receipt_long_outlined,
                   title: 'No activity yet',
-                  message: 'Verified actions and redemptions appear here with a full audit trail.',
+                  message:
+                      'Verified actions and redemptions appear here with a full audit trail.',
                   action: 'Log an action',
                   onAction: () {},
                 )
@@ -229,9 +272,17 @@ class _WalletScreenState extends State<WalletScreen> {
                   child: Column(
                     children: [
                       for (var i = 0; i < entries.length; i++) ...[
-                        _LedgerRow(entry: entries[i], onTap: () => _openEntry(context, state, entries[i])),
+                        _LedgerRow(
+                          entry: entries[i],
+                          onTap: () => _openEntry(context, state, entries[i]),
+                        ),
                         if (i != entries.length - 1)
-                          Divider(height: 1, indent: 16, endIndent: 16, color: theme.dividerColor),
+                          Divider(
+                            height: 1,
+                            indent: 16,
+                            endIndent: 16,
+                            color: theme.dividerColor,
+                          ),
                       ],
                     ],
                   ),
@@ -264,7 +315,11 @@ class _WalletScreenState extends State<WalletScreen> {
                           ],
                         ),
                       ),
-                      const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.mintInk),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 14,
+                        color: AppColors.mintInk,
+                      ),
                     ],
                   ),
                 ),
@@ -275,9 +330,15 @@ class _WalletScreenState extends State<WalletScreen> {
     );
   }
 
-  Future<void> _openEntry(BuildContext context, AppState state, Map<String, dynamic> entry) async {
+  Future<void> _openEntry(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> entry,
+  ) async {
     final type = strOf(entry['type']);
-    if (type == 'mint' && strOf(entry['referenceType']) == 'action' && strOf(entry['referenceId']).isNotEmpty) {
+    if (type == 'mint' &&
+        strOf(entry['referenceType']) == 'action' &&
+        strOf(entry['referenceId']).isNotEmpty) {
       final id = strOf(entry['referenceId']);
       Map<String, dynamic>? action;
       for (final a in state.actions) {
@@ -295,7 +356,9 @@ class _WalletScreenState extends State<WalletScreen> {
         }
       }
       if (action != null && context.mounted) {
-        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProofScreen(action: action!)));
+        await Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => ProofScreen(action: action!)));
         return;
       }
     }
@@ -306,12 +369,21 @@ class _WalletScreenState extends State<WalletScreen> {
         builder: (ctx) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(strOf(entry['note'], 'Ledger entry'), style: Theme.of(ctx).textTheme.titleLarge),
+            Text(
+              strOf(entry['note'], 'Ledger entry'),
+              style: Theme.of(ctx).textTheme.titleLarge,
+            ),
             const SizedBox(height: 16),
             KeyValueRow('Type', type),
             KeyValueRow('Amount', '${fmtVic(numOf(entry['amountVics']))} VIC'),
-            KeyValueRow('Balance after', '${fmtVic(numOf(entry['balanceAfter']))} VIC'),
-            KeyValueRow('Reference', '${strOf(entry['referenceType'])} · ${strOf(entry['referenceId'])}'),
+            KeyValueRow(
+              'Balance after',
+              '${fmtVic(numOf(entry['balanceAfter']))} VIC',
+            ),
+            KeyValueRow(
+              'Reference',
+              '${strOf(entry['referenceType'])} · ${strOf(entry['referenceId'])}',
+            ),
             KeyValueRow('Recorded', shortDate(strOf(entry['createdAt']))),
             const SizedBox(height: 12),
             Text(
@@ -343,7 +415,9 @@ class _WalletScreenState extends State<WalletScreen> {
               const SizedBox(height: 18),
               TextField(
                 controller: amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: const InputDecoration(labelText: 'Amount (VIC)'),
               ),
               const SizedBox(height: 12),
@@ -354,7 +428,11 @@ class _WalletScreenState extends State<WalletScreen> {
                   for (final preset in [1, 5, 10, 25])
                     GestureDetector(
                       onTap: () => setSheet(() => amount.text = '$preset'),
-                      child: Pill('$preset VIC', color: AppColors.mintSoft, textColor: AppColors.mintInk),
+                      child: Pill(
+                        '$preset VIC',
+                        color: AppColors.mintSoft,
+                        textColor: AppColors.mintInk,
+                      ),
                     ),
                 ],
               ),
@@ -363,11 +441,26 @@ class _WalletScreenState extends State<WalletScreen> {
                 initialValue: type,
                 decoration: const InputDecoration(labelText: 'Destination'),
                 items: const [
-                  DropdownMenuItem(value: 'wallet_cashback', child: Text('Wallet cashback')),
-                  DropdownMenuItem(value: 'repair_discount', child: Text('Repair discount')),
-                  DropdownMenuItem(value: 'refill_rebate', child: Text('Refill rebate')),
-                  DropdownMenuItem(value: 'transit_voucher', child: Text('Transit voucher')),
-                  DropdownMenuItem(value: 'utility_cashback', child: Text('Utility cashback')),
+                  DropdownMenuItem(
+                    value: 'wallet_cashback',
+                    child: Text('Wallet cashback'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'repair_discount',
+                    child: Text('Repair discount'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'refill_rebate',
+                    child: Text('Refill rebate'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'transit_voucher',
+                    child: Text('Transit voucher'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'utility_cashback',
+                    child: Text('Utility cashback'),
+                  ),
                 ],
                 onChanged: (v) => setSheet(() => type = v ?? type),
               ),
@@ -385,7 +478,12 @@ class _WalletScreenState extends State<WalletScreen> {
                   final ok = await state.redeem(type, value);
                   if (ctx.mounted) {
                     Navigator.pop(ctx);
-                    showSnack(context, ok ? 'Redeemed ${fmtVic(value)} VIC' : (state.error ?? 'Redemption failed'));
+                    showSnack(
+                      context,
+                      ok
+                          ? 'Redeemed ${fmtVic(value)} VIC'
+                          : (state.error ?? 'Redemption failed'),
+                    );
                   }
                 },
               ),
@@ -399,7 +497,11 @@ class _WalletScreenState extends State<WalletScreen> {
 }
 
 class _WalletStat extends StatelessWidget {
-  const _WalletStat({required this.label, required this.value, required this.color});
+  const _WalletStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -410,9 +512,22 @@ class _WalletStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w800)),
+        Text(
+          value,
+          style: TextStyle(
+            color: color,
+            fontSize: 17,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 2),
-        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.55),
+            fontSize: 10.5,
+          ),
+        ),
       ],
     );
   }
@@ -436,8 +551,12 @@ class _TokenFlowCard extends StatelessWidget {
         .where((e) => strOf(e['type']) == 'allocate')
         .fold(0.0, (a, e) => a + numOf(e['amountVics']).abs());
     final destination = <String, double>{};
-    for (final e in state.ledger.where((e) => ['redeem', 'allocate'].contains(strOf(e['type'])))) {
-      final key = strOf(e['type']) == 'allocate' ? 'Restoration' : strOf(e['referenceId'], 'cashback');
+    for (final e in state.ledger.where(
+      (e) => ['redeem', 'allocate'].contains(strOf(e['type'])),
+    )) {
+      final key = strOf(e['type']) == 'allocate'
+          ? 'Restoration'
+          : strOf(e['referenceId'], 'cashback');
       destination[key] = (destination[key] ?? 0) + numOf(e['amountVics']).abs();
     }
     final total = destination.values.fold(0.0, (a, b) => a + b);
@@ -448,14 +567,25 @@ class _TokenFlowCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const IconBadge(Icons.route_rounded, size: 36, background: AppColors.purpleSoft, color: Color(0xFF5547B8)),
+              const IconBadge(
+                Icons.route_rounded,
+                size: 36,
+                background: AppColors.purpleSoft,
+                color: Color(0xFF5547B8),
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Where your tokens go', style: theme.textTheme.titleSmall),
-                    Text('A live view of every VIC movement', style: theme.textTheme.bodySmall),
+                    Text(
+                      'Where your tokens go',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Text(
+                      'A live view of every VIC movement',
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
@@ -464,14 +594,34 @@ class _TokenFlowCard extends StatelessWidget {
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: _FlowMetric(label: 'Earned', value: minted, color: AppColors.primary)),
-              Expanded(child: _FlowMetric(label: 'Redeemed', value: redeemed, color: const Color(0xFF95601F))),
-              Expanded(child: _FlowMetric(label: 'To nature', value: allocated, color: AppColors.mintInk)),
+              Expanded(
+                child: _FlowMetric(
+                  label: 'Earned',
+                  value: minted,
+                  color: AppColors.primary,
+                ),
+              ),
+              Expanded(
+                child: _FlowMetric(
+                  label: 'Redeemed',
+                  value: redeemed,
+                  color: const Color(0xFF95601F),
+                ),
+              ),
+              Expanded(
+                child: _FlowMetric(
+                  label: 'To nature',
+                  value: allocated,
+                  color: AppColors.mintInk,
+                ),
+              ),
             ],
           ),
           if (total > 0) ...[
             const SizedBox(height: 16),
-            for (final item in destination.entries.toList()..sort((a, b) => b.value.compareTo(a.value)))
+            for (final item
+                in destination.entries.toList()
+                  ..sort((a, b) => b.value.compareTo(a.value)))
               Padding(
                 padding: const EdgeInsets.only(bottom: 9),
                 child: Row(
@@ -480,12 +630,18 @@ class _TokenFlowCard extends StatelessWidget {
                       flex: 3,
                       child: Text(
                         item.key.replaceAll('_', ' '),
-                        style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontSize: 11.5,
+                        ),
                       ),
                     ),
                     Expanded(
                       flex: 5,
-                      child: ProgressLine(item.value / total, height: 7, color: AppColors.primary),
+                      child: ProgressLine(
+                        item.value / total,
+                        height: 7,
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(width: 9),
                     SizedBox(
@@ -493,7 +649,9 @@ class _TokenFlowCard extends StatelessWidget {
                       child: Text(
                         '${fmtVic(item.value)} VIC',
                         textAlign: TextAlign.right,
-                        style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -514,7 +672,11 @@ class _TokenFlowCard extends StatelessWidget {
 }
 
 class _FlowMetric extends StatelessWidget {
-  const _FlowMetric({required this.label, required this.value, required this.color});
+  const _FlowMetric({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final double value;
@@ -527,16 +689,31 @@ class _FlowMetric extends StatelessWidget {
       children: [
         Text(
           fmtVic(value),
-          style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+          style: TextStyle(
+            color: color,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
         ),
-        Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10.5)),
+        Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(fontSize: 10.5),
+        ),
       ],
     );
   }
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.value, required this.current, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.value,
+    required this.current,
+    required this.onTap,
+  });
 
   final String label;
   final String value;
@@ -551,16 +728,22 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.ink : Theme.of(context).colorScheme.surface,
+          color: selected
+              ? AppColors.ink
+              : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? AppColors.ink : Theme.of(context).dividerColor),
+          border: Border.all(
+            color: selected ? AppColors.ink : Theme.of(context).dividerColor,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 11.5,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+            color: selected
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),

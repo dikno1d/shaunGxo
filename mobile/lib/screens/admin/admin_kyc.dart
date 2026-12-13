@@ -64,9 +64,15 @@ class _AdminKycState extends State<AdminKyc> {
                         margin: EdgeInsets.only(right: s == 'rejected' ? 0 : 8),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: _status == s ? AppColors.ink : theme.colorScheme.surface,
+                          color: _status == s
+                              ? AppColors.ink
+                              : theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: _status == s ? AppColors.ink : theme.dividerColor),
+                          border: Border.all(
+                            color: _status == s
+                                ? AppColors.ink
+                                : theme.dividerColor,
+                          ),
                         ),
                         child: Text(
                           '${s[0].toUpperCase()}${s.substring(1)}',
@@ -74,7 +80,9 @@ class _AdminKycState extends State<AdminKyc> {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: _status == s ? Colors.white : theme.colorScheme.onSurface,
+                            color: _status == s
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -106,7 +114,11 @@ class _AdminKycState extends State<AdminKyc> {
     );
   }
 
-  Future<void> _review(BuildContext context, AppState state, Map<String, dynamic> submission) async {
+  Future<void> _review(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> submission,
+  ) async {
     final note = TextEditingController(text: strOf(submission['note']));
     final user = asMap(submission['user']);
     final status = strOf(submission['status'], 'pending');
@@ -119,13 +131,22 @@ class _AdminKycState extends State<AdminKyc> {
             children: [
               Row(
                 children: [
-                  AvatarCircle(strOf(user['name'], strOf(submission['legalName'], 'Member')), size: 44),
+                  AvatarCircle(
+                    strOf(
+                      user['name'],
+                      strOf(submission['legalName'], 'Member'),
+                    ),
+                    size: 44,
+                  ),
                   const SizedBox(width: 11),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(strOf(user['name'], 'Applicant'), style: Theme.of(ctx).textTheme.titleMedium),
+                        Text(
+                          strOf(user['name'], 'Applicant'),
+                          style: Theme.of(ctx).textTheme.titleMedium,
+                        ),
                         Text(
                           '${strOf(user['email'])} · trust ${intOf(user['trustScore'])}',
                           style: Theme.of(ctx).textTheme.bodySmall,
@@ -139,23 +160,29 @@ class _AdminKycState extends State<AdminKyc> {
                     color: status == 'approved'
                         ? AppColors.mintSoft
                         : status == 'rejected'
-                            ? AppColors.redSoft
-                            : AppColors.amberSoft,
+                        ? AppColors.redSoft
+                        : AppColors.amberSoft,
                     textColor: status == 'approved'
                         ? AppColors.mintInk
                         : status == 'rejected'
-                            ? AppColors.red
-                            : const Color(0xFF95601F),
+                        ? AppColors.red
+                        : const Color(0xFF95601F),
                   ),
                 ],
               ),
               const SizedBox(height: 16),
               KeyValueRow('Legal name', strOf(submission['legalName'])),
-              KeyValueRow('ID type', strOf(submission['idType']).replaceAll('_', ' ')),
+              KeyValueRow(
+                'ID type',
+                strOf(submission['idType']).replaceAll('_', ' '),
+              ),
               KeyValueRow('ID number', strOf(submission['idNumber'])),
               KeyValueRow('Date of birth', strOf(submission['dob'], '—')),
               KeyValueRow('Address', strOf(submission['address'])),
-              KeyValueRow('Submitted', shortDate(strOf(submission['createdAt']))),
+              KeyValueRow(
+                'Submitted',
+                shortDate(strOf(submission['createdAt'])),
+              ),
               if (asList(submission['riskFlags']).isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Wrap(
@@ -178,18 +205,35 @@ class _AdminKycState extends State<AdminKyc> {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Expanded(child: _Doc(label: 'ID front', data: strOf(submission['documentFront']))),
+                  Expanded(
+                    child: _Doc(
+                      label: 'ID front',
+                      data: strOf(submission['documentFront']),
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: _Doc(label: 'ID back', data: strOf(submission['documentBack']))),
+                  Expanded(
+                    child: _Doc(
+                      label: 'ID back',
+                      data: strOf(submission['documentBack']),
+                    ),
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: _Doc(label: 'Selfie', data: strOf(submission['selfie']))),
+                  Expanded(
+                    child: _Doc(
+                      label: 'Selfie',
+                      data: strOf(submission['selfie']),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: note,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Reviewer note (visible to the applicant)'),
+                decoration: const InputDecoration(
+                  labelText: 'Reviewer note (visible to the applicant)',
+                ),
               ),
               const SizedBox(height: 16),
               if (status == 'pending')
@@ -203,7 +247,11 @@ class _AdminKycState extends State<AdminKyc> {
                         onPressed: state.busy
                             ? null
                             : () async {
-                                final ok = await state.decideKyc(strOf(submission['id']), false, note: note.text.trim());
+                                final ok = await state.decideKyc(
+                                  strOf(submission['id']),
+                                  false,
+                                  note: note.text.trim(),
+                                );
                                 if (ctx.mounted && ok) {
                                   Navigator.pop(ctx);
                                   showSnack(context, 'KYC rejected');
@@ -218,10 +266,17 @@ class _AdminKycState extends State<AdminKyc> {
                         icon: Icons.verified_rounded,
                         loading: state.busy,
                         onPressed: () async {
-                          final ok = await state.decideKyc(strOf(submission['id']), true, note: note.text.trim());
+                          final ok = await state.decideKyc(
+                            strOf(submission['id']),
+                            true,
+                            note: note.text.trim(),
+                          );
                           if (ctx.mounted && ok) {
                             Navigator.pop(ctx);
-                            showSnack(context, 'KYC approved. Trust score boosted.');
+                            showSnack(
+                              context,
+                              'KYC approved. Trust score boosted.',
+                            );
                           }
                         },
                       ),
@@ -229,7 +284,10 @@ class _AdminKycState extends State<AdminKyc> {
                   ],
                 )
               else
-                KeyValueRow('Reviewed', shortDate(strOf(submission['reviewedAt']))),
+                KeyValueRow(
+                  'Reviewed',
+                  shortDate(strOf(submission['reviewedAt'])),
+                ),
             ],
           );
         },
@@ -264,11 +322,20 @@ class _Doc extends StatelessWidget {
                     base64Decode(data.split(',').last),
                     fit: BoxFit.cover,
                   )
-                : const Icon(Icons.image_not_supported_outlined, color: AppColors.muted, size: 24),
+                : const Icon(
+                    Icons.image_not_supported_outlined,
+                    color: AppColors.muted,
+                    size: 24,
+                  ),
           ),
         ),
         const SizedBox(height: 5),
-        Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9.5)),
+        Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(fontSize: 9.5),
+        ),
       ],
     );
   }
@@ -291,7 +358,10 @@ class _KycCard extends StatelessWidget {
       padding: const EdgeInsets.all(15),
       child: Row(
         children: [
-          AvatarCircle(strOf(user['name'], strOf(submission['legalName'], 'Member')), size: 44),
+          AvatarCircle(
+            strOf(user['name'], strOf(submission['legalName'], 'Member')),
+            size: 44,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -313,13 +383,13 @@ class _KycCard extends StatelessWidget {
                       color: status == 'approved'
                           ? AppColors.mintSoft
                           : status == 'rejected'
-                              ? AppColors.redSoft
-                              : AppColors.amberSoft,
+                          ? AppColors.redSoft
+                          : AppColors.amberSoft,
                       textColor: status == 'approved'
                           ? AppColors.mintInk
                           : status == 'rejected'
-                              ? AppColors.red
-                              : const Color(0xFF95601F),
+                          ? AppColors.red
+                          : const Color(0xFF95601F),
                     ),
                   ],
                 ),
@@ -333,14 +403,19 @@ class _KycCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Row(
                   children: [
-                    Text(timeAgo(strOf(submission['createdAt'])), style: theme.textTheme.labelSmall),
+                    Text(
+                      timeAgo(strOf(submission['createdAt'])),
+                      style: theme.textTheme.labelSmall,
+                    ),
                     if (flags.isNotEmpty) ...[
                       const SizedBox(width: 8),
                       Icon(Icons.flag_outlined, size: 12, color: AppColors.red),
                       const SizedBox(width: 3),
                       Text(
                         '${flags.length} flag${flags.length == 1 ? '' : 's'}',
-                        style: theme.textTheme.labelSmall?.copyWith(color: AppColors.red),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: AppColors.red,
+                        ),
                       ),
                     ],
                   ],
@@ -348,7 +423,11 @@ class _KycCard extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 20),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.muted,
+            size: 20,
+          ),
         ],
       ),
     );

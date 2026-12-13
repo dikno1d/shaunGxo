@@ -1,7 +1,7 @@
 import { state, $, $$, esc, fmt, icon, api, toast } from './lib.js';
 import { buildAdmin } from './views/admin.js';
 
-/* BioPulse operator console. Members use the mobile app; this PWA is admin-only. */
+/* Shaun operator console. Members use the mobile app; this PWA is admin-only. */
 
 const META = { admin: { title: 'Operator control room', sub: 'Company operations' } };
 
@@ -23,13 +23,13 @@ async function renderAuth(notice = '') {
   $('#app').innerHTML = `
     <div class="auth-wrap">
       <aside class="auth-hero">
-        <div class="brand"><span class="logo">${icon('admin')}</span> BioPulse Operator</div>
+        <div class="brand"><span class="logo">${icon('admin')}</span> Shaun Operator</div>
         <div>
           <span class="pill plain">${icon('spark')} Company console - admin access only</span>
           <h1>Run the ledger.<br /><span class="grad-text">Protect the mission.</span></h1>
           <p class="lede">
             The operator control room manages members, KYC, account bans, payouts, products,
-            verification and token circulation. Member accounts sign in on the BioPulse mobile app.
+            verification and token circulation. Member accounts sign in on the Shaun mobile app.
           </p>
           <div class="hero-points">
             <div class="hero-point">${icon('users')}<span>Review new signups, logins, bans and account restrictions.</span></div>
@@ -42,12 +42,12 @@ async function renderAuth(notice = '') {
             <div class="stat"><b>${stats ? fmt(stats.projects) : '-'}</b><span>restoration sites</span></div>
           </div>
         </div>
-        <div class="small faint">Operators only. Members: use the BioPulse mobile app.</div>
+        <div class="small faint">Operators only. Members: use the Shaun mobile app.</div>
       </aside>
       <main class="auth-side">
         <div class="auth-card">
           <h2>Operator sign-in</h2>
-          <p class="muted small">This portal is restricted to BioPulse company administrators. User and merchant accounts are not accepted.</p>
+          <p class="muted small">This portal is restricted to Shaun company administrators. User and merchant accounts are not accepted.</p>
           <form class="auth-form" id="auth-form">
             <div class="field"><label>Company email</label><input class="input" name="email" type="email" required placeholder="admin@biopulse.earth" autocomplete="email" /></div>
             <div class="field"><label>Password</label><input class="input" name="password" type="password" required minlength="8" placeholder="At least 8 characters" autocomplete="current-password" /></div>
@@ -84,7 +84,7 @@ async function renderAuth(notice = '') {
     try {
       const data = await api('/auth/login', { method: 'POST', body: payload, token: false });
       if (data.user?.role !== 'admin') {
-        throw new Error('This portal is for BioPulse operators only.');
+        throw new Error('This portal is for Shaun operators only.');
       }
       localStorage.setItem('bp_token', data.token);
       state.user = data.user;
@@ -110,7 +110,7 @@ function renderShell(content, path) {
   $('#app').innerHTML = `
     <div class="shell">
       <aside class="sidebar" id="sidebar">
-        <a href="#/admin" class="brand"><span class="logo">${icon('admin')}</span> BioPulse</a>
+        <a href="#/admin" class="brand"><span class="logo">${icon('admin')}</span> Shaun</a>
         <div class="nav">
           <div class="nav-label">Company console</div>
           <a href="#/admin" class="active">${icon('admin')}<span>Control room</span></a>

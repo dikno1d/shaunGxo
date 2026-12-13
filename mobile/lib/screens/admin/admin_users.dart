@@ -88,8 +88,14 @@ class _AdminUsersState extends State<AdminUsers> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Signup velocity', style: theme.textTheme.titleSmall),
-                            Text('Who joined, and where accounts are today', style: theme.textTheme.bodySmall),
+                            Text(
+                              'Signup velocity',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            Text(
+                              'Who joined, and where accounts are today',
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ],
                         ),
                       ),
@@ -106,7 +112,13 @@ class _AdminUsersState extends State<AdminUsers> {
                     MiniBars(
                       values: recent.map((d) => numOf(d['count'])).toList(),
                       labels: recent
-                          .map((d) => DateTime.tryParse(strOf(d['day']))?.day.toString() ?? '')
+                          .map(
+                            (d) =>
+                                DateTime.tryParse(
+                                  strOf(d['day']),
+                                )?.day.toString() ??
+                                '',
+                          )
                           .toList(),
                       height: 62,
                       color: AppColors.primary,
@@ -117,8 +129,14 @@ class _AdminUsersState extends State<AdminUsers> {
                     children: [
                       _Mini(label: 'Total', value: '${intOf(totals['total'])}'),
                       _Mini(label: 'Today', value: '${intOf(totals['today'])}'),
-                      _Mini(label: 'KYC pending', value: '${intOf(totals['kycPending'])}'),
-                      _Mini(label: 'Banned', value: '${intOf(totals['banned'])}'),
+                      _Mini(
+                        label: 'KYC pending',
+                        value: '${intOf(totals['kycPending'])}',
+                      ),
+                      _Mini(
+                        label: 'Banned',
+                        value: '${intOf(totals['banned'])}',
+                      ),
                     ],
                   ),
                 ],
@@ -138,23 +156,39 @@ class _AdminUsersState extends State<AdminUsers> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final s in const ['all', 'active', 'suspended', 'banned']) ...[
+                  for (final s in const [
+                    'all',
+                    'active',
+                    'suspended',
+                    'banned',
+                  ]) ...[
                     GestureDetector(
                       onTap: () => setState(() => _status = s),
                       child: Container(
                         margin: const EdgeInsets.only(right: 7),
-                        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 13,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: _status == s ? AppColors.primary : theme.colorScheme.surface,
+                          color: _status == s
+                              ? AppColors.primary
+                              : theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: _status == s ? AppColors.primary : theme.dividerColor),
+                          border: Border.all(
+                            color: _status == s
+                                ? AppColors.primary
+                                : theme.dividerColor,
+                          ),
                         ),
                         child: Text(
                           '${s[0].toUpperCase()}${s.substring(1)}',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: _status == s ? Colors.white : theme.colorScheme.onSurface,
+                            color: _status == s
+                                ? Colors.white
+                                : theme.colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -172,7 +206,10 @@ class _AdminUsersState extends State<AdminUsers> {
               )
             else
               for (final user in users) ...[
-                _UserCard(user: user, onTap: () => _userSheet(context, state, user)),
+                _UserCard(
+                  user: user,
+                  onTap: () => _userSheet(context, state, user),
+                ),
                 const SizedBox(height: 9),
               ],
           ],
@@ -181,9 +218,15 @@ class _AdminUsersState extends State<AdminUsers> {
     );
   }
 
-  Future<void> _userSheet(BuildContext context, AppState state, Map<String, dynamic> user) async {
+  Future<void> _userSheet(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> user,
+  ) async {
     final role = TextEditingController();
-    final trust = TextEditingController(text: '${intOf(user['trustScore'], 50)}');
+    final trust = TextEditingController(
+      text: '${intOf(user['trustScore'], 50)}',
+    );
     final reason = TextEditingController();
     var selectedRole = strOf(user['role'], 'user');
     var selectedKyc = strOf(user['kycStatus'], 'unverified');
@@ -204,8 +247,14 @@ class _AdminUsersState extends State<AdminUsers> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(strOf(user['name'], 'Member'), style: Theme.of(ctx).textTheme.titleMedium),
-                        Text(strOf(user['email']), style: Theme.of(ctx).textTheme.bodySmall),
+                        Text(
+                          strOf(user['name'], 'Member'),
+                          style: Theme.of(ctx).textTheme.titleMedium,
+                        ),
+                        Text(
+                          strOf(user['email']),
+                          style: Theme.of(ctx).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -215,13 +264,13 @@ class _AdminUsersState extends State<AdminUsers> {
                     color: status == 'active'
                         ? AppColors.mintSoft
                         : status == 'banned'
-                            ? AppColors.redSoft
-                            : AppColors.amberSoft,
+                        ? AppColors.redSoft
+                        : AppColors.amberSoft,
                     textColor: status == 'active'
                         ? AppColors.mintInk
                         : status == 'banned'
-                            ? AppColors.red
-                            : const Color(0xFF95601F),
+                        ? AppColors.red
+                        : const Color(0xFF95601F),
                   ),
                 ],
               ),
@@ -229,11 +278,21 @@ class _AdminUsersState extends State<AdminUsers> {
               KeyValueRow('Joined', shortDate(strOf(user['createdAt']))),
               KeyValueRow('Last login', timeAgo(strOf(user['lastLoginAt']))),
               KeyValueRow('Signup source', strOf(user['signupSource'], 'web')),
-              KeyValueRow('Actions', '${intOf(user['actionCount'])} (${intOf(user['verifiedCount'])} verified)'),
-              KeyValueRow('Balance', '${fmtVic(numOf(user['vicsBalance']))} VIC'),
-              if (strOf(user['banReason']).isNotEmpty) KeyValueRow('Restriction reason', strOf(user['banReason'])),
+              KeyValueRow(
+                'Actions',
+                '${intOf(user['actionCount'])} (${intOf(user['verifiedCount'])} verified)',
+              ),
+              KeyValueRow(
+                'Balance',
+                '${fmtVic(numOf(user['vicsBalance']))} VIC',
+              ),
+              if (strOf(user['banReason']).isNotEmpty)
+                KeyValueRow('Restriction reason', strOf(user['banReason'])),
               if (strOf(user['suspendedUntil']).isNotEmpty)
-                KeyValueRow('Suspended until', shortDate(strOf(user['suspendedUntil']))),
+                KeyValueRow(
+                  'Suspended until',
+                  shortDate(strOf(user['suspendedUntil'])),
+                ),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -243,11 +302,15 @@ class _AdminUsersState extends State<AdminUsers> {
                       decoration: const InputDecoration(labelText: 'Role'),
                       items: const [
                         DropdownMenuItem(value: 'user', child: Text('Member')),
-                        DropdownMenuItem(value: 'merchant', child: Text('Merchant')),
+                        DropdownMenuItem(
+                          value: 'merchant',
+                          child: Text('Merchant'),
+                        ),
                         DropdownMenuItem(value: 'ngo', child: Text('NGO')),
                         DropdownMenuItem(value: 'admin', child: Text('Admin')),
                       ],
-                      onChanged: (v) => setSheet(() => selectedRole = v ?? selectedRole),
+                      onChanged: (v) =>
+                          setSheet(() => selectedRole = v ?? selectedRole),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -255,7 +318,9 @@ class _AdminUsersState extends State<AdminUsers> {
                     child: TextField(
                       controller: trust,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Trust score'),
+                      decoration: const InputDecoration(
+                        labelText: 'Trust score',
+                      ),
                     ),
                   ),
                 ],
@@ -265,12 +330,16 @@ class _AdminUsersState extends State<AdminUsers> {
                 initialValue: selectedKyc,
                 decoration: const InputDecoration(labelText: 'KYC status'),
                 items: const [
-                  DropdownMenuItem(value: 'unverified', child: Text('Unverified')),
+                  DropdownMenuItem(
+                    value: 'unverified',
+                    child: Text('Unverified'),
+                  ),
                   DropdownMenuItem(value: 'pending', child: Text('Pending')),
                   DropdownMenuItem(value: 'approved', child: Text('Approved')),
                   DropdownMenuItem(value: 'rejected', child: Text('Rejected')),
                 ],
-                onChanged: (v) => setSheet(() => selectedKyc = v ?? selectedKyc),
+                onChanged: (v) =>
+                    setSheet(() => selectedKyc = v ?? selectedKyc),
               ),
               const SizedBox(height: 10),
               PrimaryButton(
@@ -290,11 +359,16 @@ class _AdminUsersState extends State<AdminUsers> {
                 },
               ),
               const SizedBox(height: 18),
-              Text('Access controls', style: Theme.of(ctx).textTheme.titleSmall),
+              Text(
+                'Access controls',
+                style: Theme.of(ctx).textTheme.titleSmall,
+              ),
               const SizedBox(height: 8),
               TextField(
                 controller: reason,
-                decoration: const InputDecoration(labelText: 'Reason (shown in audit log)'),
+                decoration: const InputDecoration(
+                  labelText: 'Reason (shown in audit log)',
+                ),
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -305,19 +379,30 @@ class _AdminUsersState extends State<AdminUsers> {
                     label: 'Suspend 7d',
                     color: AppColors.amberSoft,
                     fg: const Color(0xFF95601F),
-                    onTap: () => _apply(ctx, state, user, {'status': 'suspended', 'suspendedDays': 7, 'reason': reason.text}),
+                    onTap: () => _apply(ctx, state, user, {
+                      'status': 'suspended',
+                      'suspendedDays': 7,
+                      'reason': reason.text,
+                    }),
                   ),
                   _Control(
                     label: 'Suspend 30d',
                     color: AppColors.amberSoft,
                     fg: const Color(0xFF95601F),
-                    onTap: () => _apply(ctx, state, user, {'status': 'suspended', 'suspendedDays': 30, 'reason': reason.text}),
+                    onTap: () => _apply(ctx, state, user, {
+                      'status': 'suspended',
+                      'suspendedDays': 30,
+                      'reason': reason.text,
+                    }),
                   ),
                   _Control(
                     label: 'Ban permanently',
                     color: AppColors.redSoft,
                     fg: AppColors.red,
-                    onTap: () => _apply(ctx, state, user, {'status': 'banned', 'reason': reason.text}),
+                    onTap: () => _apply(ctx, state, user, {
+                      'status': 'banned',
+                      'reason': reason.text,
+                    }),
                   ),
                   _Control(
                     label: 'Reactivate',
@@ -368,7 +453,12 @@ class _Mini extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(value, style: Theme.of(context).textTheme.titleMedium),
-          Text(label, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 9.5)),
+          Text(
+            label,
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(fontSize: 9.5),
+          ),
         ],
       ),
     );
@@ -376,7 +466,12 @@ class _Mini extends StatelessWidget {
 }
 
 class _Control extends StatelessWidget {
-  const _Control({required this.label, required this.color, required this.fg, required this.onTap});
+  const _Control({
+    required this.label,
+    required this.color,
+    required this.fg,
+    required this.onTap,
+  });
 
   final String label;
   final Color color;
@@ -389,8 +484,18 @@ class _Control extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
-        child: Text(label, style: TextStyle(color: fg, fontSize: 11.5, fontWeight: FontWeight.w700)),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: fg,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
     );
   }
@@ -439,8 +544,12 @@ class _UserCard extends StatelessWidget {
                       Pill(
                         status,
                         dense: true,
-                        color: status == 'banned' ? AppColors.redSoft : AppColors.amberSoft,
-                        textColor: status == 'banned' ? AppColors.red : const Color(0xFF95601F),
+                        color: status == 'banned'
+                            ? AppColors.redSoft
+                            : AppColors.amberSoft,
+                        textColor: status == 'banned'
+                            ? AppColors.red
+                            : const Color(0xFF95601F),
                       ),
                   ],
                 ),
@@ -455,16 +564,35 @@ class _UserCard extends StatelessWidget {
                 Row(
                   children: [
                     Icon(
-                      kyc == 'approved' ? Icons.verified_rounded : Icons.badge_outlined,
+                      kyc == 'approved'
+                          ? Icons.verified_rounded
+                          : Icons.badge_outlined,
                       size: 12,
-                      color: kyc == 'approved' ? AppColors.primary : AppColors.muted,
+                      color: kyc == 'approved'
+                          ? AppColors.primary
+                          : AppColors.muted,
                     ),
                     const SizedBox(width: 3),
-                    Text('KYC $kyc', style: theme.textTheme.labelSmall?.copyWith(fontSize: 9.5)),
+                    Text(
+                      'KYC $kyc',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 9.5,
+                      ),
+                    ),
                     const SizedBox(width: 10),
-                    Text('trust ${intOf(user['trustScore'])}', style: theme.textTheme.labelSmall?.copyWith(fontSize: 9.5)),
+                    Text(
+                      'trust ${intOf(user['trustScore'])}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 9.5,
+                      ),
+                    ),
                     const Spacer(),
-                    Text(shortDate(strOf(user['createdAt'])), style: theme.textTheme.labelSmall?.copyWith(fontSize: 9.5)),
+                    Text(
+                      shortDate(strOf(user['createdAt'])),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 9.5,
+                      ),
+                    ),
                   ],
                 ),
               ],

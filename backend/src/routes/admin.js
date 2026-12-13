@@ -459,7 +459,7 @@ router.get('/products', (_req, res) => {
 router.post('/products', (req, res) => {
   const title = str(req.body?.title, 120);
   const description = str(req.body?.description, 800);
-  const category = str(req.body?.category, 30) || 'biopulse';
+  const category = str(req.body?.category, 30) || 'shaun';
   const priceLocal = clamp(toNum(req.body?.priceLocal, 0), 0, 10_000_000);
   const vicsBonus = clamp(toNum(req.body?.vicsBonus, 0), 0, 100);
   if (title.length < 3) return res.status(400).json({ error: 'Product title is too short' });
@@ -474,7 +474,7 @@ router.post('/products', (req, res) => {
     vicsBonus: round(vicsBonus, 2),
     image,
     status: 'active',
-    source: 'biopulse',
+    source: 'shaun',
     createdAt: new Date().toISOString(),
   };
   db.listings.unshift(listing);
@@ -785,7 +785,7 @@ router.get('/export', (_req, res) => {
     listings: db.listings,
     sponsors: db.sponsors,
   };
-  res.setHeader('Content-Disposition', `attachment; filename="biopulse-export-${Date.now()}.json"`);
+  res.setHeader('Content-Disposition', `attachment; filename="shaun-export-${Date.now()}.json"`);
   res.json(snapshot);
 });
 

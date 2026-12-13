@@ -30,9 +30,20 @@ class HomeScreen extends StatelessWidget {
     final week = daily.length > 7 ? daily.sublist(daily.length - 7) : daily;
     final values = week.map((d) => numOf(d['co2e'])).toList();
     final labels = week
-        .map((d) => ['M', 'T', 'W', 'T', 'F', 'S', 'S'][DateTime.tryParse(strOf(d['day']))?.weekday == null
-            ? 0
-            : DateTime.parse(strOf(d['day'])).weekday - 1])
+        .map(
+          (d) =>
+              [
+                'M',
+                'T',
+                'W',
+                'T',
+                'F',
+                'S',
+                'S',
+              ][DateTime.tryParse(strOf(d['day']))?.weekday == null
+                  ? 0
+                  : DateTime.parse(strOf(d['day'])).weekday - 1],
+        )
         .toList();
     final userInfo = asMap(summary['user']);
     final counts = asMap(summary['counts']);
@@ -55,12 +66,16 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Text(
                           _greeting(),
-                          style: theme.textTheme.bodySmall?.copyWith(fontSize: 12.5),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 12.5,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           state.userName,
-                          style: theme.textTheme.headlineMedium?.copyWith(fontSize: 25),
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontSize: 25,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
@@ -68,7 +83,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const CommunityScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const CommunityScreen(),
+                      ),
                     ),
                     child: Container(
                       width: 44,
@@ -89,14 +106,19 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
-              _BalanceHero(state: state, onEarn: () => onTab(1), onWallet: () => onTab(2)),
+              _BalanceHero(
+                state: state,
+                onEarn: () => onTab(1),
+                onWallet: () => onTab(2),
+              ),
               const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: StatTile(
                       label: 'CO₂e avoided',
-                      value: '${fmtNum(numOf(userInfo['totalCo2eSaved'] ?? summary['user']?['totalCo2eSaved']))} kg',
+                      value:
+                          '${fmtNum(numOf(userInfo['totalCo2eSaved'] ?? summary['user']?['totalCo2eSaved']))} kg',
                       icon: Icons.cloud_outlined,
                       color: AppColors.mintInk,
                       background: AppColors.mintSoft,
@@ -116,7 +138,9 @@ class HomeScreen extends StatelessWidget {
                   Expanded(
                     child: StatTile(
                       label: 'Leaderboard',
-                      value: summary['rank'] == null ? '—' : '#${intOf(summary['rank'])}',
+                      value: summary['rank'] == null
+                          ? '—'
+                          : '#${intOf(summary['rank'])}',
                       icon: Icons.leaderboard_outlined,
                       color: const Color(0xFF5547B8),
                       background: AppColors.purpleSoft,
@@ -147,7 +171,9 @@ class HomeScreen extends StatelessWidget {
                           color: AppColors.mintInk,
                           background: AppColors.mintSoft,
                           onTap: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const CommunityScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const CommunityScreen(),
+                            ),
                           ),
                         ),
                       ],
@@ -188,19 +214,24 @@ class HomeScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('This week', style: theme.textTheme.bodySmall),
+                              Text(
+                                'This week',
+                                style: theme.textTheme.bodySmall,
+                              ),
                               const SizedBox(height: 3),
                               Text.rich(
                                 TextSpan(
-                                  text: '${fmtNum(values.fold(0.0, (a, b) => a + b))} ',
+                                  text:
+                                      '${fmtNum(values.fold(0.0, (a, b) => a + b))} ',
                                   style: theme.textTheme.headlineLarge,
                                   children: [
                                     TextSpan(
                                       text: 'kg CO₂e',
-                                      style: theme.textTheme.bodyMedium?.copyWith(
-                                        color: AppColors.mintInk,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: AppColors.mintInk,
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ],
                                 ),
@@ -210,7 +241,9 @@ class HomeScreen extends StatelessWidget {
                         ),
                         TextButton(
                           onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute(builder: (_) => const InsightsScreen()),
+                            MaterialPageRoute(
+                              builder: (_) => const InsightsScreen(),
+                            ),
                           ),
                           child: const Text('Insights'),
                         ),
@@ -218,7 +251,10 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     if (values.isEmpty)
-                      Text('No verified actions yet — your first one lands here.', style: theme.textTheme.bodySmall)
+                      Text(
+                        'No verified actions yet — your first one lands here.',
+                        style: theme.textTheme.bodySmall,
+                      )
                     else
                       MiniBars(
                         values: values,
@@ -243,7 +279,8 @@ class HomeScreen extends StatelessWidget {
                 const EmptyState(
                   icon: Icons.forum_outlined,
                   title: 'No community updates yet',
-                  message: 'Share your first verified action with the neighbourhood.',
+                  message:
+                      'Share your first verified action with the neighbourhood.',
                 )
               else
                 for (final post in posts) ...[
@@ -276,7 +313,11 @@ class HomeScreen extends StatelessWidget {
                               color: AppColors.mint.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(14),
                             ),
-                            child: const Icon(Icons.forest_rounded, color: AppColors.mint, size: 22),
+                            child: const Icon(
+                              Icons.forest_rounded,
+                              color: AppColors.mint,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -284,7 +325,10 @@ class HomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  strOf(project['name'], 'Community forest project'),
+                                  strOf(
+                                    project['name'],
+                                    'Community forest project',
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -298,12 +342,19 @@ class HomeScreen extends StatelessWidget {
                                   '${strOf(project['location'])} · satellite audited',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 11.5),
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.65),
+                                    fontSize: 11.5,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                          const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.mint, size: 14),
+                          const Icon(
+                            Icons.arrow_forward_ios_rounded,
+                            color: AppColors.mint,
+                            size: 14,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -311,12 +362,19 @@ class HomeScreen extends StatelessWidget {
                         children: [
                           Text(
                             '${fmtNum(numOf(project['survivalPct']), dp: 0)}% survival',
-                            style: const TextStyle(color: AppColors.mint, fontWeight: FontWeight.w700, fontSize: 12),
+                            style: const TextStyle(
+                              color: AppColors.mint,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
                           ),
                           const Spacer(),
                           Text(
                             '${fmtVic(numOf(project['escrowVics']))} VIC escrow',
-                            style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 11.5),
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 11.5,
+                            ),
                           ),
                         ],
                       ),
@@ -324,10 +382,15 @@ class HomeScreen extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(99),
                         child: LinearProgressIndicator(
-                          value: (numOf(project['survivalPct']) / 100).clamp(0.0, 1.0),
+                          value: (numOf(project['survivalPct']) / 100).clamp(
+                            0.0,
+                            1.0,
+                          ),
                           minHeight: 7,
                           backgroundColor: Colors.white.withValues(alpha: 0.14),
-                          valueColor: const AlwaysStoppedAnimation(AppColors.mint),
+                          valueColor: const AlwaysStoppedAnimation(
+                            AppColors.mint,
+                          ),
                         ),
                       ),
                     ],
@@ -343,7 +406,11 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _BalanceHero extends StatelessWidget {
-  const _BalanceHero({required this.state, required this.onEarn, required this.onWallet});
+  const _BalanceHero({
+    required this.state,
+    required this.onEarn,
+    required this.onWallet,
+  });
 
   final AppState state;
   final VoidCallback onEarn;
@@ -407,7 +474,11 @@ class _BalanceHero extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 5),
                 child: Text(
                   'VIC',
-                  style: TextStyle(color: AppColors.mint, fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(
+                    color: AppColors.mint,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               const Spacer(),
@@ -416,11 +487,18 @@ class _BalanceHero extends StatelessWidget {
                 children: [
                   Text(
                     '${fmtNum(numOf(asMap(state.summary['user'])['totalCo2eSaved']))} kg',
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
                   ),
                   Text(
                     'CO₂e avoided',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 10.5,
+                    ),
                   ),
                 ],
               ),
@@ -476,12 +554,20 @@ class _HeroButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: filled ? AppColors.mint : Colors.transparent,
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: filled ? AppColors.mint : Colors.white.withValues(alpha: 0.22)),
+          border: Border.all(
+            color: filled
+                ? AppColors.mint
+                : Colors.white.withValues(alpha: 0.22),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 18, color: filled ? AppColors.darkBg : Colors.white),
+            Icon(
+              icon,
+              size: 18,
+              color: filled ? AppColors.darkBg : Colors.white,
+            ),
             const SizedBox(width: 7),
             Text(
               label,
@@ -524,17 +610,28 @@ class _QuickDark extends StatelessWidget {
                 color: AppColors.mint.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(13),
               ),
-              child: const Icon(Icons.qr_code_scanner_rounded, color: AppColors.mint, size: 22),
+              child: const Icon(
+                Icons.qr_code_scanner_rounded,
+                color: AppColors.mint,
+                size: 22,
+              ),
             ),
             const Spacer(),
             const Text(
               'Scan & Earn',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 15,
+              ),
             ),
             const SizedBox(height: 3),
             Text(
               'Recycle · refill · repair',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.5),
+                fontSize: 10.5,
+              ),
             ),
           ],
         ),
@@ -572,7 +669,9 @@ class _QuickAction extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 12.5),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontSize: 12.5),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -601,7 +700,10 @@ class _HomePost extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AvatarCircle(strOf(author['name'], strOf(post['authorName'], 'Member')), size: 38),
+          AvatarCircle(
+            strOf(author['name'], strOf(post['authorName'], 'Member')),
+            size: 38,
+          ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
@@ -611,12 +713,18 @@ class _HomePost extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        strOf(author['name'], strOf(post['authorName'], 'Member')),
+                        strOf(
+                          author['name'],
+                          strOf(post['authorName'], 'Member'),
+                        ),
                         style: theme.textTheme.labelLarge,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Text(timeAgo(strOf(post['createdAt'])), style: theme.textTheme.labelSmall),
+                    Text(
+                      timeAgo(strOf(post['createdAt'])),
+                      style: theme.textTheme.labelSmall,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 5),
@@ -631,13 +739,27 @@ class _HomePost extends StatelessWidget {
                   children: [
                     TagChip(strOf(post['tag'], 'general')),
                     const Spacer(),
-                    Icon(Icons.favorite_rounded, size: 14, color: AppColors.red.withValues(alpha: 0.8)),
+                    Icon(
+                      Icons.favorite_rounded,
+                      size: 14,
+                      color: AppColors.red.withValues(alpha: 0.8),
+                    ),
                     const SizedBox(width: 4),
-                    Text('${intOf(post['likeCount'])}', style: theme.textTheme.labelSmall),
+                    Text(
+                      '${intOf(post['likeCount'])}',
+                      style: theme.textTheme.labelSmall,
+                    ),
                     const SizedBox(width: 10),
-                    Icon(Icons.mode_comment_outlined, size: 14, color: AppColors.muted),
+                    Icon(
+                      Icons.mode_comment_outlined,
+                      size: 14,
+                      color: AppColors.muted,
+                    ),
                     const SizedBox(width: 4),
-                    Text('${intOf(post['commentCount'])}', style: theme.textTheme.labelSmall),
+                    Text(
+                      '${intOf(post['commentCount'])}',
+                      style: theme.textTheme.labelSmall,
+                    ),
                   ],
                 ),
               ],

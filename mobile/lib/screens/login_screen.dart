@@ -53,7 +53,11 @@ class _LoginScreenState extends State<LoginScreen> {
               end: Alignment.bottomCenter,
               colors: [
                 theme.scaffoldBackgroundColor,
-                AppColors.mintSoft.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.08 : 0.55),
+                AppColors.mintSoft.withValues(
+                  alpha: Theme.of(context).brightness == Brightness.dark
+                      ? 0.08
+                      : 0.55,
+                ),
               ],
             ),
           ),
@@ -69,7 +73,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       padding: const EdgeInsets.all(22),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [AppColors.primaryDeep, AppColors.primary, Color(0xFF6D5EF6)],
+                          colors: [
+                            AppColors.primaryDeep,
+                            AppColors.primary,
+                            Color(0xFF6D5EF6),
+                          ],
                           stops: [0, 0.55, 1],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
@@ -95,15 +103,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                   color: AppColors.mint,
                                   borderRadius: BorderRadius.circular(18),
                                 ),
-                                child: const Icon(Icons.eco_rounded, color: AppColors.darkBg, size: 28),
+                                child: const Icon(
+                                  Icons.eco_rounded,
+                                  color: AppColors.darkBg,
+                                  size: 28,
+                                ),
                               ),
                               const Spacer(),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 7,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.18),
+                                  ),
                                 ),
                                 child: const Text(
                                   'VIC - verified impact',
@@ -119,14 +136,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 28),
                           const Text(
-                            'BioPulse\nLedger',
+                            'Shaun',
                             style: TextStyle(
                               fontFamily: AppTheme.fontDisplay,
                               color: Colors.white,
-                              fontSize: 38,
+                              fontSize: 48,
                               height: 0.98,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: -1.4,
+                              letterSpacing: -1.6,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          const Text(
+                            'VERIFIED IMPACT LEDGER',
+                            style: TextStyle(
+                              fontFamily: AppTheme.fontBody,
+                              color: AppColors.mint,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.6,
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -159,7 +187,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     const SizedBox(height: 20),
                     if (state.error != null) ...[
-                      ErrorBanner(stateError(state), onClose: state.clearMessages),
+                      ErrorBanner(
+                        stateError(state),
+                        onClose: state.clearMessages,
+                      ),
                       const SizedBox(height: 14),
                     ],
                     if (_register) ...[
@@ -192,7 +223,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           onPressed: () => setState(() => _obscure = !_obscure),
-                          icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          icon: Icon(
+                            _obscure
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                         ),
                       ),
                       onSubmitted: (_) => _submit(state),
@@ -200,7 +235,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 20),
                     PrimaryButton(
                       label: _register ? 'Create my account' : 'Sign in',
-                      icon: _register ? Icons.person_add_alt_1_rounded : Icons.arrow_forward_rounded,
+                      icon: _register
+                          ? Icons.person_add_alt_1_rounded
+                          : Icons.arrow_forward_rounded,
                       loading: state.busy,
                       onPressed: () => _submit(state),
                     ),
@@ -224,7 +261,11 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.label, required this.selected, required this.onTap});
+  const _Tab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -238,14 +279,22 @@ class _Tab extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Theme.of(context).colorScheme.surface,
+          color: selected
+              ? AppColors.primary
+              : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? AppColors.primary : Theme.of(context).dividerColor),
+          border: Border.all(
+            color: selected
+                ? AppColors.primary
+                : Theme.of(context).dividerColor,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+            color: selected
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurface,
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),

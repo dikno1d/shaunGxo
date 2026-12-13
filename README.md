@@ -1,8 +1,8 @@
 <!-- ============================================================ -->
-<!--  Shaun — animated GitHub header (capsule-render)              -->
+<!--  Shaun — README header (local animated banner + badges)      -->
 <!-- ============================================================ -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=230&section=header&text=Shaun&fontSize=80&fontAlignY=34&fontAlign=50&desc=AI-Verified%20Climate%20Action%20%26%20In-App%20Rewards&descAlignY=58&descAlign=50&animation=fadeIn&fontColor=ffffff" alt="Shaun banner" width="100%">
+  <img src="assets/shaun-banner.svg" alt="Shaun — AI-Verified Climate Action and In-App Rewards" width="100%">
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 <!-- Animated typing line (readme-typing-svg) -->
 <p align="center">
   <a href="https://github.com/dikno1d/shaunGxo">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=900&color=6366F1&center=true&vCenter=true&width=720&lines=Snap+a+photo+of+a+real+climate+action;AI+verifies+it+in+seconds+—+no+greenwashing;Earn+VICs+%3D+1+kg+verified+CO%E2%82%82e+avoided;Redeem+in-app+for+rewards%2C+perks%2C+vouchers+%26+products" alt="Shaun — animated highlights" />
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=17&pause=900&color=6366F1&center=true&vCenter=true&width=720&lines=Snap+a+photo+of+a+real+climate+action;AI+verifies+it+in+seconds+%E2%80%94+no+greenwashing;Earn+VICs+%3D+1+kg+verified+CO%E2%82%82e+avoided;Redeem+in-app+for+rewards%2C+perks%2C+vouchers+%26+products" alt="Shaun — animated highlights" />
   </a>
 </p>
 
@@ -40,19 +40,16 @@
 </p>
 
 <p align="center">
-  <span style="background:linear-gradient(90deg,#6366f1,#06b6d4);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">6 earning pathways</span>
-  &nbsp;
-  <span style="background:linear-gradient(90deg,#06b6d4,#10b981);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">AI-verified proof</span>
-  &nbsp;
-  <span style="background:linear-gradient(90deg,#10b981,#f59e0b);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">VIC wallet</span>
-  &nbsp;
-  <span style="background:linear-gradient(90deg,#f59e0b,#ef4444);color:#fff;padding:6px 16px;border-radius:999px;font-weight:600">Redeem: rewards · perks · vouchers · products</span>
+  <img src="https://img.shields.io/badge/Pathways-6_ways_to_earn-6366f1?style=for-the-badge" alt="6 earning pathways">
+  <img src="https://img.shields.io/badge/Proof-AI_verified-06b6d4?style=for-the-badge" alt="AI verified proof">
+  <img src="https://img.shields.io/badge/Wallet-VICs_in--app-10b981?style=for-the-badge" alt="In-app VIC wallet">
+  <img src="https://img.shields.io/badge/Redeem-rewards_%7C_perks_%7C_vouchers_%7C_products-f59e0b?style=for-the-badge" alt="Redeem rewards, perks, vouchers, products">
 </p>
 
 ---
 
-<a id="team-trojans"></a>
-## <span style="color:#f97316">◆</span> Team Trojans — Hackathon Team
+<a id="team-trojans" name="team-trojans"></a>
+## ◆ Team Trojans — Hackathon Team
 
 <p align="center">
   <img src="https://capsule-render.vercel.app/api?type=rect&color=0:f97316,ef4444,f59e0b&height=70&section=header&text=TEAM%20TROJANS&fontSize=38&fontAlignY=55&fontColor=ffffff&animation=fadeIn" alt="Team Trojans" width="100%">
@@ -60,10 +57,10 @@
 
 <table align="center">
   <tr>
-    <th align="center" width="25%"><span style="color:#6366f1">Member</span></th>
-    <th align="center" width="25%"><span style="color:#06b6d4">Member</span></th>
-    <th align="center" width="25%"><span style="color:#10b981">Member</span></th>
-    <th align="center" width="25%"><span style="color:#f59e0b">Member</span></th>
+    <th align="center" width="25%">Member</th>
+    <th align="center" width="25%">Member</th>
+    <th align="center" width="25%">Member</th>
+    <th align="center" width="25%">Member</th>
   </tr>
   <tr>
     <td align="center"><b>Anukalp Yadav</b><br><sub>Team Trojans</sub></td>
@@ -94,7 +91,8 @@
 
 ---
 
-## <span style="color:#6366f1">◆</span> Core Features
+<a id="core-features" name="core-features"></a>
+## ◆ Core Features
 
 ### The 6 ways anyone can earn — no new shopping required
 
@@ -111,27 +109,28 @@ Credits can **never** be earned by buying a new product. Every pathway rewards *
 
 ### The token economy — centralized inside the app
 
-> **VICs never leave Shaun.** There is **no cashout, no bank transfer, no crypto withdrawal**. Tokens are minted inside the app, tracked on an internal ledger, and spent **only in the Redeem section** of Shaun — on rewards, perks, vouchers and reward/products claimed from the in-app catalogue.
+> **VICs never leave Shaun.** There is **no cashout, no bank transfer, no crypto withdrawal**. Tokens are minted inside the app, tracked on an internal ledger, and spent **only in the Redeem section** of Shaun — on rewards, perks, vouchers and products claimed from the in-app catalogue.
 
 | Area | What exists in this repo |
 | --- | --- |
-| **VIC wallet & internal ledger** | Append-only ledger (mint / redeem / allocate), in-app balance, `totalCo2eSaved`, trust score — no cashout path exists anywhere in the codebase (`backend/src/economics.js`, `routes/users.js`) |
+| **VIC wallet & internal ledger** | Append-only ledger (mint / redeem / allocate), in-app balance, `totalCo2eSaved`, trust score — no cashout path exists anywhere in the codebase (`backend/src/economics.js`, `backend/src/routes/users.js`) |
 | **Redeem section** | The single place to spend tokens: rewards, perks, vouchers and products from the in-app catalogue — redeem burns VICs permanently from your balance |
-| **Circular marketplace** | List refurbished goods, upcycled textiles, surplus food; buyers transact per listing, sellers earn an in-app VIC bonus — `routes/marketplace.js` |
-| **Restoration projects** | Register a site, allocate VICs to escrow, release funds in **30 / 30 / 40 tranches** gated by vegetation (NDVI) audits — `routes/projects.js`, `satellite.js` |
+| **Circular marketplace** | List refurbished goods, upcycled textiles, surplus food; buyers transact per listing, sellers earn an in-app VIC bonus — `backend/src/routes/marketplace.js` |
+| **Restoration projects** | Register a site, allocate VICs to escrow, release funds in **30 / 30 / 40 tranches** gated by vegetation (NDVI) audits — `backend/src/routes/projects.js`, `backend/src/satellite.js` |
 | **Sponsor escrow** | Corporate Scope-3 / CSR pools pre-fund VICs; minting stops when the pool is exhausted — no inflating credits out of thin air |
-| **Community & leaderboard** | Posts, likes, comments, and a public CO₂e leaderboard that makes verified action socially visible — `routes/community.js` |
-| **KYC** | Document + selfie verification queue for premium reward claims (admin-reviewed) — `routes/kyc.js` |
+| **Community & leaderboard** | Posts, likes, comments, and a public CO₂e leaderboard that makes verified action socially visible — `backend/src/routes/community.js` |
+| **KYC** | Document + selfie verification queue for premium reward claims (admin-reviewed) — `backend/src/routes/kyc.js` |
 | **Member app** | Flutter app (Android APK + web): signup, Earn, Wallet, Market, Community, KYC, Projects, Insights, Trust, Proof, **Redeem** — `mobile/lib/screens/` |
-| **Web admin control room** | Operator-only panel: login tracking, bans/suspensions, reward fulfilment, product publishing, manual action review, KYC queue, AI insights, audit log — `app/` + `routes/admin.js` |
-| **AI insights briefing** | Admin snapshot → headline, risks, opportunities, recommended actions, fraud watch — `deepseekInsights()` in `ai.js` |
-| **Satellite / climate context** | NASA POWER rainfall & temperature per location, with a heuristic fallback + 6-hour cache — `satellite.js` |
+| **Web admin control room** | Operator-only panel: login tracking, bans/suspensions, reward fulfilment, product publishing, manual action review, KYC queue, AI insights, audit log — `app/` + `backend/src/routes/admin.js` |
+| **AI insights briefing** | Admin snapshot → headline, risks, opportunities, recommended actions, fraud watch — `deepseekInsights()` in `backend/src/ai.js` |
+| **Satellite / climate context** | NASA POWER rainfall & temperature per location, with a heuristic fallback + 6-hour cache — `backend/src/satellite.js` |
 
-> **Unit economics rule:** `1 VIC = 1 kg verified CO₂e avoided`. Emission factors are deterministic server tables (`economics.js`) — e.g. e-waste 20 kg CO₂e/kg, metal 8, plastic 1.8, food waste 2.5 (methane), grid 0.71 kg CO₂e/kWh. The AI judges *whether the action is real*; the server decides *what it is worth*. **Tokens are app-internal only** — spent on in-app rewards, never converted to cash.
+> **Unit economics rule:** `1 VIC = 1 kg verified CO₂e avoided`. Emission factors are deterministic server tables (`backend/src/economics.js`) — e.g. e-waste 20 kg CO₂e/kg, metal 8, plastic 1.8, food waste 2.5 (methane), grid 0.71 kg CO₂e/kWh. The AI judges *whether the action is real*; the server decides *what it is worth*. **Tokens are app-internal only** — spent on in-app rewards, never converted to cash.
 
 ---
 
-## <span style="color:#06b6d4">◆</span> How It Works
+<a id="how-it-works" name="how-it-works"></a>
+## ◆ How It Works
 
 ```mermaid
 flowchart LR
@@ -157,19 +156,26 @@ flowchart LR
    - If **no provider is configured**, a built-in **heuristic** scores description length, image presence and plausible metadata — the app still works as an offline demo.
    - Every verdict returns structured JSON: `matchesPathway`, `confidence` (0–1), `observations`, `riskFlags`, `suggestedCategory`, `humanReviewNeeded`.
 3. **Deterministic scoring** (`computeImpact()` in `backend/src/economics.js`) — clamped, server-side emission factors turn the claim into kg CO₂e and VICs. Models are *forbidden* by prompt from outputting VIC/CO₂ numbers.
-4. **Decision** (`routes/actions.js`): auto-verified only if the pathway matches, confidence ≥ threshold (default 0.6), no severe risk flags, and impact > 0. Exact duplicate images are blocked by hash. Low-confidence or flagged actions go to the **admin review queue**; clearly fake ones are rejected and the user's trust score drops.
-5. **Mint & redeem (in-app only)** — verified actions mint VICs from the sponsor pool into your in-app wallet. Tokens are **centralized inside the Shaun system** and can only be spent in the **Redeem section** — claiming rewards, perks, vouchers and reward/products from the app catalogue. Redeemed VICs are burned; **no cashout exists**.
-6. **Satellite-audited restoration** — project funds sit in escrow; audits combine NASA POWER climate context with NDVI modelling (`satellite.js`). Tranches release at planting, canopy establishment, and ≥75% multi-season survival — failed sites stop getting paid.
+4. **Decision** (`backend/src/routes/actions.js`): auto-verified only if the pathway matches, confidence ≥ threshold (default 0.6), no severe risk flags, and impact > 0. Exact duplicate images are blocked by hash. Low-confidence or flagged actions go to the **admin review queue**; clearly fake ones are rejected and the user's trust score drops.
+5. **Mint & redeem (in-app only)** — verified actions mint VICs from the sponsor pool into your in-app wallet. Tokens are **centralized inside the Shaun system** and can only be spent in the **Redeem section** — claiming rewards, perks, vouchers and products from the app catalogue. Redeemed VICs are burned; **no cashout exists**.
+6. **Satellite-audited restoration** — project funds sit in escrow; audits combine NASA POWER climate context with NDVI modelling (`backend/src/satellite.js`). Tranches release at planting, canopy establishment, and ≥75% multi-season survival — failed sites stop getting paid.
 
 ---
 
-## <span style="color:#10b981">◆</span> How Your Data Trains and Improves the AI
+<a id="how-your-data-trains-and-improves-the-ai" name="how-your-data-trains-and-improves-the-ai"></a>
+## ◆ How Your Data Trains and Improves the AI
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Data-Your_data_trains_new_better_AI_models-8b5cf6?style=for-the-badge" alt="Your data trains new better AI models">
+</p>
+
+> **Your data trains new, better AI models.** Every photo, description, fact and outcome you submit in the app is used — with consent and after de-identification — to train **new, better AI models**: better at recognising genuine climate action, better at catching fraud, and better at estimating impact fairly. Raw KYC documents are never used for training, and you can request removal of your data at any time (see [privacy rules](#your-privacy-rules)).
 
 This is the heart of Shaun: **every honest submission makes the verifier smarter for the next person.** Here is exactly what happens to the data you give the app — no black box.
 
 ### What you provide vs. what happens to it
 
-| You provide | Used instantly to verify you | How it teaches the AI over time |
+| You provide | Used instantly to verify you | How it trains new, better AI models |
 | --- | --- | --- |
 | **Photo** of the refill / hazard / material | Gemini vision checks the image actually evidences the claimed pathway; a hash (`imageHash`) blocks re-submitting the same photo | Becomes a labelled example: *this image + this pathway = verified/rejected*. Repeated patterns (same bottle, screen photos, stock images) teach duplicate & fraud detection |
 | **Description** (what you did, where, with whom) | Cross-checked against the image and pathway by the verifier prompt | Clear, specific descriptions that pass review become the gold-standard examples that calibrate confidence scoring |
@@ -181,7 +187,7 @@ This is the heart of Shaun: **every honest submission makes the verifier smarter
 ### The learning loop — today vs. next
 
 <table>
-  <tr><th width="50%"><span style="color:#10b981">◆ TODAY (this codebase, live)</span></th><th width="50%"><span style="color:#6366f1">◆ NEXT (as labelled data grows)</span></th></tr>
+  <tr><th width="50%">◆ TODAY (this codebase, live)</th><th width="50%">◆ NEXT (as labelled data grows)</th></tr>
   <tr>
     <td>
       • Every submission is stored with its verdict, confidence, provider, risk flags and final human outcome — a <b>labelled dataset is being built from day one</b> (<code>db.actions</code>, MongoDB/JSON).<br>
@@ -190,7 +196,7 @@ This is the heart of Shaun: **every honest submission makes the verifier smarter
       • No single submission retrains a foundation model live — and the app never pretends otherwise.
     </td>
     <td>
-      • Fine-tune/evaluate <b>specialised classifiers</b> on the curated, consented dataset: material grading, hazard detection, before/after evidence matching.<br>
+      • Fine-tune/evaluate <b>new, better AI models</b> on the curated, consented dataset: material grading, hazard detection, before/after evidence matching.<br>
       • Calibrate confidence per pathway and per region (Nepali waste streams ≠ European ones).<br>
       • Train the graph-anomaly detector on collusion patterns (user↔merchant loops, Sybil bursts).<br>
       • Publish precision/recall benchmarks so trust is earned with numbers, not slogans.
@@ -198,25 +204,27 @@ This is the heart of Shaun: **every honest submission makes the verifier smarter
   </tr>
 </table>
 
-### Your privacy rules
+### <a id="your-privacy-rules" name="your-privacy-rules"></a>Your privacy rules
 
 - **Verification first, training second.** Data is collected to verify *your* action and grant *your* in-app rewards; training use is on reviewed, de-identified examples — never on raw KYC identity documents, which stay in the admin-only KYC flow.
-- **Passwords are bcrypt-hashed**, secrets live in env vars, and public profiles never expose password hashes (`publicUser()` in `db.js`).
+- **Passwords are bcrypt-hashed**, secrets live in env vars, and public profiles never expose password hashes (`publicUser()` in `backend/src/db.js`).
 - **Location is optional** for most pathways and only as precise as the feature needs — submit a merchant/collector code instead of GPS where you prefer.
 - **Don't photograph people, faces, home interiors with documents, or licence plates** unless a KYC step explicitly asks for it. Usernames on bills/IDs should be cropped out before uploading.
 - **You can ask for your data to be removed** — contact the team (below); verified ledger entries needed for audit may be anonymised rather than deleted so other users' rewards can't be rewritten.
 
-> **The virtuous cycle:** you submit honest proof → the AI gets better at spotting real action *and* fake action → honest users get verified faster and rewarded sooner → more people submit → the dataset, and the planet, grow.
+> **The virtuous cycle:** you submit honest proof → the AI gets better at spotting real action *and* fake action → honest users get verified faster and rewarded sooner → more people submit → the data trains new, better AI models, and the planet benefits.
 
 ---
 
-## <span style="color:#f59e0b">◆</span> How Shaun Encourages Everyone to Use the AI
+<a id="how-shaun-encourages-everyone-to-use-the-ai" name="how-shaun-encourages-everyone-to-use-the-ai"></a>
+## ◆ How Shaun Encourages Everyone to Use the AI
 
 AI only helps if people actually use it. Shaun is designed so that **the AI does the hard part, and the human just shows up:**
 
 - **Photo-first, zero expertise** — no forms to master, no carbon jargon. Snap the refill container, the blocked drain, the sorted recycling; type one honest sentence. The multimodal AI does the classification, OCR-style reading and cross-checking.
 - **Instant, explained feedback** — every verdict returns plain-language `observations` so users *learn what good evidence looks like* and resubmit better next time, instead of hitting a silent rejection wall.
 - **Real in-app rewards, not fake points** — VICs unlock **rewards, perks, vouchers and products** in the Shaun Redeem section. People use the AI because verified behaviour pays inside the app, not because they bought something.
+- **Every submission makes the AI better** — the data you provide trains new, better AI models, so each honest user makes verification faster and fairer for everyone who comes next.
 - **6 doors in, nobody excluded** — students (commutes), homemakers (refills, bills), farmers (crop rescue), collectors (recycling), and youth groups (hazard scouting) all have a pathway that fits their day. Low-confidence cases go to a human admin, never a dead end.
 - **Gamification with honesty** — leaderboard, trust score (rises with verified actions, falls with rejected ones) and community posts make verified impact visible and copyable. Cheating is harder than participating.
 - **Works even with no AI keys / weak connectivity** — the heuristic fallback, rate-limit-friendly payloads and the web PWA mean the core loop never hard-fails; the AI layer upgrades the experience rather than gating it.
@@ -224,7 +232,8 @@ AI only helps if people actually use it. Shaun is designed so that **the AI does
 
 ---
 
-## <span style="color:#06b6d4">◆</span> Languages and Tech Stack
+<a id="languages-and-tech-stack" name="languages-and-tech-stack"></a>
+## ◆ Languages and Tech Stack
 
 <p align="center">
   <img src="https://skillicons.dev/icons?i=flutter,dart,javascript,nodejs,express,html,css,mongodb,git,githubactions,vscode&theme=dark&perline=11" alt="Languages and tools used to build Shaun">
@@ -246,9 +255,10 @@ AI only helps if people actually use it. Shaun is designed so that **the AI does
 | --- | --- |
 | **AI verification** | Google **Gemini** (multimodal vision) → **DeepSeek** → **OpenRouter** → **NVIDIA NIM** → **Zhipu GLM** (text fallback chain) → built-in **heuristic** (`backend/src/ai.js`) |
 | **AI ops briefing** | Same LLM chain via `deepseekInsights()` — admin headline/risks/actions |
-| **Deterministic scoring** | Server-side emission-factor tables + clamps (`economics.js`) — AI never mints numbers |
+| **Deterministic scoring** | Server-side emission-factor tables + clamps (`backend/src/economics.js`) — AI never mints numbers |
 | **Token system** | Fully centralized in-app VIC ledger — mint on verified action, burn on Redeem claim, zero withdrawal/cashout endpoints |
-| **Geospatial / climate** | NASA POWER API (rainfall, temperature) + NDVI vegetation modelling for project audits (`satellite.js`); Sentinel-2 NDVI / MODIS are the roadmap upgrade path |
+| **AI training data** | Every verified/labelled submission feeds the dataset used to train new, better AI models (de-identified, consented, KYC excluded) |
+| **Geospatial / climate** | NASA POWER API (rainfall, temperature) + NDVI vegetation modelling for project audits (`backend/src/satellite.js`); Sentinel-2 NDVI / MODIS are the roadmap upgrade path |
 | **Persistence** | MongoDB Atlas when `MONGODB_URI` is set, local JSON store otherwise (`backend/src/db.js`) |
 | **Auth & security** | JWT bearer tokens, bcrypt password hashing, role scopes (`user` / `merchant` / `ngo` / `admin`), rate limits, duplicate-image hashing |
 | **Hosting** | Render free plan (`render.yaml`, rootDir `backend`) + self-ping & GitHub Actions keep-alive so the free instance stays awake |
@@ -256,7 +266,8 @@ AI only helps if people actually use it. Shaun is designed so that **the AI does
 
 ---
 
-## <span style="color:#6366f1">◆</span> Architecture & Repository Map
+<a id="architecture--repository-map" name="architecture--repository-map"></a>
+## ◆ Architecture & Repository Map
 
 ```mermaid
 flowchart TB
@@ -290,6 +301,7 @@ mobile/             Flutter app (Android + web)
     widgets/        Shared UI kit (cards, pills, charts, sheets)
     screens/        Home, Earn, Wallet, Redeem, Market, Community, KYC,
                     Profile, Projects, Insights, Trust, Proof, admin/*
+assets/             Shaun banner (shaun-banner.svg) used by this README
 apk/                Prebuilt release APK (BioPulse-Shaun-release.apk)
 render.yaml         Render Blueprint (free plan, rootDir: backend)
 .github/workflows/  Scheduled keep-alive ping for the Render service
@@ -297,7 +309,8 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 
 ---
 
-## <span style="color:#10b981">◆</span> Quick Start
+<a id="quick-start" name="quick-start"></a>
+## ◆ Quick Start
 
 ### Backend (API + web control room)
 
@@ -343,7 +356,8 @@ Create a Blueprint from this repo (`render.yaml`): root directory `backend`, bui
 
 ---
 
-## <span style="color:#ef4444">◆</span> API Map
+<a id="api-map" name="api-map"></a>
+## ◆ API Map
 
 | Base path | What it does |
 | --- | --- |
@@ -351,19 +365,20 @@ Create a Blueprint from this repo (`render.yaml`): root directory `backend`, bui
 | `GET /api/public/stats` | Public counters: users, verified actions, CO₂e saved, VICs minted, projects, sponsors |
 | `GET /api/satellite/context?lat=&lng=` | NASA POWER climate context for a point |
 | `/api/auth` | Signup / login (`backend/src/routes/auth.js`) |
-| `/api/actions` | Submit & list proof-of-action, leaderboard (`routes/actions.js`) |
-| `/api/users` | Profiles, in-app wallet, VIC redeem/allocate (`routes/users.js`) |
-| `/api/projects` | Restoration projects, escrow, NDVI audits, tranches (`routes/projects.js`) |
-| `/api/marketplace` | Circular listings (`routes/marketplace.js`) |
-| `/api/kyc` | KYC submissions & review (`routes/kyc.js`) |
-| `/api/community` | Community posts (`routes/community.js`) |
-| `/api/admin` *(auth, admin scope)* | Operator console: accounts, reward fulfilment, verification queue, insights, audit log (`routes/admin.js`) |
+| `/api/actions` | Submit & list proof-of-action, leaderboard (`backend/src/routes/actions.js`) |
+| `/api/users` | Profiles, in-app wallet, VIC redeem/allocate (`backend/src/routes/users.js`) |
+| `/api/projects` | Restoration projects, escrow, NDVI audits, tranches (`backend/src/routes/projects.js`) |
+| `/api/marketplace` | Circular listings (`backend/src/routes/marketplace.js`) |
+| `/api/kyc` | KYC submissions & review (`backend/src/routes/kyc.js`) |
+| `/api/community` | Community posts (`backend/src/routes/community.js`) |
+| `/api/admin` *(auth, admin scope)* | Operator console: accounts, reward fulfilment, verification queue, insights, audit log (`backend/src/routes/admin.js`) |
 
 ---
 
-## <span style="color:#f59e0b">◆</span> Security & Anti-Cheat
+<a id="security--anti-cheat" name="security--anti-cheat"></a>
+## ◆ Security & Anti-Cheat
 
-Reward-backed credits attract fraud, so verification is layered (`backend/src/ai.js`, `routes/actions.js`, `economics.js`):
+Reward-backed credits attract fraud, so verification is layered (`backend/src/ai.js`, `backend/src/routes/actions.js`, `backend/src/economics.js`):
 
 | Attack | Defence |
 | --- | --- |
@@ -385,7 +400,8 @@ These are designed defences documented for the next phase; the current build shi
 
 ---
 
-## <span style="color:#6366f1">◆</span> Roadmap
+<a id="roadmap" name="roadmap"></a>
+## ◆ Roadmap
 
 <details>
 <summary><b>10-year vision (2026–2036)</b> — from Kathmandu Valley to a global circular ledger</summary>
@@ -402,20 +418,22 @@ These are designed defences documented for the next phase; the current build shi
 
 ---
 
-## <span style="color:#10b981">◆</span> Honest Limitations
+<a id="honest-limitations" name="honest-limitations"></a>
+## ◆ Honest Limitations
 
 Good science keeps receipts. Current state vs. design intent:
 
-- **AI verification today** is foundation-model inference (Gemini vision + LLM fallback + heuristic). User data builds a *labelled dataset for offline training/evaluation* — no model is fine-tuned live per submission yet (see [the learning loop](#how-your-data-trains-and-improves-the-ai)).
-- **Satellite audits** currently combine real NASA POWER climate data with modelled NDVI series (`satellite.js`); direct Sentinel-2 imagery ingestion is the planned upgrade, and demo figures in seed data are illustrative projections.
+- **AI verification today** is foundation-model inference (Gemini vision + LLM fallback + heuristic). User data builds a *labelled dataset used to train new, better AI models offline* — no model is fine-tuned live per submission yet (see [the learning loop](#how-your-data-trains-and-improves-the-ai)).
+- **Satellite audits** currently combine real NASA POWER climate data with modelled NDVI series (`backend/src/satellite.js`); direct Sentinel-2 imagery ingestion is the planned upgrade, and demo figures in seed data are illustrative projections.
 - **Emission factors** are configurable regional defaults, not yet locally audited per-city measurements.
-- **Single-node JSON/Mongo state** (`db.js`) is a hackathon-grade store — horizontal scaling and append-only ledger replication are production work.
+- **Single-node JSON/Mongo state** (`backend/src/db.js`) is a hackathon-grade store — horizontal scaling and append-only ledger replication are production work.
 - **Tokens are deliberately non-transferable** — by design there is no cashout, withdrawal or conversion feature; all value stays inside the Shaun Redeem section.
 - Demo credentials and seed data exist for judging convenience and **must be changed/removed in production**.
 
 ---
 
-## <span style="color:#f97316">◆</span> Team Trojans
+<a id="team-trojans-bottom"></a>
+## ◆ Team Trojans
 
 <p align="center"><b>Team TROJANS</b> — built <b>Shaun</b> at the hackathon.</p>
 

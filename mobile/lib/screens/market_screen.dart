@@ -38,7 +38,9 @@ class _MarketScreenState extends State<MarketScreen> {
     final query = _search.text.trim().toLowerCase();
     final items = state.listings.where((l) {
       final cat = _category == 'All' || strOf(l['category']) == _category;
-      final text = '${strOf(l['title'])} ${strOf(l['description'])} ${strOf(l['sellerName'])}'.toLowerCase();
+      final text =
+          '${strOf(l['title'])} ${strOf(l['description'])} ${strOf(l['sellerName'])}'
+              .toLowerCase();
       return cat && (query.isEmpty || text.contains(query));
     }).toList();
     final featured = items.isNotEmpty ? items.first : null;
@@ -54,7 +56,12 @@ class _MarketScreenState extends State<MarketScreen> {
             children: [
               Row(
                 children: [
-                  Expanded(child: Text('Marketplace', style: theme.textTheme.headlineLarge)),
+                  Expanded(
+                    child: Text(
+                      'Marketplace',
+                      style: theme.textTheme.headlineLarge,
+                    ),
+                  ),
                   Pill(
                     '${fmtVic(state.balance)} VIC',
                     icon: Icons.account_balance_wallet_outlined,
@@ -72,7 +79,11 @@ class _MarketScreenState extends State<MarketScreen> {
                         color: AppColors.ink,
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: const Icon(Icons.add_rounded, color: Colors.white, size: 21),
+                      child: const Icon(
+                        Icons.add_rounded,
+                        color: Colors.white,
+                        size: 21,
+                      ),
                     ),
                   ),
                 ],
@@ -95,7 +106,10 @@ class _MarketScreenState extends State<MarketScreen> {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(999),
-                    borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.4,
+                    ),
                   ),
                 ),
               ),
@@ -106,7 +120,9 @@ class _MarketScreenState extends State<MarketScreen> {
                   children: [
                     for (final cat in categories) ...[
                       _CatChip(
-                        label: cat == 'All' ? 'All' : cat[0].toUpperCase() + cat.substring(1),
+                        label: cat == 'All'
+                            ? 'All'
+                            : cat[0].toUpperCase() + cat.substring(1),
                         selected: _category == cat,
                         onTap: () => setState(() => _category = cat),
                       ),
@@ -127,7 +143,8 @@ class _MarketScreenState extends State<MarketScreen> {
                 const EmptyState(
                   icon: Icons.storefront_outlined,
                   title: 'No offers in this category',
-                  message: 'Try another category or list a circular offer yourself.',
+                  message:
+                      'Try another category or list a circular offer yourself.',
                 )
               else
                 for (final listing in rest) ...[
@@ -150,7 +167,11 @@ class _MarketScreenState extends State<MarketScreen> {
     );
   }
 
-  Future<void> _listingSheet(BuildContext context, AppState state, Map<String, dynamic> listing) async {
+  Future<void> _listingSheet(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> listing,
+  ) async {
     final own = strOf(listing['sellerId']) == strOf(state.user['id']);
     final active = strOf(listing['status']) == 'active';
     await showAppSheet(
@@ -166,7 +187,10 @@ class _MarketScreenState extends State<MarketScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(strOf(listing['title']), style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      strOf(listing['title']),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 3),
                     Text(
                       '${strOf(listing['sellerName'], 'Member')} · trust ${intOf(listing['sellerTrust'])}',
@@ -178,21 +202,30 @@ class _MarketScreenState extends State<MarketScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          Text(strOf(listing['description']), style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            strOf(listing['description']),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const SizedBox(height: 16),
           KeyValueRow('Price', '${fmtVic(numOf(listing['priceLocal']))} local'),
-          KeyValueRow('VIC bonus', '${fmtVic(numOf(listing['vicsBonus']))} VIC'),
-          KeyValueRow('Category', tagLabel(strOf(listing['category'], 'other'))),
+          KeyValueRow(
+            'VIC bonus',
+            '${fmtVic(numOf(listing['vicsBonus']))} VIC',
+          ),
+          KeyValueRow(
+            'Category',
+            tagLabel(strOf(listing['category'], 'other')),
+          ),
           KeyValueRow('Status', strOf(listing['status'], 'active')),
           const SizedBox(height: 18),
           PrimaryButton(
             label: own
                 ? 'Your listing'
                 : !active
-                    ? 'Not available'
-                    : strOf(listing['source']) == 'biopulse'
-                        ? 'Claim offer · ${fmtVic(numOf(listing['priceLocal']))} local'
-                        : 'Buy · ${fmtVic(numOf(listing['priceLocal']))} local',
+                ? 'Not available'
+                : ['shaun', 'biopulse'].contains(strOf(listing['source']))
+                ? 'Claim offer · ${fmtVic(numOf(listing['priceLocal']))} local'
+                : 'Buy · ${fmtVic(numOf(listing['priceLocal']))} local',
             icon: own ? Icons.sell_outlined : Icons.shopping_bag_outlined,
             onPressed: own || !active
                 ? null
@@ -203,9 +236,12 @@ class _MarketScreenState extends State<MarketScreen> {
                       showSnack(
                         context,
                         ok
-                            ? strOf(listing['source']) == 'biopulse'
-                                ? 'Offer claimed. VIC bonus minted to the seller.'
-                                : 'Purchase confirmed. VIC bonus minted to the seller.'
+                            ? [
+                                    'shaun',
+                                    'biopulse',
+                                  ].contains(strOf(listing['source']))
+                                  ? 'Offer claimed. VIC bonus minted to the seller.'
+                                  : 'Purchase confirmed. VIC bonus minted to the seller.'
                             : (state.error ?? 'Purchase failed'),
                       );
                     }
@@ -231,14 +267,20 @@ class _MarketScreenState extends State<MarketScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('List a circular offer', style: Theme.of(ctx).textTheme.titleLarge),
+              Text(
+                'List a circular offer',
+                style: Theme.of(ctx).textTheme.titleLarge,
+              ),
               const SizedBox(height: 4),
               Text(
                 'Merchants and members can list refills, repairs, transit top-ups, plants, or surplus food.',
                 style: Theme.of(ctx).textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
-              TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
+              TextField(
+                controller: title,
+                decoration: const InputDecoration(labelText: 'Title'),
+              ),
               const SizedBox(height: 12),
               TextField(
                 controller: description,
@@ -251,15 +293,21 @@ class _MarketScreenState extends State<MarketScreen> {
                   Expanded(
                     child: TextField(
                       controller: price,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Price (local)'),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Price (local)',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: bonus,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(labelText: 'VIC bonus'),
                     ),
                   ),
@@ -283,10 +331,17 @@ class _MarketScreenState extends State<MarketScreen> {
               GestureDetector(
                 onTap: () async {
                   final picker = ImagePicker();
-                  final file = await picker.pickImage(source: ImageSource.gallery, maxWidth: 1200, imageQuality: 70);
+                  final file = await picker.pickImage(
+                    source: ImageSource.gallery,
+                    maxWidth: 1200,
+                    imageQuality: 70,
+                  );
                   if (file == null) return;
                   final bytes = await file.readAsBytes();
-                  setSheet(() => imageData = 'data:${file.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}');
+                  setSheet(
+                    () => imageData =
+                        'data:${file.mimeType ?? 'image/jpeg'};base64,${base64Encode(bytes)}',
+                  );
                 },
                 child: Container(
                   width: double.infinity,
@@ -297,11 +352,21 @@ class _MarketScreenState extends State<MarketScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.add_photo_alternate_outlined, color: AppColors.mintInk, size: 20),
+                      const Icon(
+                        Icons.add_photo_alternate_outlined,
+                        color: AppColors.mintInk,
+                        size: 20,
+                      ),
                       const SizedBox(width: 9),
                       Text(
-                        imageData == null ? 'Add a product photo (optional)' : 'Photo attached',
-                        style: const TextStyle(color: AppColors.mintInk, fontWeight: FontWeight.w700, fontSize: 12.5),
+                        imageData == null
+                            ? 'Add a product photo (optional)'
+                            : 'Photo attached',
+                        style: const TextStyle(
+                          color: AppColors.mintInk,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12.5,
+                        ),
                       ),
                     ],
                   ),
@@ -313,8 +378,13 @@ class _MarketScreenState extends State<MarketScreen> {
                 icon: Icons.storefront_rounded,
                 loading: state.busy,
                 onPressed: () async {
-                  if (title.text.trim().length < 4 || description.text.trim().length < 10) {
-                    showSnack(ctx, 'Add a title and a fuller description', error: true);
+                  if (title.text.trim().length < 4 ||
+                      description.text.trim().length < 10) {
+                    showSnack(
+                      ctx,
+                      'Add a title and a fuller description',
+                      error: true,
+                    );
                     return;
                   }
                   final ok = await state.createListing({
@@ -327,7 +397,12 @@ class _MarketScreenState extends State<MarketScreen> {
                   });
                   if (ctx.mounted) {
                     Navigator.pop(ctx);
-                    showSnack(context, ok ? 'Offer published' : (state.error ?? 'Could not publish'));
+                    showSnack(
+                      context,
+                      ok
+                          ? 'Offer published'
+                          : (state.error ?? 'Could not publish'),
+                    );
                   }
                 },
               ),
@@ -344,7 +419,11 @@ class _MarketScreenState extends State<MarketScreen> {
 }
 
 class _CatChip extends StatelessWidget {
-  const _CatChip({required this.label, required this.selected, required this.onTap});
+  const _CatChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -358,16 +437,22 @@ class _CatChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.ink : Theme.of(context).colorScheme.surface,
+          color: selected
+              ? AppColors.ink
+              : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: selected ? AppColors.ink : Theme.of(context).dividerColor),
+          border: Border.all(
+            color: selected ? AppColors.ink : Theme.of(context).dividerColor,
+          ),
         ),
         child: Text(
           label,
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+            color: selected
+                ? Colors.white
+                : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -384,12 +469,32 @@ class _CategoryIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (icon, bg, fg) = switch (category) {
-      'refill' => (Icons.water_drop_outlined, AppColors.blueSoft, const Color(0xFF2E5FA8)),
-      'repair' => (Icons.build_outlined, AppColors.amberSoft, const Color(0xFF95601F)),
-      'food' => (Icons.bakery_dining_outlined, AppColors.mintSoft, AppColors.mintInk),
+      'refill' => (
+        Icons.water_drop_outlined,
+        AppColors.blueSoft,
+        const Color(0xFF2E5FA8),
+      ),
+      'repair' => (
+        Icons.build_outlined,
+        AppColors.amberSoft,
+        const Color(0xFF95601F),
+      ),
+      'food' => (
+        Icons.bakery_dining_outlined,
+        AppColors.mintSoft,
+        AppColors.mintInk,
+      ),
       'plants' => (Icons.spa_outlined, AppColors.mintSoft, AppColors.mintInk),
-      'transit' => (Icons.directions_bus_outlined, AppColors.purpleSoft, const Color(0xFF5547B8)),
-      _ => (Icons.inventory_2_outlined, AppColors.purpleSoft, const Color(0xFF5547B8)),
+      'transit' => (
+        Icons.directions_bus_outlined,
+        AppColors.purpleSoft,
+        const Color(0xFF5547B8),
+      ),
+      _ => (
+        Icons.inventory_2_outlined,
+        AppColors.purpleSoft,
+        const Color(0xFF5547B8),
+      ),
     };
     return IconBadge(icon, size: size, background: bg, color: fg);
   }
@@ -453,14 +558,22 @@ class _FeaturedListing extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         strOf(listing['title'], 'Circular offer'),
-                        style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.arrow_outward_rounded, color: AppColors.mint, size: 17),
+                const Icon(
+                  Icons.arrow_outward_rounded,
+                  color: AppColors.mint,
+                  size: 17,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -468,7 +581,10 @@ class _FeaturedListing extends StatelessWidget {
               children: [
                 Text(
                   '${fmtVic(price)} local',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12.5),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 12.5,
+                  ),
                 ),
                 const Spacer(),
                 Pill(
@@ -491,7 +607,10 @@ class _FeaturedListing extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Circular bonus is credited to the seller wallet after verified handover.',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 10.5),
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 10.5,
+              ),
             ),
           ],
         ),
@@ -552,7 +671,9 @@ class _ListingCard extends StatelessWidget {
                   children: [
                     Text(
                       '${fmtVic(numOf(listing['priceLocal']))} local',
-                      style: theme.textTheme.labelSmall?.copyWith(fontSize: 11.5),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontSize: 11.5,
+                      ),
                     ),
                     const Spacer(),
                     Pill(

@@ -26,7 +26,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
       'year' => 365,
       _ => 7,
     };
-    final verified = state.actions.where((a) => strOf(a['status']) == 'verified').toList();
+    final verified = state.actions
+        .where((a) => strOf(a['status']) == 'verified')
+        .toList();
     final inWindow = verified.where((a) {
       final at = DateTime.tryParse(strOf(a['createdAt']));
       return at != null && now.difference(at).inDays < windowDays;
@@ -42,11 +44,12 @@ class _InsightsScreenState extends State<InsightsScreen> {
     final progress = (total / goal).clamp(0.0, 1.0);
     final streak = _streak(verified);
     final byPathway = asMap(state.summary['byPathway']);
-    final pathwayEntries = byPathway.entries
-        .map((e) => (intOf(e.key), numOf(e.value)))
-        .where((e) => e.$2 > 0)
-        .toList()
-      ..sort((a, b) => b.$2.compareTo(a.$2));
+    final pathwayEntries =
+        byPathway.entries
+            .map((e) => (intOf(e.key), numOf(e.value)))
+            .where((e) => e.$2 > 0)
+            .toList()
+          ..sort((a, b) => b.$2.compareTo(a.$2));
     final pathwayTotal = pathwayEntries.fold(0.0, (a, b) => a + b.$2);
 
     return Scaffold(
@@ -63,7 +66,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('How insights work', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'How insights work',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     'Only verified actions count. CO₂e is computed server-side from emission factors, not from your input alone. Manual approvals are included once an admin signs off.',
@@ -103,14 +109,18 @@ class _InsightsScreenState extends State<InsightsScreen> {
                           duration: const Duration(milliseconds: 160),
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
-                            color: _period == p ? AppColors.ink : Colors.transparent,
+                            color: _period == p
+                                ? AppColors.ink
+                                : Colors.transparent,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
                             '${p[0].toUpperCase()}${p.substring(1)}',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: _period == p ? Colors.white : theme.colorScheme.onSurface,
+                              color: _period == p
+                                  ? Colors.white
+                                  : theme.colorScheme.onSurface,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
@@ -162,10 +172,21 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const IconBadge(Icons.local_fire_department_rounded, size: 38, background: AppColors.amberSoft, color: Color(0xFF95601F)),
+                        const IconBadge(
+                          Icons.local_fire_department_rounded,
+                          size: 38,
+                          background: AppColors.amberSoft,
+                          color: Color(0xFF95601F),
+                        ),
                         const SizedBox(height: 12),
-                        Text('$streak day${streak == 1 ? '' : 's'}', style: theme.textTheme.headlineSmall),
-                        Text('Current streak', style: theme.textTheme.bodySmall),
+                        Text(
+                          '$streak day${streak == 1 ? '' : 's'}',
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                        Text(
+                          'Current streak',
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ),
@@ -176,12 +197,23 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const IconBadge(Icons.adjust_rounded, size: 38, background: AppColors.mintSoft, color: AppColors.mintInk),
+                        const IconBadge(
+                          Icons.adjust_rounded,
+                          size: 38,
+                          background: AppColors.mintSoft,
+                          color: AppColors.mintInk,
+                        ),
                         const SizedBox(height: 12),
-                        Text('${(progress * 100).round()}%', style: theme.textTheme.headlineSmall),
+                        Text(
+                          '${(progress * 100).round()}%',
+                          style: theme.textTheme.headlineSmall,
+                        ),
                         ProgressLine(progress, height: 6),
                         const SizedBox(height: 5),
-                        Text('${fmtNum(total)} of ${fmtNum(goal)} kg goal', style: theme.textTheme.labelSmall),
+                        Text(
+                          '${fmtNum(total)} of ${fmtNum(goal)} kg goal',
+                          style: theme.textTheme.labelSmall,
+                        ),
                       ],
                     ),
                   ),
@@ -202,7 +234,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                   const SizedBox(height: 14),
                   if (pathwayEntries.isEmpty)
-                    Text('Verified actions will be split by category here.', style: theme.textTheme.bodySmall)
+                    Text(
+                      'Verified actions will be split by category here.',
+                      style: theme.textTheme.bodySmall,
+                    )
                   else
                     for (final entry in pathwayEntries) ...[
                       Padding(
@@ -212,7 +247,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             Container(
                               width: 8,
                               height: 8,
-                              decoration: const BoxDecoration(color: AppColors.purple, shape: BoxShape.circle),
+                              decoration: const BoxDecoration(
+                                color: AppColors.purple,
+                                shape: BoxShape.circle,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             SizedBox(
@@ -221,7 +259,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                                 pathwayLabel(entry.$1),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontSize: 11.5,
+                                ),
                               ),
                             ),
                             Expanded(
@@ -237,7 +277,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                               child: Text(
                                 fmtNum(entry.$2),
                                 textAlign: TextAlign.right,
-                                style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],
@@ -253,17 +295,28 @@ class _InsightsScreenState extends State<InsightsScreen> {
               border: AppColors.mintSoft,
               child: Row(
                 children: [
-                  const Icon(Icons.tips_and_updates_outlined, color: AppColors.mintInk, size: 22),
+                  const Icon(
+                    Icons.tips_and_updates_outlined,
+                    color: AppColors.mintInk,
+                    size: 22,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Add a refill or a repair', style: theme.textTheme.titleSmall?.copyWith(color: AppColors.mintInk)),
+                        Text(
+                          'Add a refill or a repair',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: AppColors.mintInk,
+                          ),
+                        ),
                         const SizedBox(height: 3),
                         Text(
                           'A second category fills the split and lifts your trust score.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: AppColors.mintInk.withValues(alpha: 0.8)),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: AppColors.mintInk.withValues(alpha: 0.8),
+                          ),
                         ),
                       ],
                     ),
@@ -277,7 +330,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
   }
 
-  (List<double>, List<String>) _series(List<Map<String, dynamic>> inWindow, List<Map<String, dynamic>> all) {
+  (List<double>, List<String>) _series(
+    List<Map<String, dynamic>> inWindow,
+    List<Map<String, dynamic>> all,
+  ) {
     const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const months = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
     final now = DateTime.now();
@@ -285,11 +341,17 @@ class _InsightsScreenState extends State<InsightsScreen> {
       final values = <double>[];
       final labels = <String>[];
       for (var i = 6; i >= 0; i--) {
-        final day = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));
+        final day = DateTime(
+          now.year,
+          now.month,
+          now.day,
+        ).subtract(Duration(days: i));
         final sum = inWindow.fold(0.0, (a, e) {
           final at = DateTime.tryParse(strOf(e['createdAt']));
           if (at == null) return a;
-          return at.year == day.year && at.month == day.month && at.day == day.day
+          return at.year == day.year &&
+                  at.month == day.month &&
+                  at.day == day.day
               ? a + numOf(e['co2eKg'])
               : a;
         });
@@ -304,7 +366,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
       for (final e in inWindow) {
         final at = DateTime.tryParse(strOf(e['createdAt']));
         if (at == null) continue;
-        final week = ((now.difference(at).inDays) / 7).floor().clamp(0, 3).toInt();
+        final week = ((now.difference(at).inDays) / 7)
+            .floor()
+            .clamp(0, 3)
+            .toInt();
         values[3 - week] += numOf(e['co2eKg']);
       }
       return (values, labels);

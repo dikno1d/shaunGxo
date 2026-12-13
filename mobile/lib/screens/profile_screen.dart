@@ -25,7 +25,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final state = context.watch<AppState>();
     final theme = Theme.of(context);
     final kyc = state.kycStatus;
-    final verified = state.actions.where((a) => strOf(a['status']) == 'verified').toList();
+    final verified = state.actions
+        .where((a) => strOf(a['status']) == 'verified')
+        .toList();
 
     return Scaffold(
       body: SafeArea(
@@ -48,7 +50,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     width: 60,
                     height: 60,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
                     child: Text(
                       initials(state.userName),
                       style: const TextStyle(
@@ -84,14 +89,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               kyc == 'approved'
                                   ? 'KYC verified'
                                   : kyc == 'pending'
-                                      ? 'KYC pending'
-                                      : kyc == 'rejected'
-                                          ? 'KYC rejected'
-                                          : 'KYC not started',
+                                  ? 'KYC pending'
+                                  : kyc == 'rejected'
+                                  ? 'KYC rejected'
+                                  : 'KYC not started',
                               dense: true,
                               icon: Icons.badge_outlined,
                               color: Colors.white.withValues(alpha: 0.1),
-                              textColor: kyc == 'approved' ? AppColors.mint : Colors.white70,
+                              textColor: kyc == 'approved'
+                                  ? AppColors.mint
+                                  : Colors.white70,
                             ),
                           ],
                         ),
@@ -102,7 +109,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            Text('Account', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              'Account',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
@@ -133,7 +145,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     iconBg: AppColors.amberSoft,
                     iconFg: const Color(0xFF95601F),
                     label: 'KYC verification',
-                    trailing: kyc == 'approved' ? 'Verified' : kyc == 'pending' ? 'In review' : 'Action needed',
+                    trailing: kyc == 'approved'
+                        ? 'Verified'
+                        : kyc == 'pending'
+                        ? 'In review'
+                        : 'Action needed',
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const KycScreen()),
                     ),
@@ -150,7 +166,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Payout method', style: theme.textTheme.titleLarge),
+                          Text(
+                            'Payout method',
+                            style: theme.textTheme.titleLarge,
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             'Payouts are released by partner rails after verified handover. Bank and wallet linking arrives in the production build.',
@@ -158,7 +177,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           const SizedBox(height: 16),
                           KeyValueRow('Status', 'Not linked'),
-                          KeyValueRow('KYC required', kyc == 'approved' ? 'Complete' : 'Pending'),
+                          KeyValueRow(
+                            'KYC required',
+                            kyc == 'approved' ? 'Complete' : 'Pending',
+                          ),
                         ],
                       ),
                     ),
@@ -167,7 +189,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Preferences', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              'Preferences',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
@@ -177,9 +204,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
                     child: Row(
                       children: [
-                        const IconBadge(Icons.dark_mode_outlined, size: 38, background: AppColors.blueSoft, color: Color(0xFF2E5FA8)),
+                        const IconBadge(
+                          Icons.dark_mode_outlined,
+                          size: 38,
+                          background: AppColors.blueSoft,
+                          color: Color(0xFF2E5FA8),
+                        ),
                         const SizedBox(width: 11),
-                        Expanded(child: Text('Appearance', style: theme.textTheme.labelLarge)),
+                        Expanded(
+                          child: Text(
+                            'Appearance',
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ),
                         _ThemeSwitch(state: state),
                       ],
                     ),
@@ -198,9 +235,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
                     child: Row(
                       children: [
-                        const IconBadge(Icons.notifications_none_rounded, size: 38, background: AppColors.amberSoft, color: Color(0xFF95601F)),
+                        const IconBadge(
+                          Icons.notifications_none_rounded,
+                          size: 38,
+                          background: AppColors.amberSoft,
+                          color: Color(0xFF95601F),
+                        ),
                         const SizedBox(width: 11),
-                        Expanded(child: Text('Notifications', style: theme.textTheme.labelLarge)),
+                        Expanded(
+                          child: Text(
+                            'Notifications',
+                            style: theme.textTheme.labelLarge,
+                          ),
+                        ),
                         Switch(
                           value: _notifications,
                           activeThumbColor: AppColors.darkBg,
@@ -214,7 +261,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            Text('Support', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              'Support',
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 8),
             AppCard(
               padding: EdgeInsets.zero,
@@ -230,7 +282,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Privacy and data', style: theme.textTheme.titleLarge),
+                          Text(
+                            'Privacy and data',
+                            style: theme.textTheme.titleLarge,
+                          ),
                           const SizedBox(height: 10),
                           Text(
                             'Location is stored as coarse grid cells. Photos are hashed to block duplicates and are only shown to admins during review. You can export your ledger at any time from the website admin tooling.',
@@ -273,12 +328,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         context: context,
                         builder: (ctx) => AlertDialog(
                           title: const Text('Sign out?'),
-                          content: const Text('Your local session will be cleared on this device.'),
+                          content: const Text(
+                            'Your local session will be cleared on this device.',
+                          ),
                           actions: [
-                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: const Text('Cancel'),
+                            ),
                             FilledButton(
                               onPressed: () => Navigator.pop(ctx, true),
-                              style: FilledButton.styleFrom(backgroundColor: AppColors.red),
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.red,
+                              ),
                               child: const Text('Sign out'),
                             ),
                           ],
@@ -292,7 +354,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'BioPulse Ledger · v1.0.0',
+              'Shaun · v1.0.0',
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall,
             ),
@@ -302,7 +364,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _divider(ThemeData theme) => Divider(height: 1, indent: 62, color: theme.dividerColor);
+  Widget _divider(ThemeData theme) =>
+      Divider(height: 1, indent: 62, color: theme.dividerColor);
 
   Future<void> _proofHistory(BuildContext context, AppState state) async {
     final actions = state.actions;
@@ -313,10 +376,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
         children: [
           Text('Proof history', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 4),
-          Text('Append-only receipts for every action you submitted.', style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            'Append-only receipts for every action you submitted.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 14),
           if (actions.isEmpty)
-            const EmptyState(icon: Icons.receipt_long_outlined, title: 'No proofs yet')
+            const EmptyState(
+              icon: Icons.receipt_long_outlined,
+              title: 'No proofs yet',
+            )
           else
             for (final action in actions)
               ListTile(
@@ -324,11 +393,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 leading: IconBadge(
                   Icons.eco_rounded,
                   size: 40,
-                  background: strOf(action['status']) == 'verified' ? AppColors.mintSoft : AppColors.amberSoft,
-                  color: strOf(action['status']) == 'verified' ? AppColors.mintInk : const Color(0xFF95601F),
+                  background: strOf(action['status']) == 'verified'
+                      ? AppColors.mintSoft
+                      : AppColors.amberSoft,
+                  color: strOf(action['status']) == 'verified'
+                      ? AppColors.mintInk
+                      : const Color(0xFF95601F),
                 ),
-                title: Text(strOf(action['title'], 'Action'), maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text('${strOf(action['status'])} · ${shortDate(strOf(action['createdAt']))}'),
+                title: Text(
+                  strOf(action['title'], 'Action'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  '${strOf(action['status'])} · ${shortDate(strOf(action['createdAt']))}',
+                ),
                 trailing: Text(
                   '${fmtVic(numOf(action['vics']))} VIC',
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -336,7 +415,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: () {
                   Navigator.pop(context);
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => ProofScreen(action: action)),
+                    MaterialPageRoute(
+                      builder: (_) => ProofScreen(action: action),
+                    ),
                   );
                 },
               ),
@@ -357,7 +438,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(lang),
-              trailing: _language == lang ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+              trailing: _language == lang
+                  ? const Icon(Icons.check_rounded, color: AppColors.primary)
+                  : null,
               onTap: () {
                 setState(() => _language = lang);
                 Navigator.pop(context);
@@ -402,7 +485,9 @@ class _ThemeSwitch extends StatelessWidget {
                 duration: const Duration(milliseconds: 160),
                 padding: const EdgeInsets.all(7),
                 decoration: BoxDecoration(
-                  color: current == item.$1 ? AppColors.ink : Colors.transparent,
+                  color: current == item.$1
+                      ? AppColors.ink
+                      : Colors.transparent,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -451,14 +536,21 @@ class _SettingRow extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: theme.textTheme.labelLarge?.copyWith(color: danger ? AppColors.red : null),
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: danger ? AppColors.red : null,
+                ),
               ),
             ),
             if (trailing != null) ...[
               Text(trailing!, style: theme.textTheme.bodySmall),
               const SizedBox(width: 6),
             ],
-            if (!danger) const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.muted),
+            if (!danger)
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.muted,
+              ),
           ],
         ),
       ),

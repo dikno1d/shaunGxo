@@ -37,7 +37,7 @@ async function fetchWithTimeout(url, options, ms = config.aiTimeoutMs) {
 
 function verificationPrompt({ pathway, description, metadata }) {
   const info = PATHWAY_INFO[pathway] || 'Unknown pathway';
-  return `You are the BioPulse Ledger Proof-of-Action verifier. Assess whether the submitted evidence plausibly supports the user's claimed climate action.
+  return `You are the Shaun Proof-of-Action verifier. Assess whether the submitted evidence plausibly supports the user's claimed climate action.
 
 CLAIMED PATHWAY ${pathway}: ${info}
 
@@ -66,26 +66,31 @@ Rules:
 - Keep observations to at most 4 short strings.`;
 }
 
-async function callGemini({ prompt, image }) {
+async function callGemini({ prompt, image, model, timeoutMs }) {
   if (!config.geminiKey) throw new Error('Gemini not configured');
+  const chosenModel = model || config.geminiModel;
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    config.geminiModel
+    chosenModel
   )}:generateContent?key=${encodeURIComponent(config.geminiKey)}`;
   const parts = [{ text: prompt }];
   const parsed = parseDataUrl(image);
   if (parsed) parts.push({ inline_data: { mime_type: parsed.mimeType, data: parsed.data } });
-  const res = await fetchWithTimeout(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts }],
-      generationConfig: {
-        temperature: 0.15,
-        maxOutputTokens: 900,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          temperature: 0.15,
+          maxOutputTokens: image ? 1600 : 900,
+          responseMimeType: 'application/json',
+        },
+      }),
+    },
+    timeoutMs
+  );
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
     throw new Error(`Gemini ${res.status}: ${errText.slice(0, 160)}`);
@@ -93,7 +98,7 @@ async function callGemini({ prompt, image }) {
   const json = await res.json();
   const text =
     json?.candidates?.[0]?.content?.parts?.map((p) => p.text).filter(Boolean).join('\n') || '';
-  return { data: extractJson(text), raw: text, provider: 'gemini' };
+  return { data: extractJson(text), raw: text, provider: `gemini:${chosenModel}` };
 }
 
 const PROVIDERS = [
@@ -103,6 +108,7 @@ const PROVIDERS = [
     key: () => config.deepseekKey,
     baseUrl: () => config.deepseekBaseUrl,
     model: () => config.deepseekModel,
+    models: () => config.deepseekModels,
   },
   {
     id: 'openrouter',
@@ -110,7 +116,8 @@ const PROVIDERS = [
     key: () => config.openrouterKey,
     baseUrl: () => config.openrouterBaseUrl,
     model: () => config.openrouterModel,
-    extraHeaders: { 'HTTP-Referer': 'https://biopulse.ledger', 'X-Title': 'BioPulse Ledger' },
+    models: () => config.openrouterModels,
+    extraHeaders: { 'HTTP-Referer': 'https://shaun.app', 'X-Title': 'Shaun' },
   },
   {
     id: 'nvidia',
@@ -118,6 +125,7 @@ const PROVIDERS = [
     key: () => config.nvidiaKey,
     baseUrl: () => config.nvidiaBaseUrl,
     model: () => config.nvidiaModel,
+    models: () => config.nvidiaModels,
   },
   {
     id: 'zhipu',
@@ -125,25 +133,41 @@ const PROVIDERS = [
     key: () => config.zhipuKey,
     baseUrl: () => config.zhipuBaseUrl,
     model: () => config.zhipuModel,
+    models: () => config.zhipuModels,
   },
 ];
+
+function isVisionModel(model) {
+  return /(\bvl\b|vision|gemma-3|glm-4(?:\.\d+)?v|muse-ember|llava|qwen.*vl|pixtral)/i.test(String(model));
+}
 
 export function configuredProviders() {
   return PROVIDERS.filter((p) => Boolean(p.key())).map((p) => p.id);
 }
 
-async function callOpenAICompatible(provider, prompt, { json = true } = {}) {
+async function callOpenAICompatible(
+  provider,
+  prompt,
+  { json = true, image = null, model = null, timeoutMs } = {}
+) {
+  const chosenModel = model || provider.model();
+  const userContent = image
+    ? [
+        { type: 'text', text: prompt },
+        { type: 'image_url', image_url: { url: image } },
+      ]
+    : prompt;
   const body = {
-    model: provider.model(),
+    model: chosenModel,
     temperature: 0.15,
-    max_tokens: 900,
+    max_tokens: image ? 1600 : 900,
     messages: [
       {
         role: 'system',
         content:
           'You are a strict climate-action fraud analyst. Respond with valid JSON only. Never fabricate measurements.',
       },
-      { role: 'user', content: prompt },
+      { role: 'user', content: userContent },
     ],
   };
   if (json) body.response_format = { type: 'json_object' };
@@ -151,15 +175,19 @@ async function callOpenAICompatible(provider, prompt, { json = true } = {}) {
   const doCall = async (includeFormat) => {
     const payload = { ...body };
     if (!includeFormat) delete payload.response_format;
-    return fetchWithTimeout(`${provider.baseUrl()}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${provider.key()}`,
-        ...(provider.extraHeaders || {}),
+    return fetchWithTimeout(
+      `${provider.baseUrl()}/chat/completions`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${provider.key()}`,
+          ...(provider.extraHeaders || {}),
+        },
+        body: JSON.stringify(payload),
       },
-      body: JSON.stringify(payload),
-    });
+      timeoutMs
+    );
   };
 
   let res = await doCall(true);
@@ -170,7 +198,117 @@ async function callOpenAICompatible(provider, prompt, { json = true } = {}) {
   }
   const data = await res.json();
   const text = data?.choices?.[0]?.message?.content || '';
-  return { data: extractJson(text), raw: text, provider: provider.id };
+  return { data: extractJson(text), raw: text, provider: `${provider.id}:${chosenModel}` };
+}
+
+const visionHealth = new Map();
+let preferredVision = null;
+const VISION_BAD_MS = 4 * 60 * 1000;
+const VISION_AUTH_BAD_MS = 30 * 60 * 1000;
+
+function visionCandidates() {
+  const out = [];
+  if (config.geminiKey) {
+    for (const model of config.geminiModels) {
+      out.push({ kind: 'gemini', model, label: `gemini:${model}` });
+    }
+  }
+  for (const provider of PROVIDERS) {
+    if (!provider.key() || provider.id === 'deepseek') continue;
+    for (const model of provider.models()) {
+      if (isVisionModel(model)) {
+        out.push({ kind: provider.id, provider, model, label: `${provider.id}:${model}` });
+      }
+    }
+  }
+  if (preferredVision) {
+    const idx = out.findIndex((c) => c.label === preferredVision);
+    if (idx > 0) out.unshift(...out.splice(idx, 1));
+  }
+  return out;
+}
+
+function visionDisabled(label) {
+  const until = visionHealth.get(label);
+  return Boolean(until && until > Date.now());
+}
+
+function markVisionFailure(candidate, err) {
+  const status = Number(String(err?.message || '').match(/\b(401|403|404)\b/)?.[1] || 0);
+  const ms = status ? VISION_AUTH_BAD_MS : VISION_BAD_MS;
+  visionHealth.set(candidate.label, Date.now() + ms);
+}
+
+async function attemptVision(candidate, perCallMs) {
+  try {
+    const result =
+      candidate.kind === 'gemini'
+        ? await callGemini({
+            prompt: candidate.prompt,
+            image: candidate.image,
+            model: candidate.model,
+            timeoutMs: perCallMs,
+          })
+        : await callOpenAICompatible(candidate.provider, candidate.prompt, {
+            image: candidate.image,
+            model: candidate.model,
+            timeoutMs: perCallMs,
+          });
+    if (result.data && typeof result.data.confidence === 'number') {
+      preferredVision = candidate.label;
+      visionHealth.delete(candidate.label);
+      return result;
+    }
+    markVisionFailure(candidate, new Error('invalid_json'));
+  } catch (err) {
+    console.warn(`[ai] vision ${candidate.label} failed:`, err.message);
+    markVisionFailure(candidate, err);
+  }
+  return null;
+}
+
+function raceVision(candidates, perCallMs) {
+  if (!candidates.length) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    let left = candidates.length;
+    let settled = false;
+    for (const candidate of candidates) {
+      attemptVision(candidate, perCallMs).then((result) => {
+        if (result && !settled) {
+          settled = true;
+          resolve(result);
+        }
+        left -= 1;
+        if (left === 0 && !settled) {
+          settled = true;
+          resolve(null);
+        }
+      });
+    }
+  });
+}
+
+async function tryVisionVerification(input) {
+  if (!config.aiEnabled || !input.image) return null;
+  const prompt = verificationPrompt(input);
+  const candidates = visionCandidates().map((c) => ({ ...c, prompt, image: input.image }));
+  const usable = candidates.filter((c) => !visionDisabled(c.label));
+  if (!usable.length) return null;
+
+  const preferred = preferredVision ? usable.find((c) => c.label === preferredVision) : null;
+  if (preferred) {
+    const result = await attemptVision(preferred, 10000);
+    if (result) return result;
+  }
+
+  const rest = usable.filter((c) => !preferred || c.label !== preferred.label);
+  const gemini = rest.filter((c) => c.kind === 'gemini');
+  const others = rest.filter((c) => c.kind !== 'gemini');
+
+  const fromGemini = await raceVision(gemini, 12000);
+  if (fromGemini) return fromGemini;
+
+  return raceVision(others, 18000);
 }
 
 function heuristicVerdict({ pathway, description, metadata, image, flags }) {
@@ -186,15 +324,20 @@ function heuristicVerdict({ pathway, description, metadata, image, flags }) {
   if (pathway === 6 && Number(metadata?.foodKg) > 0) confidence += 0.08;
   if (pathway === 7 && Number(metadata?.weightKg) > 0) confidence += 0.08;
   if (words < 5) risks.push('vague_description');
-  confidence = Math.min(confidence, image ? 0.86 : 0.62);
+  const imageUnverified = risks.includes('image_unverified');
+  confidence = Math.min(confidence, imageUnverified ? 0.45 : image ? 0.86 : 0.62);
   return {
     matchesPathway: true,
     pathwayDetected: pathway,
     confidence: round(confidence, 2),
-    observations: ['Heuristic assessment only — no external model configured.'],
+    observations: [
+      imageUnverified
+        ? 'Heuristic assessment only - no vision model could read the attached photo.'
+        : 'Heuristic assessment only - no external model configured.',
+    ],
     riskFlags: [...new Set(risks)],
     suggestedCategory: String(metadata?.category || metadata?.mode || metadata?.material || pathway),
-    humanReviewNeeded: confidence < config.aiConfidenceThreshold,
+    humanReviewNeeded: imageUnverified || confidence < config.aiConfidenceThreshold,
   };
 }
 
@@ -219,21 +362,16 @@ function normalizeVerdict(data, provider, extraFlags) {
 
 export async function verifyAction(input) {
   const flags = [];
+
+  if (config.aiEnabled && input.image) {
+    const result = await tryVisionVerification(input);
+    if (result) return normalizeVerdict(result.data, result.provider, flags);
+    flags.push('image_unverified');
+  }
+
   const prompt = verificationPrompt(input);
 
   if (config.aiEnabled) {
-    if (config.geminiKey && input.image) {
-      try {
-        const result = await callGemini({ prompt, image: input.image });
-        if (result.data && typeof result.data.confidence === 'number') {
-          return normalizeVerdict(result.data, result.provider, flags);
-        }
-      } catch (err) {
-        console.warn('[ai] Gemini verification failed:', err.message);
-        flags.push('gemini_unavailable');
-      }
-    }
-
     for (const provider of PROVIDERS) {
       if (!provider.key()) continue;
       try {
@@ -242,7 +380,6 @@ export async function verifyAction(input) {
           : prompt;
         const result = await callOpenAICompatible(provider, note);
         if (result.data && typeof result.data.confidence === 'number') {
-          if (input.image) flags.push('image_unverified');
           return normalizeVerdict(result.data, result.provider, flags);
         }
       } catch (err) {
@@ -256,7 +393,7 @@ export async function verifyAction(input) {
 }
 
 export async function deepseekInsights(stats) {
-  const prompt = `Analyze this BioPulse Ledger platform snapshot and produce a concise operational briefing.
+  const prompt = `Analyze this Shaun platform snapshot and produce a concise operational briefing.
 
 SNAPSHOT:
 ${JSON.stringify(stats, null, 2)}

@@ -41,32 +41,57 @@ class ProjectsScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.forest_rounded, color: AppColors.mint, size: 26),
+                      const Icon(
+                        Icons.forest_rounded,
+                        color: AppColors.mint,
+                        size: 26,
+                      ),
                       const SizedBox(width: 9),
                       const Text(
                         'Satellite-audited restoration',
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
                   Text(
                     'Send VIC to native reforestation. NGO payouts release in tranches only when Sentinel-2 vegetation checks confirm survival.',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.75), fontSize: 12, height: 1.45),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.75),
+                      fontSize: 12,
+                      height: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      _HeroStat(label: 'Projects', value: '${state.projects.length}'),
+                      _HeroStat(
+                        label: 'Projects',
+                        value: '${state.projects.length}',
+                      ),
                       const SizedBox(width: 26),
                       _HeroStat(
                         label: 'Hectares',
-                        value: fmtNum(state.projects.fold(0.0, (a, p) => a + numOf(p['areaHa']))),
+                        value: fmtNum(
+                          state.projects.fold(
+                            0.0,
+                            (a, p) => a + numOf(p['areaHa']),
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 26),
                       _HeroStat(
                         label: 'Escrow VIC',
-                        value: fmtVic(state.projects.fold(0.0, (a, p) => a + numOf(p['escrowVics']))),
+                        value: fmtVic(
+                          state.projects.fold(
+                            0.0,
+                            (a, p) => a + numOf(p['escrowVics']),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -78,7 +103,8 @@ class ProjectsScreen extends StatelessWidget {
               const EmptyState(
                 icon: Icons.forest_outlined,
                 title: 'No projects published',
-                message: 'Restoration sites appear here once an NGO is onboarded.',
+                message:
+                    'Restoration sites appear here once an NGO is onboarded.',
               )
             else
               for (final project in state.projects) ...[
@@ -94,7 +120,11 @@ class ProjectsScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _projectSheet(BuildContext context, AppState state, Map<String, dynamic> project) async {
+  Future<void> _projectSheet(
+    BuildContext context,
+    AppState state,
+    Map<String, dynamic> project,
+  ) async {
     final amount = TextEditingController(text: '1');
     await showAppSheet(
       context,
@@ -109,25 +139,49 @@ class ProjectsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(strOf(project['name'], 'Restoration project'), style: Theme.of(context).textTheme.titleLarge),
+                    Text(
+                      strOf(project['name'], 'Restoration project'),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                     const SizedBox(height: 2),
-                    Text(strOf(project['location']), style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      strOf(project['location']),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),
             ],
           ),
           const SizedBox(height: 14),
-          Text(strOf(project['nativeSpecies'], 'Native species'), style: Theme.of(context).textTheme.bodyMedium),
+          Text(
+            strOf(project['nativeSpecies'], 'Native species'),
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
           const SizedBox(height: 12),
           KeyValueRow('Area', '${fmtNum(numOf(project['areaHa']))} ha'),
-          KeyValueRow('Baseline NDVI', fmtNum(numOf(project['baselineNdvi']), dp: 2)),
-          KeyValueRow('Current NDVI', fmtNum(numOf(project['currentNdvi']), dp: 2)),
-          KeyValueRow('Survival', '${fmtNum(numOf(project['survivalPct']), dp: 0)}%'),
+          KeyValueRow(
+            'Baseline NDVI',
+            fmtNum(numOf(project['baselineNdvi']), dp: 2),
+          ),
+          KeyValueRow(
+            'Current NDVI',
+            fmtNum(numOf(project['currentNdvi']), dp: 2),
+          ),
+          KeyValueRow(
+            'Survival',
+            '${fmtNum(numOf(project['survivalPct']), dp: 0)}%',
+          ),
           KeyValueRow('Escrow', '${fmtVic(numOf(project['escrowVics']))} VIC'),
-          KeyValueRow('Remaining', '${fmtVic(numOf(project['remainingVics']))} VIC'),
+          KeyValueRow(
+            'Remaining',
+            '${fmtVic(numOf(project['remainingVics']))} VIC',
+          ),
           const SizedBox(height: 8),
-          ProgressLine((numOf(project['survivalPct']) / 100).clamp(0.0, 1.0), height: 9),
+          ProgressLine(
+            (numOf(project['survivalPct']) / 100).clamp(0.0, 1.0),
+            height: 9,
+          ),
           const SizedBox(height: 18),
           Text('Allocate VIC', style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
@@ -155,18 +209,28 @@ class ProjectsScreen extends StatelessWidget {
               final ok = await state.allocate(strOf(project['id']), value);
               if (context.mounted) {
                 Navigator.pop(context);
-                showSnack(context, ok ? 'Allocated ${fmtVic(value)} VIC to restoration' : (state.error ?? 'Allocation failed'));
+                showSnack(
+                  context,
+                  ok
+                      ? 'Allocated ${fmtVic(value)} VIC to restoration'
+                      : (state.error ?? 'Allocation failed'),
+                );
               }
             },
           ),
           if (asList(project['tranches']).isNotEmpty) ...[
             const SizedBox(height: 16),
-            Text('Payout tranches', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'Payout tranches',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: 8),
             for (final t in asList(project['tranches']))
               KeyValueRow(
                 'Tranche ${intOf(t['index']) + 1} · ${intOf(t['pct'])}%',
-                boolOf(t['released']) ? 'Released' : 'Locked · ${fmtVic(numOf(t['amount']))} VIC',
+                boolOf(t['released'])
+                    ? 'Released'
+                    : 'Locked · ${fmtVic(numOf(t['amount']))} VIC',
               ),
           ],
         ],
@@ -187,8 +251,21 @@ class _HeroStat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: const TextStyle(color: AppColors.mint, fontSize: 19, fontWeight: FontWeight.w800)),
-        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.55), fontSize: 10.5)),
+        Text(
+          value,
+          style: const TextStyle(
+            color: AppColors.mint,
+            fontSize: 19,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.55),
+            fontSize: 10.5,
+          ),
+        ),
       ],
     );
   }
@@ -252,11 +329,18 @@ class _ProjectCard extends StatelessWidget {
             children: [
               Text('Sapling survival', style: theme.textTheme.bodySmall),
               const Spacer(),
-              Text('${fmtNum(survival, dp: 0)}%', style: theme.textTheme.labelLarge),
+              Text(
+                '${fmtNum(survival, dp: 0)}%',
+                style: theme.textTheme.labelLarge,
+              ),
             ],
           ),
           const SizedBox(height: 6),
-          ProgressLine(survival / 100, height: 8, color: atRisk ? AppColors.amber : AppColors.primary),
+          ProgressLine(
+            survival / 100,
+            height: 8,
+            color: atRisk ? AppColors.amber : AppColors.primary,
+          ),
           const SizedBox(height: 10),
           Row(
             children: [

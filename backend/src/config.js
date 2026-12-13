@@ -44,14 +44,14 @@ const bool = (v, fallback = false) => {
   return ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase());
 };
 
-const firstModel = (single, many, fallback) => {
+const modelList = (single, many, fallback) => {
   const direct = String(single || '').trim();
-  if (direct) return direct;
-  const list = String(many || '')
+  const rest = String(many || '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  return list[0] || fallback;
+  const all = [...new Set([...(direct ? [direct] : []), ...rest])];
+  return all.length ? all : [fallback];
 };
 
 export const config = {
@@ -59,7 +59,7 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
   clientOrigin: process.env.CLIENT_ORIGIN || '',
-  jwtSecret: process.env.JWT_SECRET || 'biopulse-dev-secret-change-me',
+  jwtSecret: process.env.JWT_SECRET || 'shaun-dev-secret-change-me',
   adminEmail: (process.env.ADMIN_EMAIL || 'admin@biopulse.earth').toLowerCase(),
   adminPassword: process.env.ADMIN_PASSWORD || 'Admin@123',
   appUrl: (process.env.APP_URL || process.env.RENDER_EXTERNAL_URL || '').replace(/\/$/, ''),
@@ -68,18 +68,23 @@ export const config = {
   mongodbDb: process.env.MONGODB_DB || 'biopulse',
 
   geminiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: firstModel(process.env.GEMINI_MODEL, process.env.GEMINI_MODELS, 'gemini-2.0-flash'),
+  geminiModels: modelList(process.env.GEMINI_MODEL, process.env.GEMINI_MODELS, 'gemini-2.0-flash'),
+  geminiModel: modelList(process.env.GEMINI_MODEL, process.env.GEMINI_MODELS, 'gemini-2.0-flash')[0],
   deepseekKey: process.env.DEEPSEEK_API_KEY || '',
-  deepseekModel: firstModel(process.env.DEEPSEEK_MODEL, process.env.DEEPSEEK_MODELS, 'deepseek-chat'),
+  deepseekModels: modelList(process.env.DEEPSEEK_MODEL, process.env.DEEPSEEK_MODELS, 'deepseek-chat'),
+  deepseekModel: modelList(process.env.DEEPSEEK_MODEL, process.env.DEEPSEEK_MODELS, 'deepseek-chat')[0],
   deepseekBaseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, ''),
   openrouterKey: process.env.OPENROUTER_API_KEY || '',
-  openrouterModel: firstModel(process.env.OPENROUTER_MODEL, process.env.OPENROUTER_MODELS, 'openrouter/auto'),
+  openrouterModels: modelList(process.env.OPENROUTER_MODEL, process.env.OPENROUTER_MODELS, 'openrouter/auto'),
+  openrouterModel: modelList(process.env.OPENROUTER_MODEL, process.env.OPENROUTER_MODELS, 'openrouter/auto')[0],
   openrouterBaseUrl: (process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/$/, ''),
   nvidiaKey: process.env.NVIDIA_API_KEY || '',
-  nvidiaModel: firstModel(process.env.NVIDIA_MODEL, process.env.NVIDIA_MODELS, 'meta/llama-3.1-70b-instruct'),
+  nvidiaModels: modelList(process.env.NVIDIA_MODEL, process.env.NVIDIA_MODELS, 'meta/llama-3.1-70b-instruct'),
+  nvidiaModel: modelList(process.env.NVIDIA_MODEL, process.env.NVIDIA_MODELS, 'meta/llama-3.1-70b-instruct')[0],
   nvidiaBaseUrl: (process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/$/, ''),
   zhipuKey: process.env.ZHIPU_API_KEY || '',
-  zhipuModel: firstModel(process.env.ZHIPU_MODEL, process.env.ZHIPU_MODELS, 'glm-4-flash'),
+  zhipuModels: modelList(process.env.ZHIPU_MODEL, process.env.ZHIPU_MODELS, 'glm-4-flash'),
+  zhipuModel: modelList(process.env.ZHIPU_MODEL, process.env.ZHIPU_MODELS, 'glm-4-flash')[0],
   zhipuBaseUrl: (process.env.ZHIPU_BASE_URL || 'https://open.bigmodel.cn/api/paas/v4').replace(/\/$/, ''),
   aiEnabled: bool(process.env.AI_ENABLED, true),
   aiTimeoutMs: num(process.env.AI_TIMEOUT_MS, 25000),
@@ -102,13 +107,22 @@ export function publicAIConfig() {
     nvidiaConfigured: Boolean(config.nvidiaKey),
     zhipuConfigured: Boolean(config.zhipuKey),
     geminiModel: config.geminiModel,
+    geminiModels: config.geminiModels,
     deepseekModel: config.deepseekModel,
     openrouterModel: config.openrouterModel,
+    openrouterModels: config.openrouterModels,
     nvidiaModel: config.nvidiaModel,
+    nvidiaModels: config.nvidiaModels,
     zhipuModel: config.zhipuModel,
+    zhipuModels: config.zhipuModels,
     confidenceThreshold: config.aiConfidenceThreshold,
     providers: {
-      vision: config.geminiKey ? 'gemini' : 'none',
+      vision: [
+        config.geminiKey && 'gemini',
+        config.nvidiaKey && 'nvidia',
+        config.openrouterKey && 'openrouter',
+        config.zhipuKey && 'zhipu',
+      ].filter(Boolean),
       reasoning: [
         config.deepseekKey && 'deepseek',
         config.openrouterKey && 'openrouter',

@@ -1,4 +1,4 @@
-const CACHE = 'biopulse-v1';
+const CACHE = 'shaun-v1';
 const ASSETS = [
   '/',
   '/index.html',

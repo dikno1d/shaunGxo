@@ -80,7 +80,7 @@ router.post('/login', (req, res) => {
   }
   if (scope === 'admin' && user.role !== 'admin') {
     return res.status(403).json({
-      error: 'This portal is for BioPulse operators only. Member accounts sign in on the mobile app.',
+      error: 'This portal is for Shaun operators only. Member accounts sign in on the mobile app.',
     });
   }
   if (user.status === 'suspended' && user.suspendedUntil && new Date(user.suspendedUntil) <= new Date()) {

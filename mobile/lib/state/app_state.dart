@@ -51,9 +51,12 @@ class AppState extends ChangeNotifier {
   bool get isAdmin => strOf(user['role']) == 'admin';
   String get userName => strOf(user['name'], 'Member');
   String get firstName => userName.split(' ').first;
-  double get balance => numOf(user['vicsBalance'] ?? summary['user']?['vicsBalance']);
-  int get trust => intOf(user['trustScore'] ?? summary['user']?['trustScore'], 50);
-  String get kycStatus => strOf(user['kycStatus'] ?? kyc['kycStatus'], 'unverified');
+  double get balance =>
+      numOf(user['vicsBalance'] ?? summary['user']?['vicsBalance']);
+  int get trust =>
+      intOf(user['trustScore'] ?? summary['user']?['trustScore'], 50);
+  String get kycStatus =>
+      strOf(user['kycStatus'] ?? kyc['kycStatus'], 'unverified');
   String get role => strOf(user['role'], 'user');
   int get pendingKycCount => intOf(asMap(adminStats['kyc'])['pending']);
   int get pendingActionCount => intOf(asMap(adminStats['actions'])['pending']);
@@ -90,18 +93,21 @@ class AppState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final data = asMap(await api.post(
-        '/api/auth/login',
-        auth: false,
-        body: {'email': email.trim(), 'password': password},
-      ));
+      final data = asMap(
+        await api.post(
+          '/api/auth/login',
+          auth: false,
+          body: {'email': email.trim(), 'password': password},
+        ),
+      );
       final profile = asMap(data['user']);
       if (strOf(profile['role']) != 'user') {
         token = null;
         user = {};
         api.token = null;
         await _prefs?.remove('token');
-        error = 'Only member accounts can sign in here. Organisation admins use the web control room at ${ApiClient.renderBaseUrl}';
+        error =
+            'Only member accounts can sign in here. Organisation admins use the web control room at ${ApiClient.renderBaseUrl}';
         busy = false;
         notifyListeners();
         return false;
@@ -127,11 +133,18 @@ class AppState extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final data = asMap(await api.post(
-        '/api/auth/register',
-        auth: false,
-        body: {'name': name.trim(), 'email': email.trim(), 'password': password, 'source': 'flutter'},
-      ));
+      final data = asMap(
+        await api.post(
+          '/api/auth/register',
+          auth: false,
+          body: {
+            'name': name.trim(),
+            'email': email.trim(),
+            'password': password,
+            'source': 'flutter',
+          },
+        ),
+      );
       final profile = asMap(data['user']);
       if (strOf(profile['role']) != 'user') {
         error = 'Only member accounts can sign in here.';
@@ -243,7 +256,9 @@ class AppState extends ChangeNotifier {
     try {
       final data = asMap(await api.get('/api/users/me/ledger'));
       ledger = asList(data['ledger']);
-      if (data['balance'] != null) user = {...user, 'vicsBalance': data['balance']};
+      if (data['balance'] != null) {
+        user = {...user, 'vicsBalance': data['balance']};
+      }
     } on ApiException catch (e) {
       error = e.message;
     }
@@ -251,10 +266,16 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadListings({String? category}) async {
     try {
-      listings = asList(asMap(await api.get(
-        '/api/marketplace',
-        query: category == null || category == 'All' ? null : {'category': category},
-      ))['listings']);
+      listings = asList(
+        asMap(
+          await api.get(
+            '/api/marketplace',
+            query: category == null || category == 'All'
+                ? null
+                : {'category': category},
+          ),
+        )['listings'],
+      );
     } on ApiException catch (e) {
       error = e.message;
     }
@@ -270,13 +291,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadCommunity({String? tag, String sort = 'new'}) async {
     try {
-      final data = asMap(await api.get(
-        '/api/community',
-        query: {
-          if (tag != null && tag != 'all') 'tag': tag,
-          'sort': sort,
-        },
-      ));
+      final data = asMap(
+        await api.get(
+          '/api/community',
+          query: {if (tag != null && tag != 'all') 'tag': tag, 'sort': sort},
+        ),
+      );
       community = asList(data['posts']);
       final tags = data['tags'];
       if (tags is List) communityTags = tags.map((e) => e.toString()).toList();
@@ -305,7 +325,9 @@ class AppState extends ChangeNotifier {
 
   Future<Map<String, dynamic>?> createPost(String body, String tag) async {
     return _mutate(() async {
-      final data = asMap(await api.post('/api/community', body: {'body': body, 'tag': tag}));
+      final data = asMap(
+        await api.post('/api/community', body: {'body': body, 'tag': tag}),
+      );
       await loadCommunity();
       return asMap(data['post']);
     });
@@ -327,7 +349,9 @@ class AppState extends ChangeNotifier {
 
   Future<bool> commentPost(String id, String body) async {
     try {
-      final data = asMap(await api.post('/api/community/$id/comments', body: {'body': body}));
+      final data = asMap(
+        await api.post('/api/community/$id/comments', body: {'body': body}),
+      );
       _replaceCommunity(asMap(data['post']));
       notifyListeners();
       return true;
@@ -362,11 +386,10 @@ class AppState extends ChangeNotifier {
 
   Future<bool> redeem(String type, double amount, {String note = ''}) async {
     return await _mutateBool(() async {
-      await api.post('/api/users/me/redeem', body: {
-        'type': type,
-        'amount': amount,
-        'note': note,
-      });
+      await api.post(
+        '/api/users/me/redeem',
+        body: {'type': type, 'amount': amount, 'note': note},
+      );
       await loadSummary();
       await loadLedger();
       return true;
@@ -375,7 +398,10 @@ class AppState extends ChangeNotifier {
 
   Future<bool> allocate(String projectId, double amount) async {
     return await _mutateBool(() async {
-      await api.post('/api/projects/$projectId/allocate', body: {'amount': amount});
+      await api.post(
+        '/api/projects/$projectId/allocate',
+        body: {'amount': amount},
+      );
       await loadSummary();
       await loadLedger();
       await loadProjects();
@@ -403,10 +429,7 @@ class AppState extends ChangeNotifier {
 
   Future<bool> updateProfile({String? name, String? phone}) async {
     return await _mutateBool(() async {
-      await api.patch('/api/users/me', body: {
-        'name': ?name,
-        'phone': ?phone,
-      });
+      await api.patch('/api/users/me', body: {'name': ?name, 'phone': ?phone});
       await _loadMe();
       return true;
     });
@@ -454,7 +477,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadAdminKyc({String status = 'pending'}) async {
     try {
-      adminKyc = asList(asMap(await api.get('/api/admin/kyc', query: {'status': status}))['kyc']);
+      adminKyc = asList(
+        asMap(
+          await api.get('/api/admin/kyc', query: {'status': status}),
+        )['kyc'],
+      );
       notifyListeners();
     } on ApiException catch (e) {
       error = e.message;
@@ -464,7 +491,10 @@ class AppState extends ChangeNotifier {
 
   Future<bool> decideKyc(String id, bool approve, {String note = ''}) async {
     return await _mutateBool(() async {
-      await api.post('/api/admin/kyc/$id/${approve ? 'approve' : 'reject'}', body: {'note': note});
+      await api.post(
+        '/api/admin/kyc/$id/${approve ? 'approve' : 'reject'}',
+        body: {'note': note},
+      );
       await loadAdminKyc();
       await loadAdminDashboard();
       return true;
@@ -473,7 +503,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadAdminActions({String status = 'pending'}) async {
     try {
-      adminActions = asList(asMap(await api.get('/api/admin/actions', query: {'status': status}))['actions']);
+      adminActions = asList(
+        asMap(
+          await api.get('/api/admin/actions', query: {'status': status}),
+        )['actions'],
+      );
       notifyListeners();
     } on ApiException catch (e) {
       error = e.message;
@@ -481,13 +515,21 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<bool> approveAction(String id, {double? vics, double? co2eKg, String note = ''}) async {
+  Future<bool> approveAction(
+    String id, {
+    double? vics,
+    double? co2eKg,
+    String note = '',
+  }) async {
     return await _mutateBool(() async {
-      await api.post('/api/admin/actions/$id/approve', body: {
-        'vics': ?vics,
-        'co2eKg': ?co2eKg,
-        if (note.isNotEmpty) 'note': note,
-      });
+      await api.post(
+        '/api/admin/actions/$id/approve',
+        body: {
+          'vics': ?vics,
+          'co2eKg': ?co2eKg,
+          if (note.isNotEmpty) 'note': note,
+        },
+      );
       await loadAdminActions();
       await loadAdminDashboard();
       return true;
@@ -505,10 +547,17 @@ class AppState extends ChangeNotifier {
 
   Future<void> loadAdminUsers({String search = '', String status = ''}) async {
     try {
-      adminUsers = asList(asMap(await api.get('/api/admin/users', query: {
-        if (search.isNotEmpty) 'search': search,
-        if (status.isNotEmpty) 'status': status,
-      }))['users']);
+      adminUsers = asList(
+        asMap(
+          await api.get(
+            '/api/admin/users',
+            query: {
+              if (search.isNotEmpty) 'search': search,
+              if (status.isNotEmpty) 'status': status,
+            },
+          ),
+        )['users'],
+      );
       notifyListeners();
     } on ApiException catch (e) {
       error = e.message;
@@ -527,21 +576,27 @@ class AppState extends ChangeNotifier {
 
   Future<bool> loadTokenFlow({int days = 30}) async {
     return await _mutateBool(() async {
-      tokenFlow = asMap(await api.get('/api/admin/token-flow', query: {'days': '$days'}));
+      tokenFlow = asMap(
+        await api.get('/api/admin/token-flow', query: {'days': '$days'}),
+      );
       return true;
     });
   }
 
   Future<bool> loadSignups({int days = 30}) async {
     return await _mutateBool(() async {
-      signups = asMap(await api.get('/api/admin/signups', query: {'days': '$days'}));
+      signups = asMap(
+        await api.get('/api/admin/signups', query: {'days': '$days'}),
+      );
       return true;
     });
   }
 
   Future<void> loadAdminListings() async {
     try {
-      adminListings = asList(asMap(await api.get('/api/admin/products'))['listings']);
+      adminListings = asList(
+        asMap(await api.get('/api/admin/products'))['listings'],
+      );
       notifyListeners();
     } on ApiException catch (e) {
       error = e.message;
@@ -567,7 +622,9 @@ class AppState extends ChangeNotifier {
     });
   }
 
-  Future<Map<String, dynamic>?> _mutate(Future<Map<String, dynamic>> Function() run) async {
+  Future<Map<String, dynamic>?> _mutate(
+    Future<Map<String, dynamic>> Function() run,
+  ) async {
     busy = true;
     error = null;
     notice = null;

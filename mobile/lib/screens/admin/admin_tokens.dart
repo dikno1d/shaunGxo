@@ -40,7 +40,10 @@ class _AdminTokensState extends State<AdminTokens> {
     final spenders = asList(flow['topSpenders']);
     final projectsFunded = asMap(flow['projectsFunded']);
 
-    final net = numOf(totals['minted']) - numOf(totals['redeemed']) - numOf(totals['allocated']);
+    final net =
+        numOf(totals['minted']) -
+        numOf(totals['redeemed']) -
+        numOf(totals['allocated']);
 
     return Scaffold(
       appBar: AppBar(
@@ -72,25 +75,39 @@ class _AdminTokensState extends State<AdminTokens> {
                     },
                     child: Container(
                       margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        color: _days == d ? AppColors.ink : theme.colorScheme.surface,
+                        color: _days == d
+                            ? AppColors.ink
+                            : theme.colorScheme.surface,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: _days == d ? AppColors.ink : theme.dividerColor),
+                        border: Border.all(
+                          color: _days == d
+                              ? AppColors.ink
+                              : theme.dividerColor,
+                        ),
                       ),
                       child: Text(
                         '$d days',
                         style: TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
-                          color: _days == d ? Colors.white : theme.colorScheme.onSurface,
+                          color: _days == d
+                              ? Colors.white
+                              : theme.colorScheme.onSurface,
                         ),
                       ),
                     ),
                   ),
                 ],
                 const Spacer(),
-                Text('as of ${shortDate(DateTime.now().toIso8601String())}', style: theme.textTheme.labelSmall),
+                Text(
+                  'as of ${shortDate(DateTime.now().toIso8601String())}',
+                  style: theme.textTheme.labelSmall,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -127,15 +144,30 @@ class _AdminTokensState extends State<AdminTokens> {
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      _FlowStat(label: 'Minted', value: numOf(totals['minted']), color: AppColors.mint),
-                      _FlowStat(label: 'Redeemed', value: numOf(totals['redeemed']), color: const Color(0xFFFFD08A)),
-                      _FlowStat(label: 'Allocated', value: numOf(totals['allocated']), color: const Color(0xFF9CC8FF)),
+                      _FlowStat(
+                        label: 'Minted',
+                        value: numOf(totals['minted']),
+                        color: AppColors.mint,
+                      ),
+                      _FlowStat(
+                        label: 'Redeemed',
+                        value: numOf(totals['redeemed']),
+                        color: const Color(0xFFFFD08A),
+                      ),
+                      _FlowStat(
+                        label: 'Allocated',
+                        value: numOf(totals['allocated']),
+                        color: const Color(0xFF9CC8FF),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 14),
                   Text(
                     'Net in wallets ${fmtVic(net)} VIC · protocol fees ${fmtVic(numOf(totals['protocolFees']))} VIC',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10.5),
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 10.5,
+                    ),
                   ),
                 ],
               ),
@@ -171,16 +203,29 @@ class _AdminTokensState extends State<AdminTokens> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Sponsor capacity', style: theme.textTheme.titleSmall),
+                        Text(
+                          'Sponsor capacity',
+                          style: theme.textTheme.titleSmall,
+                        ),
                         const SizedBox(height: 10),
-                        KeyValueRow('Committed', fmtVic(numOf(sponsors['committed']))),
-                        KeyValueRow('Allocated', fmtVic(numOf(sponsors['allocated']))),
-                        KeyValueRow('Available', fmtVic(numOf(sponsors['available']))),
+                        KeyValueRow(
+                          'Committed',
+                          fmtVic(numOf(sponsors['committed'])),
+                        ),
+                        KeyValueRow(
+                          'Allocated',
+                          fmtVic(numOf(sponsors['allocated'])),
+                        ),
+                        KeyValueRow(
+                          'Available',
+                          fmtVic(numOf(sponsors['available'])),
+                        ),
                         const SizedBox(height: 6),
                         ProgressLine(
                           numOf(sponsors['committed']) == 0
                               ? 0
-                              : numOf(sponsors['allocated']) / numOf(sponsors['committed']),
+                              : numOf(sponsors['allocated']) /
+                                    numOf(sponsors['committed']),
                           height: 7,
                         ),
                       ],
@@ -197,7 +242,10 @@ class _AdminTokensState extends State<AdminTokens> {
                   Text('Movement by type', style: theme.textTheme.titleSmall),
                   const SizedBox(height: 10),
                   if (byType.isEmpty)
-                    Text('No ledger movement yet.', style: theme.textTheme.bodySmall)
+                    Text(
+                      'No ledger movement yet.',
+                      style: theme.textTheme.bodySmall,
+                    )
                   else
                     for (final entry in byType.entries)
                       KeyValueRow(
@@ -212,10 +260,16 @@ class _AdminTokensState extends State<AdminTokens> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Where redeemed credits went', style: theme.textTheme.titleSmall),
+                  Text(
+                    'Where redeemed credits went',
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 10),
                   if (redeemed.isEmpty)
-                    Text('No redemptions yet.', style: theme.textTheme.bodySmall)
+                    Text(
+                      'No redemptions yet.',
+                      style: theme.textTheme.bodySmall,
+                    )
                   else
                     for (final entry in redeemed.entries)
                       KeyValueRow(
@@ -224,7 +278,10 @@ class _AdminTokensState extends State<AdminTokens> {
                       ),
                   if (projectsFunded.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text('Project allocations', style: theme.textTheme.labelLarge),
+                    Text(
+                      'Project allocations',
+                      style: theme.textTheme.labelLarge,
+                    ),
                     const SizedBox(height: 6),
                     for (final entry in projectsFunded.entries)
                       KeyValueRow(
@@ -254,7 +311,10 @@ class _AdminTokensState extends State<AdminTokens> {
                               padding: const EdgeInsets.only(bottom: 7),
                               child: Row(
                                 children: [
-                                  Text('${i + 1}.', style: theme.textTheme.labelSmall),
+                                  Text(
+                                    '${i + 1}.',
+                                    style: theme.textTheme.labelSmall,
+                                  ),
                                   const SizedBox(width: 5),
                                   Expanded(
                                     child: Text(
@@ -265,8 +325,12 @@ class _AdminTokensState extends State<AdminTokens> {
                                     ),
                                   ),
                                   Text(
-                                    fmtVic(numOf(earners[i]['totalVicsEarned'])),
-                                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                                    fmtVic(
+                                      numOf(earners[i]['totalVicsEarned']),
+                                    ),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -291,7 +355,10 @@ class _AdminTokensState extends State<AdminTokens> {
                               padding: const EdgeInsets.only(bottom: 7),
                               child: Row(
                                 children: [
-                                  Text('${i + 1}.', style: theme.textTheme.labelSmall),
+                                  Text(
+                                    '${i + 1}.',
+                                    style: theme.textTheme.labelSmall,
+                                  ),
                                   const SizedBox(width: 5),
                                   Expanded(
                                     child: Text(
@@ -303,7 +370,9 @@ class _AdminTokensState extends State<AdminTokens> {
                                   ),
                                   Text(
                                     fmtVic(numOf(spenders[i]['spentVics'])),
-                                    style: theme.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -322,7 +391,11 @@ class _AdminTokensState extends State<AdminTokens> {
 }
 
 class _FlowStat extends StatelessWidget {
-  const _FlowStat({required this.label, required this.value, required this.color});
+  const _FlowStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final double value;
@@ -336,9 +409,19 @@ class _FlowStat extends StatelessWidget {
         children: [
           Text(
             fmtVic(value),
-            style: TextStyle(color: color, fontSize: 18, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: color,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 10)),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: 10,
+            ),
+          ),
         ],
       ),
     );

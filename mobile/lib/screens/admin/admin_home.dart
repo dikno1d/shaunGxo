@@ -62,7 +62,8 @@ class _AdminHomeState extends State<AdminHome> {
               const EmptyState(
                 icon: Icons.lock_outline_rounded,
                 title: 'Admin access required',
-                message: 'Sign in with an admin org account to open this panel.',
+                message:
+                    'Sign in with an admin org account to open this panel.',
               )
             else ...[
               Container(
@@ -80,7 +81,11 @@ class _AdminHomeState extends State<AdminHome> {
                         color: AppColors.mint.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.shield_outlined, color: AppColors.mint, size: 24),
+                      child: const Icon(
+                        Icons.shield_outlined,
+                        color: AppColors.mint,
+                        size: 24,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -89,12 +94,19 @@ class _AdminHomeState extends State<AdminHome> {
                         children: [
                           Text(
                             'Organisation control room',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
                           ),
                           SizedBox(height: 2),
                           Text(
                             'KYC · manual review · accounts · token flow · products',
-                            style: TextStyle(color: Colors.white54, fontSize: 10.5),
+                            style: TextStyle(
+                              color: Colors.white54,
+                              fontSize: 10.5,
+                            ),
                           ),
                         ],
                       ),
@@ -178,10 +190,12 @@ class _AdminHomeState extends State<AdminHome> {
                 color: AppColors.mintInk,
                 title: 'KYC submissions',
                 subtitle: 'Review identity documents and approve manually',
-                badge: intOf(kyc['pending']) > 0 ? '${intOf(kyc['pending'])} pending' : null,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminKyc()),
-                ),
+                badge: intOf(kyc['pending']) > 0
+                    ? '${intOf(kyc['pending'])} pending'
+                    : null,
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AdminKyc())),
               ),
               const SizedBox(height: 10),
               _AdminTile(
@@ -190,10 +204,12 @@ class _AdminHomeState extends State<AdminHome> {
                 color: const Color(0xFF95601F),
                 title: 'Manual verification',
                 subtitle: 'Approve or reject pending proof-of-action claims',
-                badge: intOf(actions['pending']) > 0 ? '${intOf(actions['pending'])} queued' : null,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminVerify()),
-                ),
+                badge: intOf(actions['pending']) > 0
+                    ? '${intOf(actions['pending'])} queued'
+                    : null,
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AdminVerify())),
               ),
               const SizedBox(height: 10),
               _AdminTile(
@@ -201,10 +217,11 @@ class _AdminHomeState extends State<AdminHome> {
                 background: AppColors.blueSoft,
                 color: const Color(0xFF2E5FA8),
                 title: 'Signups & accounts',
-                subtitle: 'Suspend, ban, restore roles, see who joined and when',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminUsers()),
-                ),
+                subtitle:
+                    'Suspend, ban, restore roles, see who joined and when',
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AdminUsers())),
               ),
               const SizedBox(height: 10),
               _AdminTile(
@@ -213,9 +230,9 @@ class _AdminHomeState extends State<AdminHome> {
                 color: const Color(0xFF5547B8),
                 title: 'Token flow',
                 subtitle: 'Where VIC is minted, redeemed, allocated, and held',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminTokens()),
-                ),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const AdminTokens())),
               ),
               const SizedBox(height: 10),
               _AdminTile(
@@ -223,7 +240,8 @@ class _AdminHomeState extends State<AdminHome> {
                 background: AppColors.amberSoft,
                 color: const Color(0xFF95601F),
                 title: 'Product updates',
-                subtitle: 'Edit marketplace offers, pricing, status, and bonuses',
+                subtitle:
+                    'Edit marketplace offers, pricing, status, and bonuses',
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute(builder: (_) => const AdminProducts()),
                 ),
@@ -233,9 +251,9 @@ class _AdminHomeState extends State<AdminHome> {
                 SectionTitle(
                   'KYC queue',
                   action: 'Open',
-                  onAction: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const AdminKyc()),
-                  ),
+                  onAction: () => Navigator.of(
+                    context,
+                  ).push(MaterialPageRoute(builder: (_) => const AdminKyc())),
                 ),
                 for (final submission in state.adminKyc.take(3)) ...[
                   _KycPreview(submission: submission),
@@ -257,7 +275,12 @@ class _AdminHomeState extends State<AdminHome> {
 }
 
 class _AdminStat extends StatelessWidget {
-  const _AdminStat({required this.label, required this.value, required this.icon, this.alert = false});
+  const _AdminStat({
+    required this.label,
+    required this.value,
+    required this.icon,
+    this.alert = false,
+  });
 
   final String label;
   final String value;
@@ -282,8 +305,16 @@ class _AdminStat extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, style: theme.textTheme.titleLarge?.copyWith(fontSize: 20)),
-                Text(label, style: theme.textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  value,
+                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
+                ),
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
@@ -328,7 +359,9 @@ class _AdminTile extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
+                    Expanded(
+                      child: Text(title, style: theme.textTheme.titleSmall),
+                    ),
                     if (badge != null)
                       Pill(
                         badge!,
@@ -339,12 +372,21 @@ class _AdminTile extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 2),
-                Text(subtitle, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(
+                  subtitle,
+                  style: theme.textTheme.bodySmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ],
             ),
           ),
           const SizedBox(width: 6),
-          const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.muted),
+          const Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: AppColors.muted,
+          ),
         ],
       ),
     );
@@ -364,7 +406,10 @@ class _KycPreview extends StatelessWidget {
       padding: const EdgeInsets.all(13),
       child: Row(
         children: [
-          AvatarCircle(strOf(user['name'], strOf(submission['legalName'], 'Member')), size: 38),
+          AvatarCircle(
+            strOf(user['name'], strOf(submission['legalName'], 'Member')),
+            size: 38,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

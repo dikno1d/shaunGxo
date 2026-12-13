@@ -625,7 +625,7 @@ function seed() {
     meta: { version: 1, createdAt: new Date().toISOString() },
     counters: { action: 1006, ledger: 5, listing: 4, project: 3, user: 6, sponsor: 3, audit: 2, kyc: 3, community: 5 },
     settings: {
-      platformName: 'BioPulse Ledger',
+      platformName: 'Shaun',
       protocolFeePct: config.protocolFeePct,
       merchantCommissionPct: config.merchantCommissionPct,
       vicsPerKg: config.vicsPerKg,
@@ -675,6 +675,11 @@ function seed() {
 
 function ensureShape(target) {
   if (!target || typeof target !== 'object') return target;
+  if (target.settings) {
+    if (!target.settings.platformName || target.settings.platformName === 'BioPulse Ledger') {
+      target.settings.platformName = 'Shaun';
+    }
+  }
   if (!Array.isArray(target.kyc) || target.kyc.length === 0) target.kyc = seed().kyc;
   if (!Array.isArray(target.community) || target.community.length === 0) target.community = seed().community;
   if (!Array.isArray(target.payouts)) target.payouts = [];

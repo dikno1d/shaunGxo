@@ -15,25 +15,37 @@ class TrustScreen extends StatelessWidget {
     final state = context.watch<AppState>();
     final theme = Theme.of(context);
     final score = state.trust;
-    final verified = state.actions.where((a) => strOf(a['status']) == 'verified').toList();
-    final myPosts = state.community.where((p) => strOf(p['userId']) == strOf(state.user['id'])).toList();
+    final verified = state.actions
+        .where((a) => strOf(a['status']) == 'verified')
+        .toList();
+    final myPosts = state.community
+        .where((p) => strOf(p['userId']) == strOf(state.user['id']))
+        .toList();
     final myComments = state.community.fold<int>(
       0,
-      (sum, p) => sum + asList(p['comments']).where((c) => strOf(c['userId']) == strOf(state.user['id'])).length,
+      (sum, p) =>
+          sum +
+          asList(
+            p['comments'],
+          ).where((c) => strOf(c['userId']) == strOf(state.user['id'])).length,
     );
 
     final identity = state.kycStatus == 'approved'
         ? 80
         : state.kycStatus == 'pending'
-            ? 55
-            : state.kycStatus == 'rejected'
-                ? 25
-                : 20;
+        ? 55
+        : state.kycStatus == 'rejected'
+        ? 25
+        : 20;
     final consistency = (verified.length * 12 + 20).clamp(0, 100);
     final confidence = verified.isEmpty
         ? 0
-        : (verified.fold(0.0, (a, e) => a + numOf(e['confidence'])) / verified.length * 100).round();
-    final communityChecks = ((myPosts.length * 12) + (myComments * 8) + 15).clamp(0, 100);
+        : (verified.fold(0.0, (a, e) => a + numOf(e['confidence'])) /
+                  verified.length *
+                  100)
+              .round();
+    final communityChecks = ((myPosts.length * 12) + (myComments * 8) + 15)
+        .clamp(0, 100);
 
     final segments = [
       ('New', 0, 29),
@@ -57,7 +69,10 @@ class TrustScreen extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('How trust is calculated', style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    'How trust is calculated',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 10),
                   Text(
                     'Trust is a server-side reputation score. Identity verification, consistent verified actions, evidence quality, and community participation each contribute. Admins can review and adjust scores during manual checks.',
@@ -85,11 +100,15 @@ class TrustScreen extends StatelessWidget {
                       child: Text.rich(
                         TextSpan(
                           text: '$score',
-                          style: theme.textTheme.displayLarge?.copyWith(fontSize: 64),
+                          style: theme.textTheme.displayLarge?.copyWith(
+                            fontSize: 64,
+                          ),
                           children: [
                             TextSpan(
                               text: '/100',
-                              style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                color: AppColors.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -107,7 +126,9 @@ class TrustScreen extends StatelessWidget {
                           height: 8,
                           margin: const EdgeInsets.only(right: 4),
                           decoration: BoxDecoration(
-                            color: score >= s.$2 ? AppColors.primary : theme.dividerColor,
+                            color: score >= s.$2
+                                ? AppColors.primary
+                                : theme.dividerColor,
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -122,7 +143,9 @@ class TrustScreen extends StatelessWidget {
                         child: Text(
                           s.$1,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.labelSmall?.copyWith(fontSize: 8.5),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontSize: 8.5,
+                          ),
                         ),
                       ),
                   ],
@@ -137,7 +160,10 @@ class TrustScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('What makes up your score', style: theme.textTheme.titleSmall),
+                Text(
+                  'What makes up your score',
+                  style: theme.textTheme.titleSmall,
+                ),
                 const SizedBox(height: 14),
                 _ScoreRow('Identity', identity),
                 _ScoreRow('Consistency', consistency),
@@ -155,11 +181,15 @@ class TrustScreen extends StatelessWidget {
                 const SizedBox(height: 6),
                 _RaiseRow(
                   icon: Icons.badge_outlined,
-                  label: state.kycStatus == 'approved' ? 'Identity verified' : 'Complete KYC verification',
+                  label: state.kycStatus == 'approved'
+                      ? 'Identity verified'
+                      : 'Complete KYC verification',
                   points: state.kycStatus == 'approved' ? 'Done' : '+8',
                   onTap: state.kycStatus == 'approved'
                       ? null
-                      : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const KycScreen())),
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const KycScreen()),
+                        ),
                 ),
                 _RaiseRow(
                   icon: Icons.local_fire_department_outlined,
@@ -213,7 +243,12 @@ class _ScoreRow extends StatelessWidget {
 }
 
 class _RaiseRow extends StatelessWidget {
-  const _RaiseRow({required this.icon, required this.label, required this.points, this.onTap});
+  const _RaiseRow({
+    required this.icon,
+    required this.label,
+    required this.points,
+    this.onTap,
+  });
 
   final IconData icon;
   final String label;
@@ -230,7 +265,9 @@ class _RaiseRow extends StatelessWidget {
           children: [
             IconBadge(icon, size: 38),
             const SizedBox(width: 11),
-            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodyMedium)),
+            Expanded(
+              child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
+            ),
             Pill(
               points,
               dense: true,

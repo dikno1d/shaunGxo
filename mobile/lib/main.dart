@@ -11,19 +11,19 @@ void main() {
   runApp(
     ChangeNotifierProvider(
       create: (_) => AppState()..init(),
-      child: const BioPulseApp(),
+      child: const ShaunApp(),
     ),
   );
 }
 
-class BioPulseApp extends StatelessWidget {
-  const BioPulseApp({super.key});
+class ShaunApp extends StatelessWidget {
+  const ShaunApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     return MaterialApp(
-      title: 'BioPulse Ledger',
+      title: 'Shaun',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
@@ -31,8 +31,8 @@ class BioPulseApp extends StatelessWidget {
       home: !state.booted
           ? const _Splash()
           : state.loggedIn
-              ? const AppShell()
-              : const LoginScreen(),
+          ? const AppShell()
+          : const LoginScreen(),
     );
   }
 }
@@ -45,56 +45,63 @@ class _Splash extends StatelessWidget {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0B1020), Color(0xFF1E1B4B), Color(0xFF312E81)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          gradient: LinearGradient(
+            colors: [Color(0xFF0B1020), Color(0xFF1E1B4B), Color(0xFF312E81)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
         ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 74,
-              height: 74,
-              decoration: BoxDecoration(
-                color: AppColors.mint,
-                borderRadius: BorderRadius.circular(24),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 74,
+                height: 74,
+                decoration: BoxDecoration(
+                  color: AppColors.mint,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Icon(
+                  Icons.eco_rounded,
+                  color: AppColors.darkBg,
+                  size: 40,
+                ),
               ),
-              child: const Icon(Icons.eco_rounded, color: AppColors.darkBg, size: 40),
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'BioPulse',
-              style: TextStyle(
-                fontFamily: AppTheme.fontDisplay,
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.6,
+              const SizedBox(height: 18),
+              const Text(
+                'Shaun',
+                style: TextStyle(
+                  fontFamily: AppTheme.fontDisplay,
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.6,
+                ),
               ),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'VERIFIED IMPACT LEDGER',
-              style: TextStyle(
-                fontFamily: AppTheme.fontBody,
-                color: AppColors.mint,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2.4,
+              const SizedBox(height: 6),
+              const Text(
+                'VERIFIED IMPACT LEDGER',
+                style: TextStyle(
+                  fontFamily: AppTheme.fontBody,
+                  color: AppColors.mint,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2.4,
+                ),
               ),
-            ),
-            const SizedBox(height: 26),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.mint),
-            ),
-          ],
+              const SizedBox(height: 26),
+              const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.mint,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

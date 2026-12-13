@@ -35,7 +35,7 @@ app.use((req, res, next) => {
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
-    service: 'biopulse-ledger',
+    service: 'shaun',
     uptimeSeconds: Math.round(process.uptime()),
     time: new Date().toISOString(),
     ai: publicAIConfig(),
@@ -113,11 +113,11 @@ app.use((err, _req, res, _next) => {
 await initPersistence();
 
 const server = app.listen(config.port, () => {
-  console.log(`[biopulse] listening on http://localhost:${config.port}`);
-  console.log(`[biopulse] AI: ${JSON.stringify(publicAIConfig())}`);
-  console.log(`[biopulse] persistence: ${JSON.stringify(persistenceStatus())}`);
+  console.log(`[shaun] listening on http://localhost:${config.port}`);
+  console.log(`[shaun] AI: ${JSON.stringify(publicAIConfig())}`);
+  console.log(`[shaun] persistence: ${JSON.stringify(persistenceStatus())}`);
   if (config.jwtSecret.includes('dev-secret') || config.jwtSecret.includes('change-me')) {
-    console.warn('[biopulse] WARNING: using an insecure JWT secret. Set JWT_SECRET in production.');
+    console.warn('[shaun] WARNING: using an insecure JWT secret. Set JWT_SECRET in production.');
   }
 });
 

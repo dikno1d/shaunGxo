@@ -1,7 +1,7 @@
 {
-  "name": "BioPulse Ledger",
-  "short_name": "BioPulse",
-  "description": "AI-verified circular economy and satellite-audited restoration platform.",
+  "name": "Shaun Operator Console",
+  "short_name": "Shaun",
+  "description": "Operator control room for the Shaun AI-verified circular economy platform.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

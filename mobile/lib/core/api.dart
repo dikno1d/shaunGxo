@@ -33,8 +33,13 @@ class ApiClient {
   }
 
   Map<String, String> _headers({bool auth = true}) {
-    final headers = <String, String>{'Content-Type': 'application/json', 'Accept': 'application/json'};
-    if (auth && token != null && token!.isNotEmpty) headers['Authorization'] = 'Bearer $token';
+    final headers = <String, String>{
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+    };
+    if (auth && token != null && token!.isNotEmpty) {
+      headers['Authorization'] = 'Bearer $token';
+    }
     return headers;
   }
 
@@ -57,23 +62,51 @@ class ApiClient {
     try {
       switch (method) {
         case 'GET':
-          res = await _client.get(uri, headers: _headers(auth: auth)).timeout(const Duration(seconds: 40));
+          res = await _client
+              .get(uri, headers: _headers(auth: auth))
+              .timeout(const Duration(seconds: 40));
         case 'POST':
-          res = await _client.post(uri, headers: _headers(auth: auth), body: payload).timeout(const Duration(seconds: 60));
+          res = await _client
+              .post(
+                uri,
+                headers: _headers(auth: auth),
+                body: payload,
+              )
+              .timeout(const Duration(seconds: 60));
         case 'PATCH':
-          res = await _client.patch(uri, headers: _headers(auth: auth), body: payload).timeout(const Duration(seconds: 40));
+          res = await _client
+              .patch(
+                uri,
+                headers: _headers(auth: auth),
+                body: payload,
+              )
+              .timeout(const Duration(seconds: 40));
         case 'PUT':
-          res = await _client.put(uri, headers: _headers(auth: auth), body: payload).timeout(const Duration(seconds: 40));
+          res = await _client
+              .put(
+                uri,
+                headers: _headers(auth: auth),
+                body: payload,
+              )
+              .timeout(const Duration(seconds: 40));
         case 'DELETE':
-          res = await _client.delete(uri, headers: _headers(auth: auth)).timeout(const Duration(seconds: 40));
+          res = await _client
+              .delete(uri, headers: _headers(auth: auth))
+              .timeout(const Duration(seconds: 40));
         default:
           throw ApiException('Unsupported method', 0);
       }
     } on TimeoutException {
-      throw ApiException('The server took too long to respond. Check your connection and try again.', 0);
+      throw ApiException(
+        'The server took too long to respond. Check your connection and try again.',
+        0,
+      );
     } catch (e) {
       if (e is ApiException) rethrow;
-      throw ApiException('Cannot reach the BioPulse server. Check your connection and try again.', 0);
+      throw ApiException(
+        'Cannot reach the Shaun server. Check your connection and try again.',
+        0,
+      );
     }
 
     dynamic data;
@@ -88,21 +121,40 @@ class ApiClient {
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
 
     final map = data is Map ? Map<String, dynamic>.from(data) : null;
-    final message = map?['error']?.toString() ?? 'Request failed (${res.statusCode})';
-    throw ApiException(message, res.statusCode, code: map?['code']?.toString(), data: map);
+    final message =
+        map?['error']?.toString() ?? 'Request failed (${res.statusCode})';
+    throw ApiException(
+      message,
+      res.statusCode,
+      code: map?['code']?.toString(),
+      data: map,
+    );
   }
 
-  Future<dynamic> get(String path, {Map<String, String>? query, bool auth = true}) =>
-      _send('GET', path, query: query, auth: auth);
+  Future<dynamic> get(
+    String path, {
+    Map<String, String>? query,
+    bool auth = true,
+  }) => _send('GET', path, query: query, auth: auth);
 
-  Future<dynamic> post(String path, {Map<String, dynamic>? body, bool auth = true}) =>
-      _send('POST', path, body: body, auth: auth);
+  Future<dynamic> post(
+    String path, {
+    Map<String, dynamic>? body,
+    bool auth = true,
+  }) => _send('POST', path, body: body, auth: auth);
 
-  Future<dynamic> patch(String path, {Map<String, dynamic>? body, bool auth = true}) =>
-      _send('PATCH', path, body: body, auth: auth);
+  Future<dynamic> patch(
+    String path, {
+    Map<String, dynamic>? body,
+    bool auth = true,
+  }) => _send('PATCH', path, body: body, auth: auth);
 
-  Future<dynamic> put(String path, {Map<String, dynamic>? body, bool auth = true}) =>
-      _send('PUT', path, body: body, auth: auth);
+  Future<dynamic> put(
+    String path, {
+    Map<String, dynamic>? body,
+    bool auth = true,
+  }) => _send('PUT', path, body: body, auth: auth);
 
-  Future<dynamic> delete(String path, {bool auth = true}) => _send('DELETE', path, auth: auth);
+  Future<dynamic> delete(String path, {bool auth = true}) =>
+      _send('DELETE', path, auth: auth);
 }

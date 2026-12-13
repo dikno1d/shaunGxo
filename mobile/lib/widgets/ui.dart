@@ -32,7 +32,9 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: border ?? theme.dividerColor.withValues(alpha: 0.7)),
+        border: Border.all(
+          color: border ?? theme.dividerColor.withValues(alpha: 0.7),
+        ),
         boxShadow: color == null && theme.brightness == Brightness.light
             ? [
                 BoxShadow(
@@ -55,7 +57,13 @@ class AppCard extends StatelessWidget {
 }
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(this.title, {super.key, this.action, this.onAction, this.padding});
+  const SectionTitle(
+    this.title, {
+    super.key,
+    this.action,
+    this.onAction,
+    this.padding,
+  });
 
   final String title;
   final String? action;
@@ -71,7 +79,9 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           if (action != null)
@@ -80,9 +90,9 @@ class SectionTitle extends StatelessWidget {
               child: Text(
                 action!,
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: AppColors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
         ],
@@ -115,7 +125,10 @@ class Pill extends StatelessWidget {
     final bg = color ?? theme.colorScheme.surface;
     final fg = textColor ?? theme.colorScheme.onSurface;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: dense ? 10 : 12, vertical: dense ? 5 : 7),
+      padding: EdgeInsets.symmetric(
+        horizontal: dense ? 10 : 12,
+        vertical: dense ? 5 : 7,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999),
@@ -155,13 +168,21 @@ class TrustPill extends StatelessWidget {
       icon: Icons.verified_user_outlined,
       color: dark ? AppColors.mint.withValues(alpha: 0.14) : AppColors.mintSoft,
       textColor: dark ? AppColors.mint : AppColors.mintInk,
-      border: dark ? AppColors.mint.withValues(alpha: 0.32) : Colors.transparent,
+      border: dark
+          ? AppColors.mint.withValues(alpha: 0.32)
+          : Colors.transparent,
     );
   }
 }
 
 class AvatarCircle extends StatelessWidget {
-  const AvatarCircle(this.name, {super.key, this.size = 48, this.dark = false, this.background});
+  const AvatarCircle(
+    this.name, {
+    super.key,
+    this.size = 48,
+    this.dark = false,
+    this.background,
+  });
 
   final String name;
   final double size;
@@ -184,7 +205,9 @@ class AvatarCircle extends StatelessWidget {
       const Color(0xFF2E5FA8),
       const Color(0xFF4338CA),
     ];
-    final idx = name.isEmpty ? 0 : name.codeUnits.fold(0, (a, b) => a + b) % palette.length;
+    final idx = name.isEmpty
+        ? 0
+        : name.codeUnits.fold(0, (a, b) => a + b) % palette.length;
     final bg = background ?? (dark ? AppColors.mint : palette[idx]);
     final fg = background != null || dark ? AppColors.darkBg : fgPalette[idx];
     return Container(
@@ -206,7 +229,13 @@ class AvatarCircle extends StatelessWidget {
 }
 
 class IconBadge extends StatelessWidget {
-  const IconBadge(this.icon, {super.key, this.background, this.color, this.size = 44});
+  const IconBadge(
+    this.icon, {
+    super.key,
+    this.background,
+    this.color,
+    this.size = 44,
+  });
 
   final IconData icon;
   final Color? background;
@@ -259,7 +288,10 @@ class PrimaryButton extends StatelessWidget {
           SizedBox(
             width: 18,
             height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2, color: textColor ?? Colors.white),
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: textColor ?? Colors.white,
+            ),
           )
         else if (icon != null)
           Icon(icon, size: 19, color: textColor ?? Colors.white),
@@ -284,8 +316,12 @@ class PrimaryButton extends StatelessWidget {
         onPressed: loading ? null : onPressed,
         style: FilledButton.styleFrom(
           backgroundColor: color ?? AppColors.primary,
-          disabledBackgroundColor: (color ?? AppColors.primary).withValues(alpha: 0.55),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          disabledBackgroundColor: (color ?? AppColors.primary).withValues(
+            alpha: 0.55,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 18),
         ),
         child: child,
@@ -323,7 +359,9 @@ class GhostButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: fg,
           side: BorderSide(color: fg.withValues(alpha: 0.55), width: 1.3),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 16),
         ),
         child: Row(
@@ -338,7 +376,11 @@ class GhostButton extends StatelessWidget {
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: fg),
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: fg,
+                ),
               ),
             ),
           ],
@@ -370,7 +412,8 @@ class ProgressLine extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value.clamp(0.0, 1.0),
         minHeight: height,
-        backgroundColor: background ?? theme.dividerColor.withValues(alpha: 0.5),
+        backgroundColor:
+            background ?? theme.dividerColor.withValues(alpha: 0.5),
         valueColor: AlwaysStoppedAnimation(color ?? AppColors.primary),
       ),
     );
@@ -378,7 +421,13 @@ class ProgressLine extends StatelessWidget {
 }
 
 class KeyValueRow extends StatelessWidget {
-  const KeyValueRow(this.label, this.value, {super.key, this.mono = false, this.valueColor});
+  const KeyValueRow(
+    this.label,
+    this.value, {
+    super.key,
+    this.mono = false,
+    this.valueColor,
+  });
 
   final String label;
   final String value;
@@ -394,7 +443,12 @@ class KeyValueRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Text(label, style: theme.textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+            child: Text(
+              label,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: AppColors.muted,
+              ),
+            ),
           ),
           const SizedBox(width: 16),
           Flexible(
@@ -404,7 +458,9 @@ class KeyValueRow extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: valueColor,
-                fontFeatures: mono ? const [FontFeature.tabularFigures()] : null,
+                fontFeatures: mono
+                    ? const [FontFeature.tabularFigures()]
+                    : null,
               ),
             ),
           ),
@@ -439,7 +495,11 @@ class EmptyState extends StatelessWidget {
         children: [
           IconBadge(icon, size: 54),
           const SizedBox(height: 14),
-          Text(title, textAlign: TextAlign.center, style: theme.textTheme.titleMedium),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
           if (message != null) ...[
             const SizedBox(height: 6),
             Text(
@@ -480,13 +540,21 @@ class ErrorBanner extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(color: Color(0xFF9B2C2C), fontSize: 13, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                color: Color(0xFF9B2C2C),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           if (onClose != null)
             GestureDetector(
               onTap: onClose,
-              child: const Icon(Icons.close, color: Color(0xFF9B2C2C), size: 16),
+              child: const Icon(
+                Icons.close,
+                color: Color(0xFF9B2C2C),
+                size: 16,
+              ),
             ),
         ],
       ),
@@ -547,10 +615,14 @@ class TagChip extends StatelessWidget {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Theme.of(context).colorScheme.surface,
+          color: selected
+              ? AppColors.primary
+              : Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.primary : Theme.of(context).dividerColor,
+            color: selected
+                ? AppColors.primary
+                : Theme.of(context).dividerColor,
           ),
         ),
         child: Row(
@@ -560,7 +632,10 @@ class TagChip extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 6),
             ],
@@ -569,7 +644,9 @@ class TagChip extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+                color: selected
+                    ? Colors.white
+                    : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -602,7 +679,9 @@ class MiniBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final maxValue = values.isEmpty ? 1.0 : values.reduce((a, b) => a > b ? a : b);
+    final maxValue = values.isEmpty
+        ? 1.0
+        : values.reduce((a, b) => a > b ? a : b);
     return Column(
       children: [
         if (showGrid)
@@ -624,13 +703,22 @@ class MiniBars extends StatelessWidget {
                       children: [
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 350),
-                          height: math.max(3.0, (values[i] / (maxValue == 0 ? 1 : maxValue)) * (height - 4)),
+                          height: math.max(
+                            3.0,
+                            (values[i] / (maxValue == 0 ? 1 : maxValue)) *
+                                (height - 4),
+                          ),
                           decoration: BoxDecoration(
                             color: highlightIndex == i
                                 ? (color ?? AppColors.mint)
                                 : (values[i] > 0
-                                    ? (color ?? AppColors.primary).withValues(alpha: 0.38)
-                                    : (background ?? theme.dividerColor.withValues(alpha: 0.4))),
+                                      ? (color ?? AppColors.primary).withValues(
+                                          alpha: 0.38,
+                                        )
+                                      : (background ??
+                                            theme.dividerColor.withValues(
+                                              alpha: 0.4,
+                                            ))),
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
@@ -652,8 +740,12 @@ class MiniBars extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontSize: 10,
-                      color: highlightIndex == i ? (color ?? AppColors.primary) : null,
-                      fontWeight: highlightIndex == i ? FontWeight.w800 : FontWeight.w500,
+                      color: highlightIndex == i
+                          ? (color ?? AppColors.primary)
+                          : null,
+                      fontWeight: highlightIndex == i
+                          ? FontWeight.w800
+                          : FontWeight.w500,
                     ),
                   ),
                 ),
@@ -682,9 +774,7 @@ class QrPattern extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: CustomPaint(
-        painter: _QrPainter(seed, color ?? AppColors.ink),
-      ),
+      child: CustomPaint(painter: _QrPainter(seed, color ?? AppColors.ink)),
     );
   }
 }
@@ -699,26 +789,45 @@ class _QrPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const grid = 25;
     final cell = size.width / grid;
-    final rand = math.Random(seed.codeUnits.fold<int>(17, (a, b) => a * 31 + b));
+    final rand = math.Random(
+      seed.codeUnits.fold<int>(17, (a, b) => a * 31 + b),
+    );
     final paint = Paint()..color = color;
 
     void finder(int x, int y) {
       paint.style = PaintingStyle.fill;
-      canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell * 7, cell * 7), paint);
+      canvas.drawRect(
+        Rect.fromLTWH(x * cell, y * cell, cell * 7, cell * 7),
+        paint,
+      );
       paint.color = Colors.white;
-      canvas.drawRect(Rect.fromLTWH((x + 1) * cell, (y + 1) * cell, cell * 5, cell * 5), paint);
+      canvas.drawRect(
+        Rect.fromLTWH((x + 1) * cell, (y + 1) * cell, cell * 5, cell * 5),
+        paint,
+      );
       paint.color = color;
-      canvas.drawRect(Rect.fromLTWH((x + 2) * cell, (y + 2) * cell, cell * 3, cell * 3), paint);
+      canvas.drawRect(
+        Rect.fromLTWH((x + 2) * cell, (y + 2) * cell, cell * 3, cell * 3),
+        paint,
+      );
     }
 
     for (var y = 0; y < grid; y++) {
       for (var x = 0; x < grid; x++) {
-        final inFinder = (x < 8 && y < 8) || (x > grid - 9 && y < 8) || (x < 8 && y > grid - 9);
+        final inFinder =
+            (x < 8 && y < 8) ||
+            (x > grid - 9 && y < 8) ||
+            (x < 8 && y > grid - 9);
         if (inFinder) continue;
         if (rand.nextBool()) {
           final inset = cell * (rand.nextDouble() * 0.16);
           canvas.drawRect(
-            Rect.fromLTWH(x * cell + inset, y * cell + inset, cell - inset * 2, cell - inset * 2),
+            Rect.fromLTWH(
+              x * cell + inset,
+              y * cell + inset,
+              cell - inset * 2,
+              cell - inset * 2,
+            ),
             paint,
           );
         }
@@ -730,7 +839,8 @@ class _QrPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_QrPainter oldDelegate) => oldDelegate.seed != seed || oldDelegate.color != color;
+  bool shouldRepaint(_QrPainter oldDelegate) =>
+      oldDelegate.seed != seed || oldDelegate.color != color;
 }
 
 class StatTile extends StatelessWidget {
@@ -764,9 +874,17 @@ class StatTile extends StatelessWidget {
             IconBadge(icon!, size: 36, background: background, color: color),
             const SizedBox(height: 12),
           ],
-          Text(value, style: theme.textTheme.titleLarge?.copyWith(fontSize: 22)),
+          Text(
+            value,
+            style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+          ),
           const SizedBox(height: 3),
-          Text(label, style: theme.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(
+            label,
+            style: theme.textTheme.bodySmall,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ],
       ),
     );
@@ -788,7 +906,11 @@ class AppBottomBar extends StatelessWidget {
   static const _items = [
     (Icons.home_outlined, Icons.home_rounded, 'Home'),
     (Icons.add_circle_outline, Icons.add_circle_rounded, 'Earn'),
-    (Icons.account_balance_wallet_outlined, Icons.account_balance_wallet_rounded, 'Wallet'),
+    (
+      Icons.account_balance_wallet_outlined,
+      Icons.account_balance_wallet_rounded,
+      'Wallet',
+    ),
     (Icons.storefront_outlined, Icons.storefront_rounded, 'Market'),
     (Icons.person_outline, Icons.person_rounded, 'Profile'),
   ];
@@ -799,7 +921,9 @@ class AppBottomBar extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: dark ? AppColors.darkBg : theme.colorScheme.surface,
-        border: Border(top: BorderSide(color: theme.dividerColor.withValues(alpha: 0.7))),
+        border: Border(
+          top: BorderSide(color: theme.dividerColor.withValues(alpha: 0.7)),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -816,10 +940,15 @@ class AppBottomBar extends StatelessWidget {
                       children: [
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 180),
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: i == index
-                                ? (dark ? AppColors.mint.withValues(alpha: 0.14) : AppColors.mintSoft)
+                                ? (dark
+                                      ? AppColors.mint.withValues(alpha: 0.14)
+                                      : AppColors.mintSoft)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(999),
                           ),
@@ -828,7 +957,9 @@ class AppBottomBar extends StatelessWidget {
                             size: 23,
                             color: i == index
                                 ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark ? const Color(0xFF9AA3C0) : AppColors.muted),
+                                : (dark
+                                      ? const Color(0xFF9AA3C0)
+                                      : AppColors.muted),
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -839,7 +970,9 @@ class AppBottomBar extends StatelessWidget {
                             fontWeight: FontWeight.w700,
                             color: i == index
                                 ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark ? const Color(0xFF9AA3C0) : AppColors.muted),
+                                : (dark
+                                      ? const Color(0xFF9AA3C0)
+                                      : AppColors.muted),
                           ),
                         ),
                       ],
@@ -863,7 +996,9 @@ Future<T?> showAppSheet<T>(BuildContext context, Widget child) {
       return Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.9),
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.9,
+          ),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
             child: Column(
@@ -908,4 +1043,5 @@ void showSnack(BuildContext context, String message, {bool error = false}) {
     );
 }
 
-String stateError(AppState state) => state.error ?? 'Something went wrong. Please try again.';
+String stateError(AppState state) =>
+    state.error ?? 'Something went wrong. Please try again.';

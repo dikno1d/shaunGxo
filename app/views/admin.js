@@ -129,7 +129,7 @@ async function adminContent(tab) {
             <span class="k">Escrow across projects</span><span class="v">${fmt(stats.projects.escrowVics)} VIC</span>
           </div>
           <div class="note-list" style="margin-top:12px">
-            <li>Vision verifier: ${stats.ai.geminiConfigured ? 'Gemini configured' : 'not configured'}</li>
+            <li>Vision verifier: ${(stats.ai.providers?.vision || []).join(' + ') || 'not configured'}</li>
             <li>Reasoning verifier: ${stats.ai.deepseekConfigured ? 'DeepSeek configured' : 'not configured'}</li>
             <li>Auto-verify confidence threshold: ${Math.round((stats.ai.confidenceThreshold || 0) * 100)}%</li>
           </div>
@@ -751,16 +751,18 @@ async function adminContent(tab) {
         <div class="card">
           <div class="section-title"><h2>AI stack</h2><span class="hint">runtime config</span></div>
           <div class="kv">
-            <span class="k">Gemini key</span><span class="v">${ai.geminiConfigured ? 'Configured' : 'Not set'}</span>
-            <span class="k">Gemini model</span><span class="v mono small">${esc(ai.geminiModel || '—')}</span>
+            <span class="k">Vision providers</span><span class="v">${(ai.providers?.vision || []).join(' + ') || 'Not configured'}</span>
+            <span class="k">Gemini model</span><span class="v mono small">${esc(ai.geminiModel || '-')}</span>
+            <span class="k">NVIDIA model</span><span class="v mono small">${esc(ai.nvidiaModel || '-')}</span>
+            <span class="k">OpenRouter model</span><span class="v mono small">${esc(ai.openrouterModel || '-')}</span>
+            <span class="k">Zhipu model</span><span class="v mono small">${esc(ai.zhipuModel || '-')}</span>
             <span class="k">DeepSeek key</span><span class="v">${ai.deepseekConfigured ? 'Configured' : 'Not set'}</span>
-            <span class="k">DeepSeek model</span><span class="v mono small">${esc(ai.deepseekModel || '—')}</span>
             <span class="k">AI enabled</span><span class="v">${ai.aiEnabled ? 'Yes' : 'No'}</span>
           </div>
           <div class="note-list" style="margin-top:14px">
-            <li>opencode is the AI coding agent used to build and maintain this platform.</li>
-            <li>Set GEMINI_API_KEY and DEEPSEEK_API_KEY in Render environment variables.</li>
-            <li>Without keys the platform automatically falls back to heuristics.</li>
+            <li>Member photos are checked by a real vision model: Gemini first, then NVIDIA, OpenRouter and Zhipu.</li>
+            <li>Set GEMINI_API_KEY plus GEMINI_MODELS, NVIDIA_API_KEY plus NVIDIA_MODELS, and OPENROUTER_API_KEY plus OPENROUTER_MODELS in Render environment variables.</li>
+            <li>If no vision model is reachable, the action is queued for manual review instead of auto-verified.</li>
           </div>
         </div>
       </div>`;

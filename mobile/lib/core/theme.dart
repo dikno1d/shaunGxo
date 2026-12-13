@@ -40,7 +40,14 @@ class AppTheme {
       onSurface: AppColors.ink,
       error: AppColors.red,
     );
-    return _base(scheme, AppColors.bg, AppColors.ink, AppColors.muted, AppColors.surface, AppColors.line);
+    return _base(
+      scheme,
+      AppColors.bg,
+      AppColors.ink,
+      AppColors.muted,
+      AppColors.surface,
+      AppColors.line,
+    );
   }
 
   static ThemeData dark() {
@@ -92,7 +99,9 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: surface,
         indicatorColor: AppColors.mintSoft,
-        labelTextStyle: WidgetStatePropertyAll(text.labelSmall?.copyWith(fontWeight: FontWeight.w700)),
+        labelTextStyle: WidgetStatePropertyAll(
+          text.labelSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: AppColors.primary, size: 24);
@@ -105,7 +114,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 16,
+        ),
         hintStyle: text.bodyMedium?.copyWith(color: muted),
         labelStyle: text.bodyMedium?.copyWith(color: muted),
         border: OutlineInputBorder(
@@ -141,8 +153,14 @@ class AppTheme {
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontFamily: fontBody, fontSize: 15.5, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: fontBody,
+            fontSize: 15.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -150,14 +168,23 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.primary, width: 1.4),
           minimumSize: const Size.fromHeight(50),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          textStyle: const TextStyle(fontFamily: fontBody, fontSize: 14.5, fontWeight: FontWeight.w700),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: const TextStyle(
+            fontFamily: fontBody,
+            fontSize: 14.5,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(fontFamily: fontBody, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: fontBody,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
@@ -256,12 +283,45 @@ class AppTheme {
         fontWeight: FontWeight.w700,
         color: ink,
       ),
-      bodyLarge: TextStyle(fontFamily: fontBody, fontSize: 16, height: 1.45, color: ink),
-      bodyMedium: TextStyle(fontFamily: fontBody, fontSize: 14, height: 1.45, color: ink),
-      bodySmall: TextStyle(fontFamily: fontBody, fontSize: 12.5, height: 1.4, color: muted),
-      labelLarge: TextStyle(fontFamily: fontBody, fontSize: 14, height: 1.2, fontWeight: FontWeight.w700, color: ink),
-      labelMedium: TextStyle(fontFamily: fontBody, fontSize: 12.5, height: 1.2, fontWeight: FontWeight.w700, color: ink),
-      labelSmall: TextStyle(fontFamily: fontBody, fontSize: 11, height: 1.2, fontWeight: FontWeight.w600, color: muted),
+      bodyLarge: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 16,
+        height: 1.45,
+        color: ink,
+      ),
+      bodyMedium: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 14,
+        height: 1.45,
+        color: ink,
+      ),
+      bodySmall: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 12.5,
+        height: 1.4,
+        color: muted,
+      ),
+      labelLarge: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 14,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        color: ink,
+      ),
+      labelMedium: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 12.5,
+        height: 1.2,
+        fontWeight: FontWeight.w700,
+        color: ink,
+      ),
+      labelSmall: TextStyle(
+        fontFamily: fontBody,
+        fontSize: 11,
+        height: 1.2,
+        fontWeight: FontWeight.w600,
+        color: muted,
+      ),
     );
   }
 }

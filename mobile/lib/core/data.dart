@@ -42,10 +42,15 @@ String fmtVic(num value, {int dp = 2}) {
 String fmtNum(num value, {int dp = 1}) => value.toDouble().toStringAsFixed(dp);
 
 String initials(String name) {
-  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  final parts = name
+      .trim()
+      .split(RegExp(r'\s+'))
+      .where((p) => p.isNotEmpty)
+      .toList();
   if (parts.isEmpty) return 'B';
   if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-  return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
+  return (parts.first.substring(0, 1) + parts.last.substring(0, 1))
+      .toUpperCase();
 }
 
 String timeAgo(String? iso) {
@@ -60,7 +65,20 @@ String timeAgo(String? iso) {
   return '${at.day} ${_months[at.month - 1]}';
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 String shortDate(String? iso) {
   final at = DateTime.tryParse(iso ?? '');
@@ -77,10 +95,18 @@ String trustTier(int score) {
 }
 
 String trustHint(int score) {
-  if (score >= 85) return 'Priority cashback, instant checks, and community moderator rights.';
-  if (score >= 70) return 'Higher cashback limits and faster verification checks.';
-  if (score >= 50) return '${max(0, 70 - score)} points to Trusted: higher cashback limits and faster checks.';
-  if (score >= 30) return '${max(0, 50 - score)} points to Reliable: unlock faster manual review.';
+  if (score >= 85) {
+    return 'Priority cashback, instant checks, and community moderator rights.';
+  }
+  if (score >= 70) {
+    return 'Higher cashback limits and faster verification checks.';
+  }
+  if (score >= 50) {
+    return '${max(0, 70 - score)} points to Trusted: higher cashback limits and faster checks.';
+  }
+  if (score >= 30) {
+    return '${max(0, 50 - score)} points to Reliable: unlock faster manual review.';
+  }
   return 'Verify your identity and log your first action to level up.';
 }
 
