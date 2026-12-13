@@ -59,15 +59,33 @@
 <table align="center">
   <tr>
     <th align="center" width="25%">Member</th>
-    <th align="center" width="25%">Member</th>
-    <th align="center" width="25%">Member</th>
-    <th align="center" width="25%">Member</th>
+    <th align="center" width="25%">ID</th>
+    <th align="center" width="25%">Section</th>
+    <th align="center" width="25%">Team</th>
   </tr>
   <tr>
-    <td align="center"><b>Anukalp Yadav</b><br><sub>Team Trojans</sub></td>
-    <td align="center"><b>Saksham Ojha</b><br><sub>Team Trojans</sub></td>
-    <td align="center"><b>Aditya P. Yadav</b><br><sub>Team Trojans</sub></td>
-    <td align="center"><b>Rosey Sahu</b><br><sub>Team Trojans</sub></td>
+    <td align="center"><b>Anukalp Yadav</b></td>
+    <td align="center"><sub>Sc25-0116</sub></td>
+    <td align="center"><sub>MD2</sub></td>
+    <td align="center"><sub>Team Trojans</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Saksham Ojha</b></td>
+    <td align="center"><sub>Sc25-1656</sub></td>
+    <td align="center"><sub>MK2</sub></td>
+    <td align="center"><sub>Team Trojans</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Aditya Prasad Yadav</b></td>
+    <td align="center"><sub>Sc25-1064</sub></td>
+    <td align="center"><sub>MD2</sub></td>
+    <td align="center"><sub>Team Trojans</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Rosey Sahu</b></td>
+    <td align="center"><sub>Sc25-1409</sub></td>
+    <td align="center"><sub>MG2</sub></td>
+    <td align="center"><sub>Team Trojans</sub></td>
   </tr>
 </table>
 
@@ -480,7 +498,13 @@ Good science keeps receipts. Current state vs. design intent:
 <p align="center"><b>Team TROJANS</b> — built <b>Shaun</b> at the hackathon.</p>
 
 <table align="center">
-  <tr><th align="center">Anukalp Yadav</th><th align="center">Saksham Ojha</th><th align="center">Aditya P. Yadav</th><th align="center">Rosey Sahu</th></tr>
+  <tr><th align="center">Anukalp Yadav</th><th align="center">Saksham Ojha</th><th align="center">Aditya Prasad Yadav</th><th align="center">Rosey Sahu</th></tr>
+  <tr>
+    <td align="center"><sub>Sc25-0116</sub></td><td align="center"><sub>Sc25-1656</sub></td><td align="center"><sub>Sc25-1064</sub></td><td align="center"><sub>Sc25-1409</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Section MD2</sub></td><td align="center"><sub>Section MK2</sub></td><td align="center"><sub>Section MD2</sub></td><td align="center"><sub>Section MG2</sub></td>
+  </tr>
   <tr>
     <td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td>
   </tr>
@@ -503,4 +527,4 @@ Released for hackathon and research purposes. Contact **Team Trojans** before pr
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=120&section=footer&text=Shaun&fontSize=40&fontColor=ffffff&animation=fadeIn" alt="Shaun footer" width="100%">
 </p>
 
-<p align="center"><em>Shaun — verifying real climate action, one human at a time.</em><br><sub>Team Trojans · Anukalp Yadav · Saksham Ojha · Aditya P. Yadav · Rosey Sahu</sub></p>
+<p align="center"><em>Shaun — verifying real climate action, one human at a time.</em><br><sub>Team Trojans · Anukalp Yadav (Sc25-0116, MD2) · Saksham Ojha (Sc25-1656, MK2) · Aditya Prasad Yadav (Sc25-1064, MD2) · Rosey Sahu (Sc25-1409, MG2)</sub></p>
