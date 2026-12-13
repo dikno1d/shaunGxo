@@ -723,8 +723,7 @@ async function adminContent(tab) {
   }
 
   if (tab === 'settings') {
-    const { settings } = await api('/admin/settings');
-    const ai = state.config?.ai || {};
+    const { settings, ai = {} } = await api('/admin/settings');
     return `
       <div class="grid-2 even">
         <div class="card">
@@ -752,16 +751,39 @@ async function adminContent(tab) {
           <div class="section-title"><h2>AI stack</h2><span class="hint">runtime config</span></div>
           <div class="kv">
             <span class="k">Vision providers</span><span class="v">${(ai.providers?.vision || []).join(' + ') || 'Not configured'}</span>
-            <span class="k">Gemini model</span><span class="v mono small">${esc(ai.geminiModel || '-')}</span>
-            <span class="k">NVIDIA model</span><span class="v mono small">${esc(ai.nvidiaModel || '-')}</span>
-            <span class="k">OpenRouter model</span><span class="v mono small">${esc(ai.openrouterModel || '-')}</span>
-            <span class="k">Zhipu model</span><span class="v mono small">${esc(ai.zhipuModel || '-')}</span>
-            <span class="k">DeepSeek key</span><span class="v">${ai.deepseekConfigured ? 'Configured' : 'Not set'}</span>
+            <span class="k">Gemini key</span><span class="v">${settings.aiKeyStatus?.gemini ? 'Configured' : 'Not set'}</span>
+            <span class="k">NVIDIA key</span><span class="v">${settings.aiKeyStatus?.nvidia ? 'Configured' : 'Not set'}</span>
+            <span class="k">OpenRouter key</span><span class="v">${settings.aiKeyStatus?.openrouter ? 'Configured' : 'Not set'}</span>
+            <span class="k">Zhipu key</span><span class="v">${settings.aiKeyStatus?.zhipu ? 'Configured' : 'Not set'}</span>
             <span class="k">AI enabled</span><span class="v">${ai.aiEnabled ? 'Yes' : 'No'}</span>
           </div>
+          <form id="ai-keys-form" style="display:grid;gap:12px;margin-top:16px">
+            <div class="row">
+              <div class="field"><label>Gemini API key</label><input class="input" name="geminiKey" type="password" autocomplete="off" placeholder="${settings.aiKeyStatus?.gemini ? 'Configured - paste to replace' : 'Paste Gemini key'}" /></div>
+              <div class="field"><label>Gemini models</label><input class="input mono small" name="geminiModels" value="${esc((ai.geminiModels || []).join(', '))}" /></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>NVIDIA API key</label><input class="input" name="nvidiaKey" type="password" autocomplete="off" placeholder="${settings.aiKeyStatus?.nvidia ? 'Configured - paste to replace' : 'Paste NVIDIA key'}" /></div>
+              <div class="field"><label>NVIDIA models</label><input class="input mono small" name="nvidiaModels" value="${esc((ai.nvidiaModels || []).join(', '))}" /></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>OpenRouter API key</label><input class="input" name="openrouterKey" type="password" autocomplete="off" placeholder="${settings.aiKeyStatus?.openrouter ? 'Configured - paste to replace' : 'Paste OpenRouter key'}" /></div>
+              <div class="field"><label>OpenRouter models</label><input class="input mono small" name="openrouterModels" value="${esc((ai.openrouterModels || []).join(', '))}" /></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Zhipu API key</label><input class="input" name="zhipuKey" type="password" autocomplete="off" placeholder="${settings.aiKeyStatus?.zhipu ? 'Configured - paste to replace' : 'Paste Zhipu key'}" /></div>
+              <div class="field"><label>Zhipu models</label><input class="input mono small" name="zhipuModels" value="${esc((ai.zhipuModels || []).join(', '))}" /></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>DeepSeek API key (insights)</label><input class="input" name="deepseekKey" type="password" autocomplete="off" placeholder="${settings.aiKeyStatus?.deepseek ? 'Configured - paste to replace' : 'Optional'}" /></div>
+              <div class="field"><label>DeepSeek models</label><input class="input mono small" name="deepseekModels" value="${esc((ai.deepseekModels || []).join(', '))}" /></div>
+            </div>
+            <button class="btn primary" type="submit">Save AI configuration</button>
+            <p class="small muted" style="margin:0">Keys are stored in the Shaun database, used server-side for photo verification, and never sent back to the browser.</p>
+          </form>
           <div class="note-list" style="margin-top:14px">
             <li>Member photos are checked by a real vision model: Gemini first, then NVIDIA, OpenRouter and Zhipu.</li>
-            <li>Set GEMINI_API_KEY plus GEMINI_MODELS, NVIDIA_API_KEY plus NVIDIA_MODELS, and OPENROUTER_API_KEY plus OPENROUTER_MODELS in Render environment variables.</li>
+            <li>Keys and model lists can also come from Render environment variables; keys saved here take effect immediately without a redeploy.</li>
             <li>If no vision model is reachable, the action is queued for manual review instead of auto-verified.</li>
           </div>
         </div>
@@ -1173,6 +1195,26 @@ function bindAdminContent(tab, slot) {
       try {
         await api('/admin/settings', { method: 'PUT', body });
         toast('Settings saved', 'success');
+        refreshView();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+
+    $('#ai-keys-form', slot)?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const body = {};
+      for (const provider of ['gemini', 'nvidia', 'openrouter', 'zhipu', 'deepseek']) {
+        body[`${provider}Key`] = fd.get(`${provider}Key`);
+        body[`${provider}Models`] = fd.get(`${provider}Models`);
+      }
+      try {
+        const res = await api('/admin/ai-keys', { method: 'POST', body });
+        toast(
+          res.saved?.length ? `AI connected: ${res.saved.join(', ')}` : 'AI model lists saved',
+          'success'
+        );
         refreshView();
       } catch (err) {
         toast(err.message, 'error');

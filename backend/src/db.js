@@ -632,6 +632,8 @@ function seed() {
       aiEnabled: config.aiEnabled,
       autoRelease: true,
       aiConfidenceThreshold: config.aiConfidenceThreshold,
+      aiKeys: {},
+      aiModels: {},
       survivalThresholdPct: 75,
       tranches: [30, 30, 40],
       emissionFactors: {
@@ -678,6 +680,12 @@ function ensureShape(target) {
   if (target.settings) {
     if (!target.settings.platformName || target.settings.platformName === 'BioPulse Ledger') {
       target.settings.platformName = 'Shaun';
+    }
+    if (!target.settings.aiKeys || typeof target.settings.aiKeys !== 'object') {
+      target.settings.aiKeys = {};
+    }
+    if (!target.settings.aiModels || typeof target.settings.aiModels !== 'object') {
+      target.settings.aiModels = {};
     }
   }
   if (!Array.isArray(target.kyc) || target.kyc.length === 0) target.kyc = seed().kyc;

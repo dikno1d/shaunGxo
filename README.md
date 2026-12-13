@@ -151,10 +151,12 @@ flowchart LR
 
 1. **Submit proof** — in the Flutter app (or web PWA): pick one of the 6 pathways, add a photo, a ≥8-character description, and the pathway's facts (distance, weight, kWh saved…). `POST /api/actions`.
 2. **AI verification** (`verifyAction()` in `backend/src/ai.js`):
-   - **Gemini (multimodal vision)** looks at the actual image *and* the claim when a key is configured.
-   - If Gemini is unavailable, a **text-LLM fallback chain** runs: DeepSeek → OpenRouter → NVIDIA NIM → Zhipu GLM. If a photo was attached but the text model can't see it, the submission is explicitly flagged `image_unverified`.
+   - **Strict climate scope:** only evidence about climate action, nature, CO2, pollution, waste or the circular economy is accepted. Unrelated photos or claims are rejected with `out_of_scope_topic`, and the same rule is enforced in the heuristic fallback. There is also an admin-only `POST /api/admin/verify-image` dry-run endpoint for testing the verifier.
+   - **Vision chain:** Gemini multimodal vision → NVIDIA Nemotron VL → OpenRouter vision → Zhipu GLM-4V. The first usable verdict wins; results are cached per model with short cooldowns for transient errors. If every vision model fails, the action is flagged `image_unverified` and queued for manual review instead of guessing.
+   - **Text chain (no photo):** DeepSeek → OpenRouter → NVIDIA NIM → Zhipu GLM.
+   - **Runtime keys:** vision keys and model lists can be saved from the operator console **Settings → AI stack**; they are stored server-side and take effect without a redeploy. Environment variables still work and are used as defaults.
    - If **no provider is configured**, a built-in **heuristic** scores description length, image presence and plausible metadata — the app still works as an offline demo.
-   - Every verdict returns structured JSON: `matchesPathway`, `confidence` (0–1), `observations`, `riskFlags`, `suggestedCategory`, `humanReviewNeeded`.
+   - Every verdict returns structured JSON: `inScope`, `matchesPathway`, `confidence` (0–1), `observations`, `riskFlags`, `suggestedCategory`, `humanReviewNeeded`.
 3. **Deterministic scoring** (`computeImpact()` in `backend/src/economics.js`) — clamped, server-side emission factors turn the claim into kg CO₂e and VICs. Models are *forbidden* by prompt from outputting VIC/CO₂ numbers.
 4. **Decision** (`backend/src/routes/actions.js`): auto-verified only if the pathway matches, confidence ≥ threshold (default 0.6), no severe risk flags, and impact > 0. Exact duplicate images are blocked by hash. Low-confidence or flagged actions go to the **admin review queue**; clearly fake ones are rejected and the user's trust score drops.
 5. **Mint & redeem (in-app only)** — verified actions mint VICs from the sponsor pool into your in-app wallet. Tokens are **centralized inside the Shaun system** and can only be spent in the **Redeem section** — claiming rewards, perks, vouchers and products from the app catalogue. Redeemed VICs are burned; **no cashout exists**.
@@ -371,7 +373,7 @@ Create a Blueprint from this repo (`render.yaml`): root directory `backend`, bui
 | `/api/marketplace` | Circular listings (`backend/src/routes/marketplace.js`) |
 | `/api/kyc` | KYC submissions & review (`backend/src/routes/kyc.js`) |
 | `/api/community` | Community posts (`backend/src/routes/community.js`) |
-| `/api/admin` *(auth, admin scope)* | Operator console: accounts, reward fulfilment, verification queue, insights, audit log (`backend/src/routes/admin.js`) |
+| `/api/admin` *(auth, admin scope)* | Operator console: accounts, reward fulfilment, verification queue, AI key management, image-verifier dry run, insights, audit log (`backend/src/routes/admin.js`) |
 
 ---
 

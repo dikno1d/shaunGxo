@@ -158,9 +158,13 @@ router.post('/', authRequired, async (req, res) => {
     if (!impact.vics || impact.vics <= 0) riskFlags.push('zero_impact');
 
     const threshold = Number(db.settings.aiConfidenceThreshold ?? 0.6);
+    const outOfScope = riskFlags.includes('out_of_scope_topic');
     let status = 'pending';
     let decisionReason = '';
-    if (!verification.matchesPathway && verification.confidence < 0.35) {
+    if (outOfScope) {
+      status = 'rejected';
+      decisionReason = 'Out of scope: Shaun only verifies climate, nature, CO2, pollution and circular actions.';
+    } else if (!verification.matchesPathway && verification.confidence < 0.35) {
       status = 'rejected';
       decisionReason = 'Evidence does not match the claimed pathway.';
     } else if (
@@ -239,6 +243,7 @@ router.post('/', authRequired, async (req, res) => {
       action,
       verification: {
         provider: verification.provider,
+        inScope: verification.inScope !== false,
         confidence: verification.confidence,
         matchesPathway: verification.matchesPathway,
         observations: verification.observations,

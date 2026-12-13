@@ -1,5 +1,41 @@
 import { config } from './config.js';
+import { db } from './db.js';
 import { parseDataUrl, round } from './util.js';
+
+const RUNTIME_KEY_FIELDS = {
+  gemini: 'geminiKey',
+  nvidia: 'nvidiaKey',
+  openrouter: 'openrouterKey',
+  zhipu: 'zhipuKey',
+  deepseek: 'deepseekKey',
+};
+
+const RUNTIME_MODEL_FIELDS = {
+  gemini: ['geminiModels', 'geminiModel'],
+  nvidia: ['nvidiaModels', 'nvidiaModel'],
+  openrouter: ['openrouterModels', 'openrouterModel'],
+  zhipu: ['zhipuModels', 'zhipuModel'],
+  deepseek: ['deepseekModels', 'deepseekModel'],
+};
+
+export function hydrateRuntimeAIConfig() {
+  const settings = db?.settings || {};
+  const keys = settings.aiKeys || {};
+  for (const [provider, field] of Object.entries(RUNTIME_KEY_FIELDS)) {
+    const value = typeof keys[provider] === 'string' ? keys[provider].trim() : '';
+    if (value) config[field] = value;
+  }
+  const models = settings.aiModels || {};
+  for (const [provider, [listField, firstField]] of Object.entries(RUNTIME_MODEL_FIELDS)) {
+    const list = Array.isArray(models[provider])
+      ? models[provider].map((m) => String(m).trim()).filter(Boolean).slice(0, 6)
+      : [];
+    if (list.length) {
+      config[listField] = list;
+      config[firstField] = list[0];
+    }
+  }
+}
 
 const PATHWAY_INFO = {
   1: 'Circular Repair & Part Rescue — user repaired a broken appliance/phone/garment/shoe instead of buying new',
@@ -37,7 +73,12 @@ async function fetchWithTimeout(url, options, ms = config.aiTimeoutMs) {
 
 function verificationPrompt({ pathway, description, metadata }) {
   const info = PATHWAY_INFO[pathway] || 'Unknown pathway';
-  return `You are the Shaun Proof-of-Action verifier. Assess whether the submitted evidence plausibly supports the user's claimed climate action.
+  return `You are the Shaun Proof-of-Action verifier. Shaun ONLY accepts evidence about climate action, nature, CO2 reduction, pollution, waste and circular economy.
+
+TOPIC SCOPE (strict):
+- Allowed: recycling, e-waste, repair, refill, low-carbon transport, energy/LPG savings, civic hazards (burning, blocked drains, floods, heat), surplus food rescue, composting, tree/forest/mangrove restoration, biodiversity, pollution, air/water quality, cleanups, sustainable products.
+- NOT allowed: selfies or people photos that do not evidence an action, pets, food unrelated to waste rescue, gadgets/fashion/shopping unrelated to repair/recycling, entertainment, sports, politics, religion, stock/crypto, ads, NSFW, random indoor/outdoor scenes, or any other off-topic content.
+- The image must itself show the claimed climate action or its direct evidence. A caption claiming climate action does not make an unrelated photo valid.
 
 CLAIMED PATHWAY ${pathway}: ${info}
 
@@ -49,18 +90,21 @@ ${JSON.stringify(metadata || {}, null, 2)}
 
 Return ONLY valid JSON with this exact shape:
 {
+  "inScope": true,
+  "scopeReason": "why the evidence is or is not about Shaun's climate theme",
   "matchesPathway": true,
   "pathwayDetected": ${pathway},
   "confidence": 0.0,
   "observations": ["short factual observations about the evidence"],
-  "riskFlags": ["e.g. no_image, vague_description, implausible_values, possible_recycled_image, ocr_unreadable, mismatch"],
+  "riskFlags": ["e.g. no_image, vague_description, implausible_values, possible_recycled_image, ocr_unreadable, mismatch, out_of_scope_topic"],
   "suggestedCategory": "short category label",
   "humanReviewNeeded": false
 }
 
 Rules:
+- First classify TOPIC SCOPE. If the photo or claim is not about climate/nature/CO2/pollution/waste/circular action, set inScope=false, matchesPathway=false, confidence <= 0.05, add "out_of_scope_topic", and humanReviewNeeded=true.
 - Be skeptical: if the image or metadata does not actually evidence the claimed action, set matchesPathway=false and lower confidence.
-- confidence is your honest probability that the action is genuine and matches the pathway (0 to 1).
+- confidence is your honest probability that the action is genuine, in scope, and matches the pathway (0 to 1).
 - Never invent weights, distances, kWh, or prices. Only describe what is visible/claimed.
 - Do not output VIC or CO2 numbers. The server computes those deterministically.
 - Keep observations to at most 4 short strings.`;
@@ -165,7 +209,7 @@ async function callOpenAICompatible(
       {
         role: 'system',
         content:
-          'You are a strict climate-action fraud analyst. Respond with valid JSON only. Never fabricate measurements.',
+          "You are Shaun's strict climate-only verifier. Shaun accepts evidence only about climate action, nature, CO2, pollution, waste and the circular economy. Reject photos or claims about any other topic. Respond with valid JSON only. Never fabricate measurements.",
       },
       { role: 'user', content: userContent },
     ],
@@ -234,8 +278,12 @@ function visionDisabled(label) {
 }
 
 function markVisionFailure(candidate, err) {
-  const status = Number(String(err?.message || '').match(/\b(401|403|404)\b/)?.[1] || 0);
-  const ms = status ? VISION_AUTH_BAD_MS : VISION_BAD_MS;
+  const message = String(err?.message || '');
+  const status = Number(message.match(/\b(401|403|404|429|503)\b/)?.[1] || 0);
+  let ms = VISION_BAD_MS;
+  if (status === 401 || status === 403 || status === 404) ms = VISION_AUTH_BAD_MS;
+  else if (status === 429 || status === 503) ms = 90 * 1000;
+  else if (/abort|timeout/i.test(message)) ms = 60 * 1000;
   visionHealth.set(candidate.label, Date.now() + ms);
 }
 
@@ -259,6 +307,10 @@ async function attemptVision(candidate, perCallMs) {
       visionHealth.delete(candidate.label);
       return result;
     }
+    console.warn(
+      `[ai] vision ${candidate.label} returned unusable JSON:`,
+      String(result.raw || '').slice(0, 160)
+    );
     markVisionFailure(candidate, new Error('invalid_json'));
   } catch (err) {
     console.warn(`[ai] vision ${candidate.label} failed:`, err.message);
@@ -302,18 +354,22 @@ async function tryVisionVerification(input) {
   }
 
   const rest = usable.filter((c) => !preferred || c.label !== preferred.label);
-  const gemini = rest.filter((c) => c.kind === 'gemini');
-  const others = rest.filter((c) => c.kind !== 'gemini');
-
-  const fromGemini = await raceVision(gemini, 12000);
-  if (fromGemini) return fromGemini;
-
-  return raceVision(others, 18000);
+  return raceVision(rest, 22000);
 }
 
+const CLIMATE_HINT_RE =
+  /recycl|waste|trash|litter|plastic|bottle|metal|paper|cardboard|glass|textile|e-?waste|electronic|repair|refill|compost|organic|surplus|rescue|tree|plant|forest|mangrove|bio|nature|wildlife|river|beach|cleanup|clean\s*up|pollut|smog|smoke|burn|flood|drain|heat|energy|electric|kwh|solar|renewable|carbon|\bco2\b|emission|climate|sustain|commut|walk|cycl|bike|bus\b|train|metro|\bev\b|carpool|fuel|petrol|diesel|lpg|water|air\s*quality|hazard|landslide|restor|upcycl|packag|conserve|saving/i;
+
+const OFF_TOPIC_HINT_RE =
+  /\b(selfie|meme|movie|film|music|song|concert|gaming|game|football|cricket|sport|politics|election|religion|prayer|recipe|makeup|fashion|dating|porn|nsfw|nft|crypto|bitcoin|stock|casino|lottery|pet|dog|cat|wedding|birthday)\b/i;
+
 function heuristicVerdict({ pathway, description, metadata, image, flags }) {
-  const words = String(description || '').trim().split(/\s+/).filter(Boolean).length;
+  const text = String(description || '');
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
   const risks = [...flags];
+  const outOfScope =
+    OFF_TOPIC_HINT_RE.test(text) || (words >= 3 && !CLIMATE_HINT_RE.test(text));
+  if (outOfScope) risks.push('out_of_scope_topic');
   let confidence = 0.5;
   if (words >= 8) confidence += 0.1;
   if (words >= 20) confidence += 0.06;
@@ -325,48 +381,69 @@ function heuristicVerdict({ pathway, description, metadata, image, flags }) {
   if (pathway === 7 && Number(metadata?.weightKg) > 0) confidence += 0.08;
   if (words < 5) risks.push('vague_description');
   const imageUnverified = risks.includes('image_unverified');
-  confidence = Math.min(confidence, imageUnverified ? 0.45 : image ? 0.86 : 0.62);
+  confidence = Math.min(
+    confidence,
+    outOfScope ? 0.05 : imageUnverified ? 0.45 : image ? 0.86 : 0.62
+  );
   return {
-    matchesPathway: true,
-    pathwayDetected: pathway,
+    inScope: !outOfScope,
+    matchesPathway: !outOfScope,
+    pathwayDetected: outOfScope ? null : pathway,
     confidence: round(confidence, 2),
     observations: [
-      imageUnverified
-        ? 'Heuristic assessment only - no vision model could read the attached photo.'
-        : 'Heuristic assessment only - no external model configured.',
+      outOfScope
+        ? 'The claim is outside the Shaun climate, nature, CO2 and pollution theme.'
+        : imageUnverified
+          ? 'Heuristic assessment only - no vision model could read the attached photo.'
+          : 'Heuristic assessment only - no external model configured.',
     ],
     riskFlags: [...new Set(risks)],
-    suggestedCategory: String(metadata?.category || metadata?.mode || metadata?.material || pathway),
-    humanReviewNeeded: imageUnverified || confidence < config.aiConfidenceThreshold,
+    suggestedCategory: outOfScope
+      ? 'out_of_scope'
+      : String(metadata?.category || metadata?.mode || metadata?.material || pathway),
+    humanReviewNeeded: outOfScope || imageUnverified || confidence < config.aiConfidenceThreshold,
   };
 }
 
 function normalizeVerdict(data, provider, extraFlags) {
-  const riskFlags = [...new Set([...(Array.isArray(data.riskFlags) ? data.riskFlags : []), ...extraFlags])]
-    .map((f) => String(f).slice(0, 60))
-    .slice(0, 10);
-  const confidence = Math.max(0, Math.min(1, Number(data.confidence) || 0));
+  const rawFlags = [...new Set([...(Array.isArray(data.riskFlags) ? data.riskFlags : []), ...extraFlags])];
+  const outOfScope =
+    data.inScope === false ||
+    rawFlags.some((f) => /out[_\s-]?of[_\s-]?scope|off[_\s-]?topic|non[_\s-]?climate|unrelated/i.test(String(f)));
+  let riskFlags = rawFlags.map((f) => String(f).slice(0, 60));
+  if (outOfScope) riskFlags = [...new Set([...riskFlags, 'out_of_scope_topic'])];
+  riskFlags = riskFlags.slice(0, 10);
+  const rawConfidence = Math.max(0, Math.min(1, Number(data.confidence) || 0));
+  const confidence = outOfScope ? Math.min(rawConfidence, 0.05) : rawConfidence;
+  const observations = (Array.isArray(data.observations) ? data.observations : [])
+    .map((o) => String(o).slice(0, 220))
+    .slice(0, 4);
+  if (outOfScope) {
+    const reason = String(data.scopeReason || '').slice(0, 220);
+    observations.unshift(reason || 'Evidence is outside the Shaun climate scope.');
+  }
   return {
     provider,
-    matchesPathway: data.matchesPathway !== false,
+    inScope: !outOfScope,
+    matchesPathway: !outOfScope && data.matchesPathway !== false,
     pathwayDetected: Number(data.pathwayDetected) || null,
     confidence: round(confidence, 2),
-    observations: (Array.isArray(data.observations) ? data.observations : [])
-      .map((o) => String(o).slice(0, 220))
-      .slice(0, 4),
+    observations: observations.slice(0, 4),
     riskFlags,
     suggestedCategory: String(data.suggestedCategory || '').slice(0, 60),
-    humanReviewNeeded: Boolean(data.humanReviewNeeded) || confidence < config.aiConfidenceThreshold,
+    humanReviewNeeded: outOfScope || Boolean(data.humanReviewNeeded) || confidence < config.aiConfidenceThreshold,
   };
 }
 
 export async function verifyAction(input) {
+  hydrateRuntimeAIConfig();
   const flags = [];
 
   if (config.aiEnabled && input.image) {
     const result = await tryVisionVerification(input);
     if (result) return normalizeVerdict(result.data, result.provider, flags);
     flags.push('image_unverified');
+    return normalizeVerdict(heuristicVerdict({ ...input, flags }), 'heuristic', flags);
   }
 
   const prompt = verificationPrompt(input);
@@ -375,10 +452,7 @@ export async function verifyAction(input) {
     for (const provider of PROVIDERS) {
       if (!provider.key()) continue;
       try {
-        const note = input.image
-          ? `${prompt}\n\nNote: the user attached an image but this text model cannot see it. Be conservative and flag "image_unverified".`
-          : prompt;
-        const result = await callOpenAICompatible(provider, note);
+        const result = await callOpenAICompatible(provider, prompt);
         if (result.data && typeof result.data.confidence === 'number') {
           return normalizeVerdict(result.data, result.provider, flags);
         }
@@ -393,6 +467,7 @@ export async function verifyAction(input) {
 }
 
 export async function deepseekInsights(stats) {
+  hydrateRuntimeAIConfig();
   const prompt = `Analyze this Shaun platform snapshot and produce a concise operational briefing.
 
 SNAPSHOT:

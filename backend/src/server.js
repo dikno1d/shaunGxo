@@ -3,6 +3,7 @@ import cors from 'cors';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config, publicAIConfig, APP_DIR } from './config.js';
+import { hydrateRuntimeAIConfig } from './ai.js';
 import { db, initPersistence, persistenceStatus } from './db.js';
 import { authRequired } from './auth.js';
 import { sponsorCapacity } from './economics.js';
@@ -33,6 +34,7 @@ app.use((req, res, next) => {
 });
 
 app.get('/api/health', (_req, res) => {
+  hydrateRuntimeAIConfig();
   res.json({
     ok: true,
     service: 'shaun',
@@ -113,6 +115,7 @@ app.use((err, _req, res, _next) => {
 await initPersistence();
 
 const server = app.listen(config.port, () => {
+  hydrateRuntimeAIConfig();
   console.log(`[shaun] listening on http://localhost:${config.port}`);
   console.log(`[shaun] AI: ${JSON.stringify(publicAIConfig())}`);
   console.log(`[shaun] persistence: ${JSON.stringify(persistenceStatus())}`);

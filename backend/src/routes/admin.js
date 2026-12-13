@@ -2,12 +2,22 @@ import { Router } from 'express';
 import { db, save, nextId, findUserById, publicUser, audit } from '../db.js';
 import { adminRequired } from '../auth.js';
 import { mintVics, sponsorCapacity, trancheAmount } from '../economics.js';
-import { deepseekInsights } from '../ai.js';
-import { publicAIConfig } from '../config.js';
+import { deepseekInsights, hydrateRuntimeAIConfig, verifyAction } from '../ai.js';
+import { config, publicAIConfig } from '../config.js';
 import { str, toNum, round, clamp, lastNDays } from '../util.js';
 
 const router = Router();
 router.use(adminRequired);
+
+const AI_PROVIDERS = ['gemini', 'nvidia', 'openrouter', 'zhipu', 'deepseek'];
+
+function publicSettings() {
+  const { aiKeys, ...rest } = db.settings;
+  return {
+    ...rest,
+    aiKeyStatus: Object.fromEntries(AI_PROVIDERS.map((id) => [id, Boolean(config[`${id}Key`])])),
+  };
+}
 
 function buildStats() {
   const users = db.users;
@@ -730,7 +740,64 @@ router.get('/token-flow', (req, res) => {
 });
 
 router.get('/settings', (_req, res) => {
-  res.json({ settings: db.settings });
+  res.json({ settings: publicSettings(), ai: publicAIConfig() });
+});
+
+router.post('/ai-keys', (req, res) => {
+  const body = req.body || {};
+  const keys = db.settings.aiKeys || (db.settings.aiKeys = {});
+  const models = db.settings.aiModels || (db.settings.aiModels = {});
+  const saved = [];
+  for (const provider of AI_PROVIDERS) {
+    const rawKey = body[`${provider}Key`];
+    if (typeof rawKey === 'string' && rawKey.trim()) {
+      const value = rawKey.trim().slice(0, 300);
+      keys[provider] = value;
+      config[`${provider}Key`] = value;
+      saved.push(provider);
+    }
+    const rawModels = body[`${provider}Models`];
+    const list = (Array.isArray(rawModels) ? rawModels : String(rawModels || '').split(','))
+      .map((m) => String(m).trim())
+      .filter(Boolean)
+      .slice(0, 6);
+    if (list.length) models[provider] = list;
+  }
+  hydrateRuntimeAIConfig();
+  save();
+  audit(
+    req.user.id,
+    'ai.connect',
+    saved.length ? `AI keys updated: ${saved.join(', ')}` : 'AI model lists updated'
+  );
+  res.json({ ok: true, saved, ai: publicAIConfig(), aiKeyStatus: publicSettings().aiKeyStatus });
+});
+
+router.post('/verify-image', async (req, res) => {
+  const pathway = Number(req.body?.pathway);
+  if (!Number.isInteger(pathway) || pathway < 1 || pathway > 7) {
+    return res.status(400).json({ error: 'Pathway must be between 1 and 7' });
+  }
+  const description = str(req.body?.description, 1200);
+  if (description.length < 8) {
+    return res.status(400).json({ error: 'Describe the claim (at least 8 characters)' });
+  }
+  const image =
+    typeof req.body?.image === 'string' && req.body.image.startsWith('data:image/')
+      ? req.body.image
+      : '';
+  if (image.length > 6_000_000) {
+    return res.status(413).json({ error: 'Image too large' });
+  }
+  const metadata =
+    req.body?.metadata && typeof req.body.metadata === 'object' ? req.body.metadata : {};
+  try {
+    const verdict = await verifyAction({ pathway, description, metadata, image });
+    res.json({ verdict, scope: verdict.inScope === false ? 'out_of_scope' : 'in_scope' });
+  } catch (err) {
+    console.error('[admin] verify-image failed:', err);
+    res.status(500).json({ error: 'AI verification failed' });
+  }
 });
 
 router.put('/settings', (req, res) => {
@@ -762,7 +829,7 @@ router.put('/settings', (req, res) => {
   }
   audit(req.user.id, 'settings.update', 'Platform settings updated');
   save();
-  res.json({ settings: s });
+  res.json({ settings: publicSettings() });
 });
 
 router.get('/audit', (_req, res) => {
@@ -777,7 +844,7 @@ router.get('/audit', (_req, res) => {
 router.get('/export', (_req, res) => {
   const snapshot = {
     exportedAt: new Date().toISOString(),
-    settings: db.settings,
+    settings: publicSettings(),
     users: db.users.map(publicUser),
     actions: db.actions,
     ledger: db.ledger,
