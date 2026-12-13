@@ -36,11 +36,7 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         body: IndexedStack(index: _index, children: pages),
-        bottomNavigationBar: AppBottomBar(
-          index: _index,
-          dark: _index == 1,
-          onChanged: _openTab,
-        ),
+        bottomNavigationBar: AppBottomBar(index: _index, onChanged: _openTab),
       ),
     );
   }

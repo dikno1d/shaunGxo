@@ -31,6 +31,7 @@
 </p>
 
 <p align="center">
+  <a href="#get-the-app--live-site">APK &amp; live site</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#core-features">Core features</a> ·
   <a href="#how-it-works">How it works</a> ·
@@ -82,6 +83,7 @@
 - [How Shaun Encourages Everyone to Use the AI](#how-shaun-encourages-everyone-to-use-the-ai)
 - [Languages and Tech Stack](#languages-and-tech-stack)
 - [Architecture & Repository Map](#architecture--repository-map)
+- [Get the App & Live Site](#get-the-app--live-site)
 - [Quick Start](#quick-start)
 - [API Map](#api-map)
 - [Security & Anti-Cheat](#security--anti-cheat)
@@ -311,6 +313,44 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 
 ---
 
+<a id="get-the-app--live-site" name="get-the-app--live-site"></a>
+## ◆ Get the App & Live Site
+
+### Android APK — location & installation
+
+The prebuilt release APK lives **in this repo** at:
+
+> [`apk/BioPulse-Shaun-release.apk`](apk/BioPulse-Shaun-release.apk) — direct download: **https://github.com/dikno1d/shaunGxo/raw/master/apk/BioPulse-Shaun-release.apk**
+
+It is a release build for **Android 5.0+** (debug-signed for sideloading, so Play Protect may show a warning — tap **Install anyway**) and already points at the live Render API (`https://shaungxo.onrender.com`) — no server setup needed.
+
+**Install steps (Android phone):**
+
+1. Open the download link above on the phone (or copy the APK over via USB/Drive) and tap the file.
+2. If prompted, allow installs from this source: **Settings → Apps → Special access → Install unknown apps → [your browser / Files app] → Allow**.
+3. Tap **Install** → **Open**.
+4. Create a member account in the app with any email, or use the seeded demo member: **`demo@biopulse.earth` / `Demo@123`** (role `user` — the member app rejects admin accounts).
+5. If the free Render instance was asleep, the first login can take 30–60 seconds while it wakes.
+
+### Live web console (Render) — admin login
+
+The deployed site is the **operator-only admin control room** (members use the APK / Flutter app):
+
+> **https://shaungxo.onrender.com**
+
+**Admin login (seeded demo):**
+
+| Field | Value |
+| --- | --- |
+| Email | `admin@biopulse.earth` |
+| Password | `Admin@123` |
+
+> ⚠️ These are the default seeds (`backend/src/config.js`). Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` in the Render dashboard to override them before real production use.
+
+From the control room you can do everything platform-side: review the **verification queue** (approve/reject AI-flagged actions), **ban/suspend users**, fulfil **reward redemptions**, publish **marketplace products**, process the **KYC queue**, read the **AI insights briefing**, manage **AI provider keys**, and inspect the **audit log**. The same console is served locally at `http://localhost:4000` when you run the backend.
+
+---
+
 <a id="quick-start" name="quick-start"></a>
 ## ◆ Quick Start
 
@@ -336,7 +376,7 @@ flutter build web --release                   # -> build/web
 flutter analyze && flutter test               # checks
 ```
 
-- **Prebuilt APK:** [**Shaun release APK**](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build — file keeps its original build name).
+- **Prebuilt APK:** [**Shaun release APK**](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build — file keeps its original build name). See [Get the App & Live Site](#get-the-app--live-site) for the download link, install steps and the live admin console.
 - **UI:** bundled Manrope (body) + Sora (display) fonts with an indigo/cyan theme; no runtime font downloads.
 - The API base URL is baked in as the Render deployment (`https://shaungxo.onrender.com`) and not shown in the UI; rebuild with `--dart-define=API_BASE=...` for a different host.
 - Member accounts only (`role: user`) can sign in to the app; the web panel is operator-only (`scope: admin`). Seeded demo & admin accounts live in `backend/src/db.js` and `backend/.env.example` — **change them before production**.

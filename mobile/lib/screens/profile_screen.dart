@@ -354,7 +354,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Shaun · v1.0.1',
+              'Shaun · v1.1.0',
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall,
             ),

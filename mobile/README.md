@@ -38,6 +38,21 @@ New members create their account in the app. The seeded member demo is
 The app bundles Manrope (body) and Sora (display) fonts and uses an indigo/cyan
 theme; the server address is baked in and cannot be edited in the UI.
 
+## Cycling with live GPS
+
+Select **Cycling** on the Earn tab and tap **Start GPS ride**. The ride screen
+asks for location permission, draws the route on an OpenStreetMap map, and
+tracks distance, moving time and speed. Temperature and rainfall context come
+from `GET /api/satellite/context` and are attached to the claim. The app
+classifies the trip (cycling, walking, motorised) from the speed profile and
+only submits cycling rides; the backend re-checks `rideSource`, `modeDetected`
+and average speed and rejects motorised telemetry. The ride is then verified by
+the normal AI pipeline, and VICs/CO2e are computed server-side.
+
+Location permissions are declared in `android/app/src/main/AndroidManifest.xml`
+(`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`). No background location is
+used - tracking stops when the ride screen closes.
+
 ## Structure
 
 - `lib/core` — API client, theme, data helpers

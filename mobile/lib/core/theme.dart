@@ -1,27 +1,29 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const bg = Color(0xFFF5F6FC);
+  static const bg = Color(0xFFF4F6FB);
   static const surface = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF12162E);
-  static const muted = Color(0xFF68708C);
-  static const line = Color(0xFFE4E7F4);
-  static const primary = Color(0xFF4F46E5);
+  static const ink = Color(0xFF111827);
+  static const muted = Color(0xFF5B6579);
+  static const line = Color(0xFFE1E6F0);
+  static const primary = Color(0xFF4338CA);
   static const primaryDeep = Color(0xFF312E81);
   static const primaryLight = Color(0xFFA5B4FC);
   static const mint = Color(0xFF22D3EE);
   static const mintSoft = Color(0xFFE0F7FC);
   static const mintInk = Color(0xFF0E7490);
-  static const darkBg = Color(0xFF0B1020);
-  static const darkSurface = Color(0xFF141A2F);
-  static const darkLine = Color(0xFF283252);
+  static const darkBg = Color(0xFF0A0F1E);
+  static const darkSurface = Color(0xFF131A2E);
+  static const darkLine = Color(0xFF26314F);
   static const amber = Color(0xFFF59E0B);
   static const amberSoft = Color(0xFFFEF3C7);
   static const purple = Color(0xFF8B5CF6);
   static const purpleSoft = Color(0xFFEDE9FE);
-  static const blue = Color(0xFF3B82F6);
+  static const blue = Color(0xFF2563EB);
   static const blueSoft = Color(0xFFDBEAFE);
-  static const red = Color(0xFFE5484D);
+  static const success = Color(0xFF0F9D58);
+  static const successSoft = Color(0xFFE3F6EC);
+  static const red = Color(0xFFDC2626);
   static const redSoft = Color(0xFFFDE8E8);
 }
 
@@ -104,11 +106,11 @@ class AppTheme {
         ),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.primary, size: 24);
+            return const IconThemeData(color: AppColors.primary, size: 25);
           }
-          return IconThemeData(color: muted, size: 24);
+          return IconThemeData(color: muted, size: 25);
         }),
-        height: 72,
+        height: 76,
         elevation: 0,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -116,7 +118,7 @@ class AppTheme {
         fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 18,
-          vertical: 16,
+          vertical: 17,
         ),
         hintStyle: text.bodyMedium?.copyWith(color: muted),
         labelStyle: text.bodyMedium?.copyWith(color: muted),
@@ -130,7 +132,7 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.primary, width: 1.8),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -138,7 +140,7 @@ class AppTheme {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.red, width: 1.6),
+          borderSide: const BorderSide(color: AppColors.red, width: 1.8),
         ),
       ),
       dividerColor: line,
@@ -152,13 +154,13 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(54),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
             fontFamily: fontBody,
-            fontSize: 15.5,
+            fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -167,13 +169,13 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.primary, width: 1.4),
-          minimumSize: const Size.fromHeight(50),
+          minimumSize: const Size.fromHeight(52),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
           textStyle: const TextStyle(
             fontFamily: fontBody,
-            fontSize: 14.5,
+            fontSize: 15,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -247,15 +249,15 @@ class AppTheme {
       ),
       headlineMedium: TextStyle(
         fontFamily: fontDisplay,
-        fontSize: 23,
+        fontSize: 24,
         height: 1.2,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         letterSpacing: -0.5,
         color: ink,
       ),
       headlineSmall: TextStyle(
         fontFamily: fontDisplay,
-        fontSize: 20,
+        fontSize: 21,
         height: 1.25,
         fontWeight: FontWeight.w600,
         letterSpacing: -0.4,
@@ -263,61 +265,61 @@ class AppTheme {
       ),
       titleLarge: TextStyle(
         fontFamily: fontDisplay,
-        fontSize: 19,
+        fontSize: 20,
         height: 1.25,
-        fontWeight: FontWeight.w600,
+        fontWeight: FontWeight.w700,
         letterSpacing: -0.3,
         color: ink,
       ),
       titleMedium: TextStyle(
         fontFamily: fontDisplay,
-        fontSize: 15.5,
+        fontSize: 16.5,
         height: 1.3,
         fontWeight: FontWeight.w600,
         color: ink,
       ),
       titleSmall: TextStyle(
         fontFamily: fontBody,
-        fontSize: 14,
+        fontSize: 14.5,
         height: 1.3,
         fontWeight: FontWeight.w700,
         color: ink,
       ),
       bodyLarge: TextStyle(
         fontFamily: fontBody,
-        fontSize: 16,
+        fontSize: 16.5,
         height: 1.45,
         color: ink,
       ),
       bodyMedium: TextStyle(
         fontFamily: fontBody,
-        fontSize: 14,
+        fontSize: 15,
         height: 1.45,
         color: ink,
       ),
       bodySmall: TextStyle(
         fontFamily: fontBody,
-        fontSize: 12.5,
+        fontSize: 13,
         height: 1.4,
         color: muted,
       ),
       labelLarge: TextStyle(
         fontFamily: fontBody,
-        fontSize: 14,
+        fontSize: 14.5,
         height: 1.2,
         fontWeight: FontWeight.w700,
         color: ink,
       ),
       labelMedium: TextStyle(
         fontFamily: fontBody,
-        fontSize: 12.5,
+        fontSize: 13,
         height: 1.2,
         fontWeight: FontWeight.w700,
         color: ink,
       ),
       labelSmall: TextStyle(
         fontFamily: fontBody,
-        fontSize: 11,
+        fontSize: 11.5,
         height: 1.2,
         fontWeight: FontWeight.w600,
         color: muted,

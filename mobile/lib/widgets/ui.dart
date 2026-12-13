@@ -918,12 +918,26 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final active = dark ? AppColors.mint : AppColors.primary;
+    final inactive = dark ? const Color(0xFF9AA3C0) : AppColors.muted;
+
     return Container(
+      margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
       decoration: BoxDecoration(
         color: dark ? AppColors.darkBg : theme.colorScheme.surface,
-        border: Border(
-          top: BorderSide(color: theme.dividerColor.withValues(alpha: 0.7)),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: dark
+              ? AppColors.darkLine
+              : theme.dividerColor.withValues(alpha: 0.9),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.ink.withValues(alpha: dark ? 0.3 : 0.08),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: SafeArea(
         top: false,
@@ -935,44 +949,35 @@ class AppBottomBar extends StatelessWidget {
                 Expanded(
                   child: InkWell(
                     onTap: () => onChanged(i),
+                    borderRadius: BorderRadius.circular(20),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
+                          duration: const Duration(milliseconds: 200),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 13,
-                            vertical: 3,
+                            horizontal: 16,
+                            vertical: 5,
                           ),
                           decoration: BoxDecoration(
                             color: i == index
-                                ? (dark
-                                      ? AppColors.mint.withValues(alpha: 0.14)
-                                      : AppColors.mintSoft)
+                                ? active.withValues(alpha: 0.12)
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Icon(
                             i == index ? _items[i].$2 : _items[i].$1,
-                            size: 23,
-                            color: i == index
-                                ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark
-                                      ? const Color(0xFF9AA3C0)
-                                      : AppColors.muted),
+                            size: 24,
+                            color: i == index ? active : inactive,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 4),
                         Text(
                           _items[i].$3,
                           style: TextStyle(
-                            fontSize: 10.5,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: i == index
-                                ? (dark ? AppColors.mint : AppColors.primary)
-                                : (dark
-                                      ? const Color(0xFF9AA3C0)
-                                      : AppColors.muted),
+                            color: i == index ? active : inactive,
                           ),
                         ),
                       ],

@@ -103,6 +103,7 @@ Return ONLY valid JSON with this exact shape:
 
 Rules:
 - First classify TOPIC SCOPE. If the photo or claim is not about climate/nature/CO2/pollution/waste/circular action, set inScope=false, matchesPathway=false, confidence <= 0.05, add "out_of_scope_topic", and humanReviewNeeded=true.
+- For pathway 3 rides with rideSource="gps": treat modeDetected, avgSpeedKmh and durationSec as live telemetry evidence. If telemetry indicates motorised travel (vehicle speeds, modeDetected=vehicle) set matchesPathway=false, confidence <= 0.15 and add "mismatch". Cycling telemetry with plausible speeds supports the claim.
 - Be skeptical: if the image or metadata does not actually evidence the claimed action, set matchesPathway=false and lower confidence.
 - confidence is your honest probability that the action is genuine, in scope, and matches the pathway (0 to 1).
 - Never invent weights, distances, kWh, or prices. Only describe what is visible/claimed.
@@ -358,7 +359,7 @@ async function tryVisionVerification(input) {
 }
 
 const CLIMATE_HINT_RE =
-  /recycl|waste|trash|litter|plastic|bottle|metal|paper|cardboard|glass|textile|e-?waste|electronic|repair|refill|compost|organic|surplus|rescue|tree|plant|forest|mangrove|bio|nature|wildlife|river|beach|cleanup|clean\s*up|pollut|smog|smoke|burn|flood|drain|heat|energy|electric|kwh|solar|renewable|carbon|\bco2\b|emission|climate|sustain|commut|walk|cycl|bike|bus\b|train|metro|\bev\b|carpool|fuel|petrol|diesel|lpg|water|air\s*quality|hazard|landslide|restor|upcycl|packag|conserve|saving/i;
+  /recycl|waste|trash|litter|plastic|bottle|metal|paper|cardboard|glass|textile|e-?waste|electronic|repair|refill|compost|organic|surplus|rescue|tree|plant|forest|mangrove|bio|nature|wildlife|river|beach|cleanup|clean\s*up|pollut|smog|smoke|burn|flood|drain|heat|energy|electric|kwh|solar|renewable|carbon|\bco2\b|emission|climate|sustain|commut|walk|cycl|bike|pedal|ridden|\bride\b|\broutes?\b|gps|telemetry|bus\b|train|metro|\bev\b|carpool|fuel|petrol|diesel|lpg|water|air\s*quality|hazard|landslide|restor|upcycl|packag|conserve|saving/i;
 
 const OFF_TOPIC_HINT_RE =
   /\b(selfie|meme|movie|film|music|song|concert|gaming|game|football|cricket|sport|politics|election|religion|prayer|recipe|makeup|fashion|dating|porn|nsfw|nft|crypto|bitcoin|stock|casino|lottery|pet|dog|cat|wedding|birthday)\b/i;
@@ -376,6 +377,16 @@ function heuristicVerdict({ pathway, description, metadata, image, flags }) {
   if (image) confidence += 0.12;
   else risks.push('no_image');
   if (pathway === 3 && Number(metadata?.distanceKm) > 0) confidence += 0.08;
+  if (pathway === 3 && metadata?.rideSource === 'gps') {
+    const detected = String(metadata.modeDetected || '').toLowerCase();
+    const avgSpeed = Number(metadata.avgSpeedKmh) || 0;
+    if (detected === 'cycling' && avgSpeed >= 6 && avgSpeed <= 35) {
+      confidence += 0.08;
+    } else if (detected === 'vehicle' || avgSpeed > 45) {
+      risks.push('ride_mode_mismatch');
+      confidence -= 0.2;
+    }
+  }
   if (pathway === 4 && Number(metadata?.billDeltaKwh) > 0) confidence += 0.08;
   if (pathway === 6 && Number(metadata?.foodKg) > 0) confidence += 0.08;
   if (pathway === 7 && Number(metadata?.weightKg) > 0) confidence += 0.08;

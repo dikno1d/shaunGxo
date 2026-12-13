@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell.dart';
+import 'screens/splash_screen.dart';
 import 'state/app_state.dart';
 
 void main() {
@@ -16,92 +19,55 @@ void main() {
   );
 }
 
-class ShaunApp extends StatelessWidget {
+class ShaunApp extends StatefulWidget {
   const ShaunApp({super.key});
+
+  @override
+  State<ShaunApp> createState() => _ShaunAppState();
+}
+
+class _ShaunAppState extends State<ShaunApp> {
+  bool _splashHeld = true;
+  Timer? _holdTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _holdTimer = Timer(const Duration(milliseconds: 2600), () {
+      if (mounted) setState(() => _splashHeld = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _holdTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final showSplash = !state.booted || _splashHeld;
+    final Widget home;
+    if (showSplash) {
+      home = const SplashScreen(key: ValueKey('splash'));
+    } else if (state.loggedIn) {
+      home = const AppShell(key: ValueKey('shell'));
+    } else {
+      home = const LoginScreen(key: ValueKey('login'));
+    }
+
     return MaterialApp(
       title: 'Shaun',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: state.themeMode,
-      home: !state.booted
-          ? const _Splash()
-          : state.loggedIn
-          ? const AppShell()
-          : const LoginScreen(),
-    );
-  }
-}
-
-class _Splash extends StatelessWidget {
-  const _Splash();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF0B1020), Color(0xFF1E1B4B), Color(0xFF312E81)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 74,
-                height: 74,
-                decoration: BoxDecoration(
-                  color: AppColors.mint,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: const Icon(
-                  Icons.eco_rounded,
-                  color: AppColors.darkBg,
-                  size: 40,
-                ),
-              ),
-              const SizedBox(height: 18),
-              const Text(
-                'Shaun',
-                style: TextStyle(
-                  fontFamily: AppTheme.fontDisplay,
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.6,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'VERIFIED IMPACT LEDGER',
-                style: TextStyle(
-                  fontFamily: AppTheme.fontBody,
-                  color: AppColors.mint,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2.4,
-                ),
-              ),
-              const SizedBox(height: 26),
-              const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.mint,
-                ),
-              ),
-            ],
-          ),
-        ),
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 480),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: home,
       ),
     );
   }

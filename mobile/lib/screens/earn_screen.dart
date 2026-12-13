@@ -9,11 +9,10 @@ import '../core/theme.dart';
 import '../state/app_state.dart';
 import '../widgets/ui.dart';
 import 'proof_screen.dart';
+import 'ride_screen.dart';
 
 class EarnScreen extends StatefulWidget {
-  const EarnScreen({super.key, this.onHome});
-
-  final VoidCallback? onHome;
+  const EarnScreen({super.key});
 
   @override
   State<EarnScreen> createState() => _EarnScreenState();
@@ -23,6 +22,7 @@ class _Mode {
   const _Mode(
     this.key,
     this.label,
+    this.blurb,
     this.icon,
     this.pathway,
     this.title,
@@ -31,6 +31,7 @@ class _Mode {
 
   final String key;
   final String label;
+  final String blurb;
   final IconData icon;
   final int pathway;
   final String title;
@@ -40,7 +41,8 @@ class _Mode {
 const _modes = [
   _Mode(
     'recycle',
-    'Recycle',
+    'Recycling',
+    'Drop clean recyclables',
     Icons.recycling_rounded,
     7,
     'Verified recycling drop',
@@ -49,6 +51,7 @@ const _modes = [
   _Mode(
     'refill',
     'Refill',
+    'Reuse instead of repack',
     Icons.water_drop_outlined,
     2,
     'Zero-packaging refill',
@@ -57,6 +60,7 @@ const _modes = [
   _Mode(
     'repair',
     'Repair',
+    'Fix it, do not replace it',
     Icons.build_outlined,
     1,
     'Circular repair rescue',
@@ -64,7 +68,8 @@ const _modes = [
   ),
   _Mode(
     'bill',
-    'Bill',
+    'Energy',
+    'Cut kWh and LPG use',
     Icons.bolt_outlined,
     4,
     'Energy bill reduction',
@@ -72,16 +77,17 @@ const _modes = [
   ),
   _Mode(
     'commute',
-    'Commute',
+    'Cycling',
+    'Ride and track with GPS',
     Icons.directions_bike_rounded,
     3,
-    'Low-carbon commute',
+    'GPS cycle commute',
     'Clean Commute',
   ),
 ];
 
 class _EarnScreenState extends State<EarnScreen> {
-  int _modeIndex = 0;
+  int _modeIndex = 4;
   final _description = TextEditingController();
   final _weight = TextEditingController(text: '1.0');
   final _kwh = TextEditingController(text: '5');
@@ -94,6 +100,7 @@ class _EarnScreenState extends State<EarnScreen> {
   String _commuteMode = 'cycle';
   String? _imageData;
   bool _submitting = false;
+  bool _manualCycling = false;
 
   _Mode get _mode => _modes[_modeIndex];
 
@@ -191,6 +198,12 @@ class _EarnScreenState extends State<EarnScreen> {
     }
   }
 
+  Future<void> _startRide() async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const RideScreen()));
+  }
+
   Future<void> _submit(AppState state) async {
     if (_description.text.trim().length < 8) {
       showSnack(
@@ -203,7 +216,7 @@ class _EarnScreenState extends State<EarnScreen> {
     if (_imageData == null) {
       showSnack(
         context,
-        'Add a photo first - the AI verifies your image against the claim.',
+        'Add a proof photo - the AI checks it against your claim.',
         error: true,
       );
       return;
@@ -241,97 +254,122 @@ class _EarnScreenState extends State<EarnScreen> {
     );
   }
 
-  InputDecoration _dark(String label, {Widget? prefix, Widget? suffix}) {
-    return InputDecoration(
-      labelText: label,
-      prefixIcon: prefix,
-      suffixIcon: suffix,
-      filled: true,
-      fillColor: AppColors.darkSurface,
-      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.55)),
-      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.4)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.darkLine),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.mint, width: 1.4),
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.darkLine),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final theme = Theme.of(context);
+    final cycling = _mode.key == 'commute';
+    final showManual = !cycling || _manualCycling;
 
     return Scaffold(
-      backgroundColor: AppColors.darkBg,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
               child: Row(
                 children: [
-                  _RoundDarkButton(
-                    icon: Icons.close_rounded,
-                    onTap:
-                        widget.onHome ?? () => Navigator.of(context).maybePop(),
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text(
-                        'Scan & Earn',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Earn VICs',
+                          style: theme.textTheme.headlineMedium,
                         ),
-                      ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'AI checks every action before credits are minted.',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ),
                   ),
-                  _RoundDarkButton(
-                    icon: Icons.bolt_rounded,
-                    onTap: () => showSnack(
-                      context,
-                      'The Shaun vision AI reads your photo and claim, then credits verified impact.',
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.mintSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.eco_rounded,
+                          size: 16,
+                          color: AppColors.mintInk,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          '${fmtVic(state.balance)} VIC',
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.mintInk,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
-                child: Column(
-                  children: [
-                    _Viewfinder(
-                      mode: _mode,
-                      imageData: _imageData,
-                      onPickGallery: () => _pickImage(ImageSource.gallery),
-                    ),
-                    const SizedBox(height: 18),
-                    SingleChildScrollView(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+                children: [
+                  SizedBox(
+                    height: 106,
+                    child: ListView.separated(
                       scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < _modes.length; i++) ...[
-                            _ModeChip(
-                              mode: _modes[i],
-                              selected: i == _modeIndex,
-                              onTap: () => setState(() => _modeIndex = i),
-                            ),
-                            if (i != _modes.length - 1)
-                              const SizedBox(width: 8),
-                          ],
-                        ],
+                      itemCount: _modes.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (context, i) => _PathwayCard(
+                        mode: _modes[i],
+                        selected: i == _modeIndex,
+                        onTap: () => setState(() {
+                          _modeIndex = i;
+                          _manualCycling = false;
+                        }),
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  if (cycling) ...[
+                    _GpsRideCard(onStart: _startRide),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            _manualCycling
+                                ? 'Manual ride log - add a photo for the AI check.'
+                                : 'Ride is verified live: GPS route + speed + weather.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _manualCycling = !_manualCycling),
+                          child: Text(
+                            _manualCycling ? 'Use GPS instead' : 'Log manually',
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  if (showManual) ...[
+                    _PhotoCard(
+                      imageData: _imageData,
+                      onCamera: () => _pickImage(ImageSource.camera),
+                      onGallery: () => _pickImage(ImageSource.gallery),
+                      onClear: () => setState(() => _imageData = null),
                     ),
                     const SizedBox(height: 14),
                     _EstimateCard(mode: _mode, estimate: _estimate),
@@ -341,79 +379,66 @@ class _EarnScreenState extends State<EarnScreen> {
                     TextField(
                       controller: _description,
                       maxLines: 3,
-                      style: const TextStyle(color: Colors.white, fontSize: 14),
-                      decoration: _dark(
-                        'What did you do? e.g. I recycled these plastic bottles...',
+                      decoration: const InputDecoration(
+                        labelText: 'What did you do?',
+                        hintText:
+                            'e.g. I dropped 3 kg of clean plastic bottles at the ward recycling centre.',
+                        alignLabelWithHint: true,
+                        prefixIcon: Icon(Icons.notes_rounded),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    PrimaryButton(
+                      label: _submitting || state.busy
+                          ? 'AI is verifying your proof...'
+                          : 'Verify with AI',
+                      icon: Icons.auto_awesome_rounded,
+                      loading: _submitting || state.busy,
+                      onPressed: () => _submit(state),
+                    ),
+                    const SizedBox(height: 6),
+                    Center(
+                      child: TextButton.icon(
+                        onPressed: () =>
+                            showAppSheet(context, const _HowItWorks()),
+                        icon: const Icon(Icons.info_outline_rounded, size: 17),
+                        label: const Text('How verification works'),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(24, 14, 24, 10),
-              decoration: const BoxDecoration(
-                color: AppColors.darkBg,
-                border: Border(top: BorderSide(color: AppColors.darkLine)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _RoundDarkButton(
-                          icon: Icons.photo_library_outlined,
-                          onTap: () => _pickImage(ImageSource.gallery),
-                        ),
-                        GestureDetector(
-                          onTap: () => _pickImage(ImageSource.camera),
-                          child: Container(
-                            width: 74,
-                            height: 74,
-                            padding: const EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.mint.withValues(alpha: 0.5),
-                                width: 2.5,
-                              ),
-                            ),
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                color: AppColors.mint,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.camera_alt_rounded,
-                                color: AppColors.darkBg,
-                                size: 28,
-                              ),
-                            ),
+            if (!cycling)
+              Container(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface,
+                  border: Border(top: BorderSide(color: theme.dividerColor)),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      const IconBadge(
+                        Icons.verified_user_outlined,
+                        size: 40,
+                        background: AppColors.mintSoft,
+                        color: AppColors.mintInk,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Photo proof is required. Claims are cross-checked with your history.',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            fontSize: 11.5,
                           ),
                         ),
-                        _RoundDarkButton(
-                          icon: Icons.flip_camera_ios_outlined,
-                          onTap: () => _pickImage(ImageSource.camera),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    PrimaryButton(
-                      label: _submitting || state.busy
-                          ? 'AI is reading your photo...'
-                          : 'Verify with AI',
-                      icon: Icons.arrow_outward_rounded,
-                      loading: _submitting || state.busy,
-                      color: AppColors.mint,
-                      textColor: AppColors.darkBg,
-                      onPressed: () => _submit(state),
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -421,6 +446,7 @@ class _EarnScreenState extends State<EarnScreen> {
   }
 
   Widget _fields() {
+    final theme = Theme.of(context);
     switch (_mode.key) {
       case 'recycle':
         return Row(
@@ -431,14 +457,10 @@ class _EarnScreenState extends State<EarnScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: const TextStyle(color: Colors.white),
                 onChanged: (_) => setState(() {}),
-                decoration: _dark(
-                  'Weight (kg)',
-                  prefix: const Icon(
-                    Icons.scale_outlined,
-                    color: AppColors.mint,
-                  ),
+                decoration: const InputDecoration(
+                  labelText: 'Weight (kg)',
+                  prefixIcon: Icon(Icons.scale_outlined),
                 ),
               ),
             ),
@@ -446,9 +468,7 @@ class _EarnScreenState extends State<EarnScreen> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 initialValue: _material,
-                dropdownColor: AppColors.darkSurface,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-                decoration: _dark('Material'),
+                decoration: const InputDecoration(labelText: 'Material'),
                 items: const [
                   DropdownMenuItem(value: 'plastic', child: Text('Plastic')),
                   DropdownMenuItem(value: 'metal', child: Text('Metal')),
@@ -477,9 +497,9 @@ class _EarnScreenState extends State<EarnScreen> {
           children: [
             DropdownButtonFormField<String>(
               initialValue: _repairCategory,
-              dropdownColor: AppColors.darkSurface,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
-              decoration: _dark('Device or item repaired'),
+              decoration: const InputDecoration(
+                labelText: 'Device or item repaired',
+              ),
               items: const [
                 DropdownMenuItem(
                   value: 'smartphone',
@@ -503,13 +523,9 @@ class _EarnScreenState extends State<EarnScreen> {
             const SizedBox(height: 10),
             TextField(
               controller: _repairShop,
-              style: const TextStyle(color: Colors.white),
-              decoration: _dark(
-                'Repair shop / partner',
-                prefix: const Icon(
-                  Icons.storefront_outlined,
-                  color: AppColors.mint,
-                ),
+              decoration: const InputDecoration(
+                labelText: 'Repair shop / partner',
+                prefixIcon: Icon(Icons.storefront_outlined),
               ),
             ),
           ],
@@ -523,14 +539,10 @@ class _EarnScreenState extends State<EarnScreen> {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                style: const TextStyle(color: Colors.white),
                 onChanged: (_) => setState(() {}),
-                decoration: _dark(
-                  'kWh reduced',
-                  prefix: const Icon(
-                    Icons.bolt_outlined,
-                    color: AppColors.mint,
-                  ),
+                decoration: const InputDecoration(
+                  labelText: 'kWh reduced',
+                  prefixIcon: Icon(Icons.bolt_outlined),
                 ),
               ),
             ),
@@ -538,9 +550,7 @@ class _EarnScreenState extends State<EarnScreen> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 initialValue: _utility,
-                dropdownColor: AppColors.darkSurface,
-                style: const TextStyle(color: Colors.white, fontSize: 14),
-                decoration: _dark('Utility'),
+                decoration: const InputDecoration(labelText: 'Utility'),
                 items: const [
                   DropdownMenuItem(
                     value: 'electricity',
@@ -576,20 +586,21 @@ class _EarnScreenState extends State<EarnScreen> {
                   Expanded(
                     child: GestureDetector(
                       onTap: () => setState(() => _commuteMode = entry.key),
-                      child: Container(
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
                         margin: EdgeInsets.only(
                           right: entry.key == 'carpool' ? 0 : 7,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(
                           color: _commuteMode == entry.key
-                              ? AppColors.mint
-                              : AppColors.darkSurface,
+                              ? AppColors.primary
+                              : theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _commuteMode == entry.key
-                                ? AppColors.mint
-                                : AppColors.darkLine,
+                                ? AppColors.primary
+                                : theme.dividerColor,
                           ),
                         ),
                         child: Column(
@@ -598,18 +609,18 @@ class _EarnScreenState extends State<EarnScreen> {
                               entry.value.$2,
                               size: 21,
                               color: _commuteMode == entry.key
-                                  ? AppColors.darkBg
-                                  : Colors.white70,
+                                  ? Colors.white
+                                  : AppColors.muted,
                             ),
                             const SizedBox(height: 4),
                             Text(
                               entry.value.$1,
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 color: _commuteMode == entry.key
-                                    ? AppColors.darkBg
-                                    : Colors.white70,
+                                    ? Colors.white
+                                    : AppColors.muted,
                               ),
                             ),
                           ],
@@ -628,216 +639,8 @@ class _EarnScreenState extends State<EarnScreen> {
   }
 }
 
-class _RoundDarkButton extends StatelessWidget {
-  const _RoundDarkButton({required this.icon, required this.onTap});
-
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: AppColors.darkSurface,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.darkLine),
-        ),
-        child: Icon(icon, color: Colors.white, size: 20),
-      ),
-    );
-  }
-}
-
-class _Viewfinder extends StatelessWidget {
-  const _Viewfinder({
-    required this.mode,
-    required this.imageData,
-    required this.onPickGallery,
-  });
-
-  final _Mode mode;
-  final String? imageData;
-  final VoidCallback onPickGallery;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 330,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.darkSurface,
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: AppColors.darkLine),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (imageData != null)
-            Image.memory(
-              base64Decode(imageData!.split(',').last),
-              fit: BoxFit.cover,
-            )
-          else
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    mode.icon,
-                    size: 108,
-                    color: AppColors.mint.withValues(alpha: 0.14),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Point at the ${mode.label.toLowerCase()} proof',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.38),
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: CustomPaint(painter: _ViewfinderPainter()),
-            ),
-          ),
-          Positioned(
-            top: 22,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.check_circle_outline_rounded,
-                      size: 16,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      imageData == null
-                          ? '${mode.label} proof · ready'
-                          : '${mode.label} proof · captured',
-                      style: const TextStyle(
-                        color: AppColors.ink,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            left: 20,
-            right: 20,
-            bottom: 20,
-            child: GestureDetector(
-              onTap: onPickGallery,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.darkBg.withValues(alpha: 0.82),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: AppColors.darkLine),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.auto_awesome_rounded,
-                      color: AppColors.mint,
-                      size: 17,
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        imageData == null
-                            ? 'Add a photo for AI verification'
-                            : 'Photo attached - AI will verify it',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const Icon(
-                      Icons.photo_library_outlined,
-                      color: Colors.white54,
-                      size: 17,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ViewfinderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.mint
-      ..strokeWidth = 3.2
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-    const len = 26.0;
-    final corners = [
-      (Offset.zero, const Offset(len, 0), const Offset(0, len)),
-      (
-        Offset(size.width, 0),
-        Offset(size.width - len, 0),
-        Offset(size.width, len),
-      ),
-      (
-        Offset(0, size.height),
-        Offset(len, size.height),
-        Offset(0, size.height - len),
-      ),
-      (
-        Offset(size.width, size.height),
-        Offset(size.width - len, size.height),
-        Offset(size.width, size.height - len),
-      ),
-    ];
-    for (final c in corners) {
-      canvas.drawLine(c.$1, c.$2, paint);
-      canvas.drawLine(c.$1, c.$3, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _ModeChip extends StatelessWidget {
-  const _ModeChip({
+class _PathwayCard extends StatelessWidget {
+  const _PathwayCard({
     required this.mode,
     required this.selected,
     required this.onTap,
@@ -849,35 +652,353 @@ class _ModeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? Colors.white : AppColors.darkSurface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected ? Colors.white : AppColors.darkLine,
+    final theme = Theme.of(context);
+    return SizedBox(
+      width: 138,
+      child: Material(
+        color: selected ? AppColors.primary : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? AppColors.primary : theme.dividerColor,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? Colors.white.withValues(alpha: 0.16)
+                        : AppColors.mintSoft,
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(
+                    mode.icon,
+                    size: 19,
+                    color: selected ? Colors.white : AppColors.mintInk,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  mode.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: selected ? Colors.white : AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  mode.blurb,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected
+                        ? Colors.white.withValues(alpha: 0.72)
+                        : AppColors.muted,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-        child: Row(
-          children: [
-            Icon(
-              mode.icon,
-              size: 16,
-              color: selected ? AppColors.darkBg : Colors.white70,
+      ),
+    );
+  }
+}
+
+class _GpsRideCard extends StatelessWidget {
+  const _GpsRideCard({required this.onStart});
+
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF0E7490)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: AppColors.mint.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.directions_bike_rounded,
+                  color: AppColors.mint,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Cycle. Track. Earn.',
+                      style: TextStyle(
+                        fontFamily: AppTheme.fontDisplay,
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Live GPS + AI + weather proof of pedalling',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const _RidePoint(
+            icon: Icons.route_rounded,
+            title: 'Route map',
+            text: 'Your ride is drawn on the map as you pedal.',
+          ),
+          const SizedBox(height: 8),
+          const _RidePoint(
+            icon: Icons.speed_rounded,
+            title: 'Speed check',
+            text: 'Car and bike speeds are rejected - only cycling earns.',
+          ),
+          const SizedBox(height: 8),
+          const _RidePoint(
+            icon: Icons.cloud_outlined,
+            title: 'Weather context',
+            text: 'Local temperature and rainfall are attached to the claim.',
+          ),
+          const SizedBox(height: 16),
+          PrimaryButton(
+            label: 'Start GPS ride',
+            icon: Icons.play_arrow_rounded,
+            color: AppColors.mint,
+            textColor: AppColors.darkBg,
+            onPressed: onStart,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RidePoint extends StatelessWidget {
+  const _RidePoint({
+    required this.icon,
+    required this.title,
+    required this.text,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 17, color: AppColors.mint),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$title  ',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
+                  ),
+                ),
+                TextSpan(
+                  text: text,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.65),
+                    fontSize: 11.5,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 6),
-            Text(
-              mode.label,
-              style: TextStyle(
-                color: selected ? AppColors.darkBg : Colors.white70,
-                fontWeight: FontWeight.w700,
-                fontSize: 12.5,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhotoCard extends StatelessWidget {
+  const _PhotoCard({
+    required this.imageData,
+    required this.onCamera,
+    required this.onGallery,
+    required this.onClear,
+  });
+
+  final String? imageData;
+  final VoidCallback onCamera;
+  final VoidCallback onGallery;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: theme.dividerColor),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const IconBadge(
+                Icons.photo_camera_outlined,
+                size: 38,
+                background: AppColors.mintSoft,
+                color: AppColors.mintInk,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Proof photo', style: theme.textTheme.titleSmall),
+                    Text(
+                      imageData == null
+                          ? 'Capture the item, drop-off or receipt.'
+                          : 'Photo attached - ready for the AI check.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 11.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (imageData != null)
+                IconButton(
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close_rounded, size: 19),
+                ),
+            ],
+          ),
+          if (imageData != null) ...[
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Image.memory(
+                base64Decode(imageData!.split(',').last),
+                height: 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
               ),
             ),
           ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _PhotoButton(
+                  icon: Icons.camera_alt_rounded,
+                  label: 'Camera',
+                  primary: true,
+                  onTap: onCamera,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _PhotoButton(
+                  icon: Icons.photo_library_outlined,
+                  label: 'Gallery',
+                  onTap: onGallery,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhotoButton extends StatelessWidget {
+  const _PhotoButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: primary ? AppColors.primary : AppColors.bg,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 13),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: primary ? Colors.white : AppColors.ink,
+              ),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: primary ? Colors.white : AppColors.ink,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -895,21 +1016,21 @@ class _EstimateCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+        color: AppColors.mintSoft,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.darkLine),
+        border: Border.all(color: AppColors.mint.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(11),
             decoration: BoxDecoration(
-              color: AppColors.mint.withValues(alpha: 0.13),
+              color: Colors.white.withValues(alpha: 0.8),
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Icon(
               Icons.eco_rounded,
-              color: AppColors.mint,
+              color: AppColors.mintInk,
               size: 22,
             ),
           ),
@@ -921,26 +1042,27 @@ class _EstimateCard extends StatelessWidget {
                 Text(
                   mode.resultLabel,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w800,
                     fontSize: 14,
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
+                const SizedBox(height: 2),
+                const Text(
                   'Live estimate before verification',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 11,
+                    color: AppColors.mintInk,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
           ),
           Text(
-            '≈ ${fmtVic(estimate)} VIC',
+            '${fmtVic(estimate)} VIC',
             style: const TextStyle(
-              color: AppColors.mint,
+              color: AppColors.mintInk,
               fontWeight: FontWeight.w800,
               fontSize: 16,
             ),
@@ -970,12 +1092,13 @@ class _StepperRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       decoration: BoxDecoration(
-        color: AppColors.darkSurface,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.darkLine),
+        border: Border.all(color: theme.dividerColor),
       ),
       child: Row(
         children: [
@@ -983,23 +1106,14 @@ class _StepperRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    fontSize: 12,
-                  ),
-                ),
+                Text(label, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 4),
                 Text(
                   value == value.roundToDouble()
                       ? value.toStringAsFixed(0)
                       : value.toStringAsFixed(1),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
+                  style: theme.textTheme.headlineMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    height: 1,
                   ),
                 ),
               ],
@@ -1008,12 +1122,12 @@ class _StepperRow extends StatelessWidget {
           _StepButton(
             icon: Icons.remove,
             onTap: value - step < min ? null : () => onChanged(value - step),
-            dark: true,
           ),
           const SizedBox(width: 8),
           _StepButton(
             icon: Icons.add,
             onTap: value + step > max ? null : () => onChanged(value + step),
+            primary: true,
           ),
         ],
       ),
@@ -1022,31 +1136,124 @@ class _StepperRow extends StatelessWidget {
 }
 
 class _StepButton extends StatelessWidget {
-  const _StepButton({required this.icon, this.onTap, this.dark = false});
+  const _StepButton({required this.icon, this.onTap, this.primary = false});
 
   final IconData icon;
   final VoidCallback? onTap;
-  final bool dark;
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: dark ? Colors.transparent : Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: dark ? AppColors.darkLine : Colors.transparent,
+    final theme = Theme.of(context);
+    return Material(
+      color: onTap == null
+          ? theme.dividerColor.withValues(alpha: 0.5)
+          : (primary ? AppColors.primary : theme.colorScheme.surface),
+      shape: const CircleBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: onTap == null
+                  ? Colors.transparent
+                  : (primary ? AppColors.primary : theme.dividerColor),
+            ),
+          ),
+          child: Icon(
+            icon,
+            size: 20,
+            color: onTap == null
+                ? AppColors.muted
+                : (primary ? Colors.white : AppColors.ink),
           ),
         ),
-        child: Icon(
-          icon,
-          size: 20,
-          color: dark ? Colors.white.withValues(alpha: 0.7) : AppColors.darkBg,
+      ),
+    );
+  }
+}
+
+class _HowItWorks extends StatelessWidget {
+  const _HowItWorks();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('How verification works', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 6),
+        Text(
+          'Shaun only accepts climate, nature, CO2, pollution, waste and circular economy evidence.',
+          style: theme.textTheme.bodySmall,
         ),
+        const SizedBox(height: 16),
+        const _HowRow(
+          icon: Icons.photo_camera_outlined,
+          title: '1. Attach real evidence',
+          text:
+              'The vision AI reads your photo and rejects unrelated or recycled images.',
+        ),
+        const _HowRow(
+          icon: Icons.gps_fixed_rounded,
+          title: '2. Cycling uses live GPS',
+          text:
+              'Ride tracking checks route, duration and speed. Motorised trips are rejected.',
+        ),
+        const _HowRow(
+          icon: Icons.auto_awesome_rounded,
+          title: '3. Server runs the AI check',
+          text:
+              'Confidence, topic scope and history decide instant verification or review.',
+        ),
+        const _HowRow(
+          icon: Icons.eco_rounded,
+          title: '4. Impact is computed',
+          text:
+              'CO2e and VICs are calculated deterministically - the AI never invents numbers.',
+        ),
+      ],
+    );
+  }
+}
+
+class _HowRow extends StatelessWidget {
+  const _HowRow({required this.icon, required this.title, required this.text});
+
+  final IconData icon;
+  final String title;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconBadge(icon, size: 38),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 2),
+                Text(
+                  text,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

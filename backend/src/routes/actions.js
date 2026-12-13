@@ -32,6 +32,19 @@ function buildMetadata(pathway, body) {
     case 3:
       out.distanceKm = clamp(toNum(m.distanceKm ?? body.distanceKm, 0), 0, 80);
       out.mode = str(m.mode || body.mode, 20).toLowerCase() || 'cycle';
+      out.rideSource = str(m.rideSource, 20).toLowerCase();
+      out.modeDetected = str(m.modeDetected, 20).toLowerCase();
+      out.avgSpeedKmh = clamp(toNum(m.avgSpeedKmh, 0), 0, 120);
+      out.maxSpeedKmh = clamp(toNum(m.maxSpeedKmh, 0), 0, 160);
+      out.durationSec = clamp(toNum(m.durationSec, 0), 0, 8 * 3600);
+      out.routePoints = clamp(toNum(m.routePoints, 0), 0, 5000);
+      if (m.weather && typeof m.weather === 'object') {
+        out.weather = {
+          tempC: clamp(toNum(m.weather.tempC, 0), -30, 60),
+          rainfallMm: clamp(toNum(m.weather.rainfallMm, 0), 0, 5000),
+          source: str(m.weather.source, 30),
+        };
+      }
       break;
     case 4:
       out.billDeltaKwh = clamp(toNum(m.billDeltaKwh ?? body.billDeltaKwh, 0), 0, 500);
@@ -159,11 +172,22 @@ router.post('/', authRequired, async (req, res) => {
 
     const threshold = Number(db.settings.aiConfidenceThreshold ?? 0.6);
     const outOfScope = riskFlags.includes('out_of_scope_topic');
+    const rideModeMismatch =
+      pathway === 3 &&
+      metadata.rideSource === 'gps' &&
+      ((metadata.modeDetected && metadata.modeDetected !== 'cycling') ||
+        metadata.avgSpeedKmh > 45);
+    if (rideModeMismatch && !riskFlags.includes('ride_mode_mismatch')) {
+      riskFlags.push('ride_mode_mismatch');
+    }
     let status = 'pending';
     let decisionReason = '';
     if (outOfScope) {
       status = 'rejected';
       decisionReason = 'Out of scope: Shaun only verifies climate, nature, CO2, pollution and circular actions.';
+    } else if (rideModeMismatch) {
+      status = 'rejected';
+      decisionReason = 'GPS telemetry shows motorised travel. Only pedalled kilometres earn VICs.';
     } else if (!verification.matchesPathway && verification.confidence < 0.35) {
       status = 'rejected';
       decisionReason = 'Evidence does not match the claimed pathway.';
