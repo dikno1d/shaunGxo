@@ -51,7 +51,6 @@ class AppState extends ChangeNotifier {
   bool get isAdmin => strOf(user['role']) == 'admin';
   String get userName => strOf(user['name'], 'Member');
   String get firstName => userName.split(' ').first;
-  String get baseUrl => api.baseUrl;
   double get balance => numOf(user['vicsBalance'] ?? summary['user']?['vicsBalance']);
   int get trust => intOf(user['trustScore'] ?? summary['user']?['trustScore'], 50);
   String get kycStatus => strOf(user['kycStatus'] ?? kyc['kycStatus'], 'unverified');
@@ -66,8 +65,6 @@ class AppState extends ChangeNotifier {
 
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
-    final savedBase = _prefs?.getString('baseUrl');
-    if (savedBase != null && savedBase.isNotEmpty) api.baseUrl = savedBase;
     token = _prefs?.getString('token');
     final savedTheme = _prefs?.getString('themeMode');
     themeMode = switch (savedTheme) {
@@ -99,12 +96,12 @@ class AppState extends ChangeNotifier {
         body: {'email': email.trim(), 'password': password},
       ));
       final profile = asMap(data['user']);
-      if (strOf(profile['role']) == 'admin') {
+      if (strOf(profile['role']) != 'user') {
         token = null;
         user = {};
         api.token = null;
         await _prefs?.remove('token');
-        error = 'Organisation admins sign in on the web control room at ${ApiClient.renderBaseUrl}';
+        error = 'Only member accounts can sign in here. Organisation admins use the web control room at ${ApiClient.renderBaseUrl}';
         busy = false;
         notifyListeners();
         return false;
@@ -135,8 +132,15 @@ class AppState extends ChangeNotifier {
         auth: false,
         body: {'name': name.trim(), 'email': email.trim(), 'password': password, 'source': 'flutter'},
       ));
+      final profile = asMap(data['user']);
+      if (strOf(profile['role']) != 'user') {
+        error = 'Only member accounts can sign in here.';
+        busy = false;
+        notifyListeners();
+        return false;
+      }
       token = strOf(data['token']);
-      user = asMap(data['user']);
+      user = profile;
       api.token = token;
       await _prefs?.setString('token', token ?? '');
       await refreshAll();
@@ -175,13 +179,6 @@ class AppState extends ChangeNotifier {
     tokenFlow = {};
     signups = {};
     await _prefs?.remove('token');
-  }
-
-  Future<void> setBaseUrl(String value) async {
-    api.baseUrl = value;
-    await _prefs?.setString('baseUrl', api.baseUrl);
-    if (loggedIn) await refreshAll();
-    notifyListeners();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

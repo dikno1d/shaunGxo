@@ -233,13 +233,13 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 
 ## Flutter App (members) & Web Admin Panel
 
-The Flutter app is the member/merchant client: proof-of-action upload, VIC wallet, marketplace, community, KYC submission, and profile. **Organisation admins do not sign in through the app** — the app rejects admin accounts and points them to the web control room served by the Render deployment.
+The Flutter app is the member client: create an account in-app, log proof-of-action, use the VIC wallet, marketplace, community, and KYC. **Only member accounts (role `user`) can sign in** — merchants and organisation admins are rejected by the app. Admins use the web control room served by the Render deployment.
 
-The admin org panel ships with the Express backend (`app/` folder) and is served at the Render URL. It includes the KYC queue, manual action verification, signups/acccount controls (ban, suspend, restore), token flow, product updates, community moderation, projects, sponsors, settings, AI insights, and the audit log.
+The admin org panel ships with the Express backend (`app/` folder) and is served at the Render URL. It includes the KYC queue, manual action verification, signups/account controls (ban, suspend, restore), token flow, product updates, community moderation, projects, sponsors, settings, AI insights, and the audit log.
 
 - **Prebuilt APK:** [`apk/BioPulse-Shaun-release.apk`](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build).
 - **App logo:** `mobile/assets/icon/app_icon.png`, applied to Android launcher icons and web PWA icons.
-- **Server URL:** release builds talk to `https://shaungxo.onrender.com` (the Render service defined in `render.yaml`). Debug builds use `localhost:4000` / `10.0.2.2:4000`. Override with `--dart-define=API_BASE=https://your-service.onrender.com` or Profile → server settings.
+- **Server:** the API address is baked into the app as `https://shaungxo.onrender.com` (the Render service in `render.yaml`) and is not shown in the UI. Rebuild with `--dart-define=API_BASE=...` only if you deploy under a different hostname.
 - **MongoDB Atlas:** set `MONGODB_URI` + `MONGODB_DB` in Render env vars (local values live in `envcrediantials/.env`, gitignored). The API persists users, KYC, community, ledger, and audit data to Atlas when configured, with a JSON fallback for offline demos.
 
 ```bash
@@ -263,7 +263,7 @@ npm start          # http://localhost:4000 (PORT env overrides)
 
 **Never-sleep strategy:** the server self-pings `/api/health` using `RENDER_EXTERNAL_URL`, and `.github/workflows/keepalive.yml` pings every 10 minutes. Add the deployed URL as the `RENDER_URL` GitHub Actions secret. Optionally add an UptimeRobot HTTP monitor as a third layer.
 
-Demo accounts: `admin@biopulse.earth / Admin@123` (web control room only), `demo@biopulse.earth / Demo@123` (member app), and `merchant@biopulse.earth / Merchant@123` (marketplace seller). Change these in production.
+Demo/admin accounts: `admin@biopulse.earth / Admin@123` (web control room only) and `demo@biopulse.earth / Demo@123` (member app). New members can also create their own account directly in the app. Change these in production.
 
 ---
 

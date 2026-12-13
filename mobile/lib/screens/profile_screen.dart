@@ -254,11 +254,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text('Help', style: theme.textTheme.titleLarge),
                           const SizedBox(height: 10),
                           Text(
-                            'Demo accounts: member and merchant. Organisation admins review KYC, approve pending actions, suspend or ban accounts, inspect token flow, and update products from the web control room at shaungxo.onrender.com.',
+                            'Create a member account with any email to start logging verified actions. Organisation admins manage KYC, accounts, token flow, and products from the web control room at shaungxo.onrender.com.',
                             style: theme.textTheme.bodyMedium,
                           ),
-                          const SizedBox(height: 12),
-                          KeyValueRow('Server', state.baseUrl),
                         ],
                       ),
                     ),

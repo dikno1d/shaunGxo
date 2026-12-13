@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiException implements Exception {
@@ -19,34 +18,17 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient({String? baseUrl}) : _baseUrl = _clean(baseUrl ?? defaultBaseUrl());
+  ApiClient() : _baseUrl = defaultBaseUrl();
 
   static const renderBaseUrl = 'https://shaungxo.onrender.com';
 
-  String _baseUrl;
+  final String _baseUrl;
   String? token;
   final http.Client _client = http.Client();
-
-  String get baseUrl => _baseUrl;
-
-  set baseUrl(String value) => _baseUrl = _clean(value);
-
-  static String _clean(String value) {
-    var v = value.trim();
-    if (v.isEmpty) return defaultBaseUrl();
-    if (v.endsWith('/')) v = v.substring(0, v.length - 1);
-    if (!v.startsWith('http://') && !v.startsWith('https://')) v = 'http://$v';
-    return v;
-  }
 
   static String defaultBaseUrl() {
     const override = String.fromEnvironment('API_BASE');
     if (override.isNotEmpty) return override;
-    if (kDebugMode) {
-      if (kIsWeb) return 'http://localhost:4000';
-      if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:4000';
-      return 'http://localhost:4000';
-    }
     return renderBaseUrl;
   }
 
@@ -91,7 +73,7 @@ class ApiClient {
       throw ApiException('The server took too long to respond. Check your connection and try again.', 0);
     } catch (e) {
       if (e is ApiException) rethrow;
-      throw ApiException('Cannot reach the BioPulse server at $_baseUrl. Is it running?', 0);
+      throw ApiException('Cannot reach the BioPulse server. Check your connection and try again.', 0);
     }
 
     dynamic data;

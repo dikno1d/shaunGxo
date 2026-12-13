@@ -14,8 +14,8 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _name = TextEditingController();
-  final _email = TextEditingController(text: 'demo@biopulse.earth');
-  final _password = TextEditingController(text: 'Demo@123');
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _register = false;
   bool _obscure = true;
 
@@ -36,50 +36,6 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!ok) {
       final error = state.error ?? 'Sign in failed';
       showSnack(context, error, error: true);
-    }
-  }
-
-  void _fill(String email, String password) {
-    setState(() {
-      _register = false;
-      _email.text = email;
-      _password.text = password;
-    });
-  }
-
-  Future<void> _editServer(AppState state) async {
-    final controller = TextEditingController(text: state.baseUrl);
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Server address'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: controller,
-              decoration: const InputDecoration(labelText: 'API base URL'),
-              keyboardType: TextInputType.url,
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Use your Render URL in production, or http://10.0.2.2:4000 for the Android emulator.',
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (result != null && result.trim().isNotEmpty) {
-      await state.setBaseUrl(result);
-      if (mounted) showSnack(context, 'Server set to ${state.baseUrl}');
     }
   }
 
@@ -211,6 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: _obscure,
                     decoration: InputDecoration(
                       labelText: 'Password',
+                      helperText: _register ? 'At least 8 characters' : null,
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _obscure = !_obscure),
@@ -227,48 +184,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => _submit(state),
                   ),
                   const SizedBox(height: 18),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: theme.dividerColor),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Demo accounts', style: theme.textTheme.labelMedium),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            _DemoChip(
-                              label: 'Member',
-                              onTap: () => _fill('demo@biopulse.earth', 'Demo@123'),
-                            ),
-                            _DemoChip(
-                              label: 'Merchant',
-                              onTap: () => _fill('merchant@biopulse.earth', 'Merchant@123'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Org admins use the web control room at shaungxo.onrender.com.',
-                          style: TextStyle(fontSize: 11, color: AppColors.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextButton.icon(
-                    onPressed: () => _editServer(state),
-                    icon: const Icon(Icons.dns_outlined, size: 17),
-                    label: Text('Server · ${state.baseUrl}', overflow: TextOverflow.ellipsis),
-                  ),
                   Text(
-                    'The mobile app talks directly to the BioPulse website API.',
+                    _register
+                        ? 'Your new member account is created instantly and signs you in.'
+                        : 'Member accounts only. Organisation admins use the web control room.',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall,
                   ),
@@ -308,31 +227,6 @@ class _Tab extends StatelessWidget {
             fontWeight: FontWeight.w700,
             fontSize: 13,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DemoChip extends StatelessWidget {
-  const _DemoChip({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.mintSoft,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: Text(
-          label,
-          style: const TextStyle(color: AppColors.mintInk, fontSize: 12, fontWeight: FontWeight.w700),
         ),
       ),
     );

@@ -1,9 +1,9 @@
 # BioPulse Ledger — Flutter app
 
-Member/merchant client for BioPulse Ledger: verified climate actions, VIC wallet,
-circular marketplace, community feed, KYC, and profile. Talks to the Express API
-in `../backend`. Organisation admins use the web control room served by the
-backend (Render), not this app.
+Member client for BioPulse Ledger: create an account, log verified climate
+actions, use the VIC wallet, circular marketplace, community feed, KYC, and
+profile. Talks to the Express API in `../backend`. Only member accounts
+(role `user`) can sign in; merchants and organisation admins use the web.
 
 ## Run
 
@@ -12,14 +12,12 @@ flutter pub get
 flutter run
 ```
 
-Release builds target `https://shaungxo.onrender.com`; debug builds use
-`http://10.0.2.2:4000` (Android) or `http://localhost:4000`. Override with:
+The API address is baked in as `https://shaungxo.onrender.com` and is not
+shown in the UI. Rebuild with a different host if needed:
 
 ```bash
 flutter run --dart-define=API_BASE=https://your-deployment.onrender.com
 ```
-
-You can also change the server URL from Profile → server settings at runtime.
 
 ## Build
 
@@ -32,9 +30,9 @@ flutter build web --release   # -> build/web
 
 A prebuilt APK is committed at `../apk/BioPulse-Shaun-release.apk`.
 
-Demo accounts: `demo@biopulse.earth / Demo@123` (member),
-`merchant@biopulse.earth / Merchant@123` (seller). Admin org accounts are
-rejected here — sign in on the web control room instead.
+New members create their account in the app. The seeded member demo is
+`demo@biopulse.earth / Demo@123`; the admin account
+(`admin@biopulse.earth / Admin@123`) is for the web control room only.
 
 ## Structure
 
