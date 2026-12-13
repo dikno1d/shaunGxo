@@ -169,18 +169,25 @@ async function adminContent(tab) {
                 <span class="k">Decision</span><span class="v">${esc(a.decisionReason || a.aiReason || '—')}</span>
               </div>
               ${(a.riskFlags || []).length ? `<div class="flags">${a.riskFlags.map((f) => `<span class="pill red plain">${esc(f)}</span>`).join('')}</div>` : ''}
-              ${
-                a.status === 'pending'
-                  ? `<div class="aa-actions">
-                      <input class="input" type="number" min="0.1" step="0.1" value="${a.vics}" data-vics="${a.id}" />
-                      <button class="btn small primary" data-approve="${a.id}">${icon('check')} Approve</button>
-                      <button class="btn small danger" data-reject="${a.id}">${icon('x')} Reject</button>
-                      <button class="btn small danger" data-action-del="${a.id}">${icon('x')} Delete</button>
-                    </div>`
-                  : `<div class="aa-actions">
-                      <button class="btn small danger" data-action-del="${a.id}">${icon('x')} Delete</button>
-                    </div>`
-              }
+              <div class="aa-actions">
+                ${
+                  a.status !== 'verified'
+                    ? `<input class="input" type="number" min="0.1" step="0.1" value="${a.vics}" data-vics="${a.id}" />
+                       <button class="btn small primary" data-approve="${a.id}">${icon('check')} Approve</button>`
+                    : ''
+                }
+                ${
+                  a.status === 'verified'
+                    ? `<button class="btn small danger" data-revoke="${a.id}">${icon('x')} Revoke</button>`
+                    : ''
+                }
+                ${
+                  a.status === 'pending'
+                    ? `<button class="btn small danger" data-reject="${a.id}">${icon('x')} Reject</button>`
+                    : ''
+                }
+                <button class="btn small danger" data-action-del="${a.id}">${icon('x')} Delete</button>
+              </div>
             </div>`
           )
           .join('')
@@ -866,8 +873,31 @@ function bindAdminContent(tab, slot) {
         if (note === null) return;
         btn.disabled = true;
         try {
-          await api('/admin/actions/' + btn.dataset.reject + '/reject', { method: 'POST', body: { note } });
-          toast('Action rejected');
+          const res = await api('/admin/actions/' + btn.dataset.reject + '/reject', { method: 'POST', body: { note } });
+          toast(res.reversedVics ? `Action rejected, ${res.reversedVics} VIC reversed` : 'Action rejected');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+    $$('[data-revoke]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        if (
+          !confirm(
+            'Revoke this verification? The action becomes rejected and its minted VICs and CO2e totals are reversed.'
+          )
+        ) {
+          return;
+        }
+        btn.disabled = true;
+        try {
+          const res = await api('/admin/actions/' + btn.dataset.revoke + '/reject', {
+            method: 'POST',
+            body: { note: 'Verification revoked by admin.' },
+          });
+          toast(res.reversedVics ? `Verification revoked, ${res.reversedVics} VIC reversed` : 'Verification revoked');
           refreshView();
         } catch (err) {
           toast(err.message, 'error');

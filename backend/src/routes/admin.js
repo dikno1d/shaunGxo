@@ -19,6 +19,33 @@ function publicSettings() {
   };
 }
 
+function reverseActionMint(action, user) {
+  const minted = db.ledger.filter(
+    (l) => l.referenceType === 'action' && l.referenceId === action.id && l.type === 'mint'
+  );
+  if (!minted.length) return 0;
+  const reversedVics = round(minted.reduce((s, l) => s + toNum(l.amountVics), 0), 2);
+  if (user) {
+    user.vicsBalance = round(Math.max(0, toNum(user.vicsBalance) - reversedVics), 2);
+    user.totalVicsEarned = round(Math.max(0, toNum(user.totalVicsEarned) - reversedVics), 2);
+    user.totalCo2eSaved = round(
+      Math.max(0, toNum(user.totalCo2eSaved) - toNum(action.co2eKg)),
+      2
+    );
+    let remaining = reversedVics;
+    for (let i = db.sponsors.length - 1; i >= 0 && remaining > 0; i -= 1) {
+      const sponsor = db.sponsors[i];
+      const take = Math.min(toNum(sponsor.allocatedVics), remaining);
+      sponsor.allocatedVics = round(toNum(sponsor.allocatedVics) - take, 2);
+      remaining = round(remaining - take, 2);
+    }
+  }
+  db.ledger = db.ledger.filter(
+    (l) => !(l.referenceType === 'action' && l.referenceId === action.id)
+  );
+  return reversedVics;
+}
+
 function buildStats() {
   const users = db.users;
   const actions = db.actions;
@@ -287,16 +314,23 @@ router.post('/actions/:id/approve', (req, res) => {
 router.post('/actions/:id/reject', (req, res) => {
   const action = db.actions.find((a) => a.id === req.params.id);
   if (!action) return res.status(404).json({ error: 'Action not found' });
-  if (action.status === 'verified') return res.status(400).json({ error: 'Cannot reject a verified action' });
+  const user = findUserById(action.userId);
+  const wasVerified = action.status === 'verified';
+  const reversedVics = wasVerified ? reverseActionMint(action, user) : 0;
   action.status = 'rejected';
   action.reviewedBy = req.user.id;
   action.reviewedAt = new Date().toISOString();
-  action.decisionReason = str(req.body?.note, 240) || 'Rejected by admin after manual review.';
-  const user = findUserById(action.userId);
+  action.decisionReason =
+    str(req.body?.note, 240) ||
+    (wasVerified ? 'Verification revoked by admin.' : 'Rejected by admin after manual review.');
   if (user) user.trustScore = Math.max(0, toNum(user.trustScore) - 4);
-  audit(req.user.id, 'action.reject', `${action.id} rejected`);
+  audit(
+    req.user.id,
+    wasVerified ? 'action.revoke' : 'action.reject',
+    `${action.id} ${wasVerified ? 'verification revoked' : 'rejected'}${reversedVics ? `, reversed ${reversedVics} VIC` : ''}`
+  );
   save();
-  res.json({ action });
+  res.json({ action, reversedVics });
 });
 
 router.delete('/actions/:id', (req, res) => {
@@ -304,29 +338,7 @@ router.delete('/actions/:id', (req, res) => {
   if (idx === -1) return res.status(404).json({ error: 'Action not found' });
   const action = db.actions[idx];
   const user = findUserById(action.userId);
-  const minted = db.ledger.filter(
-    (l) => l.referenceType === 'action' && l.referenceId === action.id && l.type === 'mint'
-  );
-  let reversedVics = 0;
-  if (minted.length && user) {
-    reversedVics = round(minted.reduce((s, l) => s + toNum(l.amountVics), 0), 2);
-    user.vicsBalance = round(Math.max(0, toNum(user.vicsBalance) - reversedVics), 2);
-    user.totalVicsEarned = round(Math.max(0, toNum(user.totalVicsEarned) - reversedVics), 2);
-    user.totalCo2eSaved = round(
-      Math.max(0, toNum(user.totalCo2eSaved) - toNum(action.co2eKg)),
-      2
-    );
-    let remaining = reversedVics;
-    for (let i = db.sponsors.length - 1; i >= 0 && remaining > 0; i -= 1) {
-      const sponsor = db.sponsors[i];
-      const take = Math.min(toNum(sponsor.allocatedVics), remaining);
-      sponsor.allocatedVics = round(toNum(sponsor.allocatedVics) - take, 2);
-      remaining = round(remaining - take, 2);
-    }
-  }
-  db.ledger = db.ledger.filter(
-    (l) => !(l.referenceType === 'action' && l.referenceId === action.id)
-  );
+  const reversedVics = reverseActionMint(action, user);
   db.actions.splice(idx, 1);
   audit(
     req.user.id,
