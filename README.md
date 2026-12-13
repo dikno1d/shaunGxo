@@ -21,6 +21,8 @@
 - [Unintended Consequences & Prevention](#7-unintended-consequences--how-we-prevent-them)
 - [10-Year Global Roadmap & Projected Impact](#8-10-year-global-roadmap--projected-impact-20262036)
 - [Master Summary](#9-master-summary-of-everything)
+- [AI Models & Tooling](#ai-models--tooling)
+- [Tech Stack (Planned)](#tech-stack-planned)
 
 ---
 
@@ -172,11 +174,26 @@ BioPulse Ledger transforms the core vision—a software-only mobile platform whe
 
 ---
 
+## AI Models & Tooling
+
+BioPulse Ledger is built and operated with a multi-model AI stack. Each model is used for the task it performs best, keeping inference cost low and verification accuracy high.
+
+| AI Model / Tool | Role in the Platform | Used For |
+| --- | --- | --- |
+| **Google Gemini** | Multimodal vision + reasoning | Material Passport image analysis, hazard-photo classification, bill/document OCR interpretation, and cross-checking image content against user claims. Handles the heavy multimodal understanding in the Proof-of-Action Verifier. |
+| **DeepSeek** | Reasoning & structured analysis | Carbon factor lookups, emission-calculation reasoning, fraud-signal triage, marketplace matching logic, and generating audit summaries for the satellite escrow engine. |
+| **opencode** | AI coding agent | Used by the development team to scaffold, review, and maintain the codebase, write documentation (including this README), and accelerate prototyping of the AI verification pipelines. |
+
+> **Verification note:** No single model is trusted blindly. All AI outputs pass through deterministic server-side scoring, emission-factor tables, and multi-signal cross-checks before any Verified Impact Credit (VIC) is minted.
+
+---
+
 ## Tech Stack (Planned)
 
 | Layer | Technology |
 | --- | --- |
 | **Client** | Progressive Web App + cross-platform mobile (offline-first) |
+| **AI Models** | Google Gemini (multimodal vision/reasoning), DeepSeek (reasoning & analysis), opencode (AI coding agent) |
 | **Computer Vision** | On-device / server material classifiers, perceptual hashing, embedding similarity search |
 | **Fraud ML** | Sensor-fusion kinematics, EXIF/solar cross-checks, graph anomaly detection, device attestation |
 | **Geospatial & Satellites** | Sentinel-2 NDVI, MODIS LST, NASA POWER, Landsat historical baselines, H3 coarse grids |
