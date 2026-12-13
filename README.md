@@ -66,7 +66,7 @@
     <td align="center"><b>Anukalp Yadav</b><br><sub>Team Trojans</sub></td>
     <td align="center"><b>Saksham Ojha</b><br><sub>Team Trojans</sub></td>
     <td align="center"><b>Aditya P. Yadav</b><br><sub>Team Trojans</sub></td>
-    <td align="center"><b>Rosey Yadav</b><br><sub>Team Trojans</sub></td>
+    <td align="center"><b>Rosey Sahu</b><br><sub>Team Trojans</sub></td>
   </tr>
 </table>
 
@@ -440,7 +440,7 @@ Good science keeps receipts. Current state vs. design intent:
 <p align="center"><b>Team TROJANS</b> — built <b>Shaun</b> at the hackathon.</p>
 
 <table align="center">
-  <tr><th align="center">Anukalp Yadav</th><th align="center">Saksham Ojha</th><th align="center">Aditya P. Yadav</th><th align="center">Rosey Yadav</th></tr>
+  <tr><th align="center">Anukalp Yadav</th><th align="center">Saksham Ojha</th><th align="center">Aditya P. Yadav</th><th align="center">Rosey Sahu</th></tr>
   <tr>
     <td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td><td align="center"><sub>Team Trojans</sub></td>
   </tr>
@@ -463,4 +463,4 @@ Released for hackathon and research purposes. Contact **Team Trojans** before pr
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:6366f1,06b6d4,10b981&height=120&section=footer&text=Shaun&fontSize=40&fontColor=ffffff&animation=fadeIn" alt="Shaun footer" width="100%">
 </p>
 
-<p align="center"><em>Shaun — verifying real climate action, one human at a time.</em><br><sub>Team Trojans · Anukalp Yadav · Saksham Ojha · Aditya P. Yadav · Rosey Yadav</sub></p>
+<p align="center"><em>Shaun — verifying real climate action, one human at a time.</em><br><sub>Team Trojans · Anukalp Yadav · Saksham Ojha · Aditya P. Yadav · Rosey Sahu</sub></p>
