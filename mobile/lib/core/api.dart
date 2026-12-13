@@ -21,6 +21,8 @@ class ApiException implements Exception {
 class ApiClient {
   ApiClient({String? baseUrl}) : _baseUrl = _clean(baseUrl ?? defaultBaseUrl());
 
+  static const renderBaseUrl = 'https://shaungxo.onrender.com';
+
   String _baseUrl;
   String? token;
   final http.Client _client = http.Client();
@@ -40,9 +42,12 @@ class ApiClient {
   static String defaultBaseUrl() {
     const override = String.fromEnvironment('API_BASE');
     if (override.isNotEmpty) return override;
-    if (kIsWeb) return 'http://localhost:4000';
-    if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:4000';
-    return 'http://localhost:4000';
+    if (kDebugMode) {
+      if (kIsWeb) return 'http://localhost:4000';
+      if (defaultTargetPlatform == TargetPlatform.android) return 'http://10.0.2.2:4000';
+      return 'http://localhost:4000';
+    }
+    return renderBaseUrl;
   }
 
   Map<String, String> _headers({bool auth = true}) {

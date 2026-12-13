@@ -248,14 +248,15 @@ class _LoginScreenState extends State<LoginScreen> {
                               onTap: () => _fill('demo@biopulse.earth', 'Demo@123'),
                             ),
                             _DemoChip(
-                              label: 'Admin org',
-                              onTap: () => _fill('admin@biopulse.earth', 'Admin@123'),
-                            ),
-                            _DemoChip(
                               label: 'Merchant',
                               onTap: () => _fill('merchant@biopulse.earth', 'Merchant@123'),
                             ),
                           ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Org admins use the web control room at shaungxo.onrender.com.',
+                          style: TextStyle(fontSize: 11, color: AppColors.muted),
                         ),
                       ],
                     ),

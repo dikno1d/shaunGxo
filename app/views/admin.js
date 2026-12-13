@@ -21,7 +21,12 @@ import {
 const TABS = [
   ['overview', 'Overview'],
   ['actions', 'Action queue'],
+  ['kyc', 'KYC queue'],
+  ['signups', 'Signups'],
   ['users', 'Users'],
+  ['tokens', 'Token flow'],
+  ['products', 'Products'],
+  ['community', 'Community'],
   ['projects', 'Projects'],
   ['sponsors', 'Sponsors'],
   ['settings', 'Settings'],
@@ -206,6 +211,276 @@ async function adminContent(tab) {
                   </tr>`
                 )
                 .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'kyc') {
+    const filter = state.adminKycFilter || 'pending';
+    const { kyc } = await api('/admin/kyc' + (filter === 'all' ? '' : '?status=' + filter));
+    const cards = kyc.length
+      ? kyc
+          .map((k) => {
+            const u = k.user || {};
+            const flags = k.riskFlags || [];
+            const thumb = k.documentFront || k.selfie;
+            return `<div class="admin-action ${k.status === 'pending' ? 'pending' : ''}">
+              <div class="aa-top">
+                <div class="aa-thumb">${thumb ? `<img src="${thumb}" alt="" />` : icon('admin')}</div>
+                <div style="flex:1;min-width:0">
+                  <div class="aa-title">${esc(k.legalName || u.name || 'Submission')}</div>
+                  <div class="aa-meta">${esc(u.email || '')} · ${esc(k.idType || 'ID')} · ${timeAgo(k.createdAt)}</div>
+                  <div class="aa-meta">${statusPill(k.status)} <span class="muted">· ${esc(k.dob || '')}</span></div>
+                </div>
+              </div>
+              <div class="kv">
+                <span class="k">ID number</span><span class="v mono">${esc(k.idNumber || '—')}</span>
+                <span class="k">Address</span><span class="v">${esc(k.address || '—')}</span>
+                ${k.note ? `<span class="k">Review note</span><span class="v">${esc(k.note)}</span>` : ''}
+              </div>
+              ${flags.length ? `<div class="flags">${flags.map((f) => `<span class="pill red plain">${esc(f)}</span>`).join('')}</div>` : ''}
+              ${
+                k.status === 'pending'
+                  ? `<div class="aa-actions">
+                      <button class="btn small primary" data-kyc-approve="${k.id}">${icon('check')} Approve</button>
+                      <button class="btn small danger" data-kyc-reject="${k.id}">${icon('x')} Reject</button>
+                    </div>`
+                  : ''
+              }
+            </div>`;
+          })
+          .join('')
+      : '<div class="empty">No KYC submissions in this bucket.</div>';
+    return `
+      <div class="filter-row" style="margin-bottom:16px">
+        ${['pending', 'approved', 'rejected', 'all']
+          .map((s) => `<button class="filter-chip ${filter === s ? 'active' : ''}" data-kycfilter="${s}">${s}</button>`)
+          .join('')}
+        <span class="small faint" style="align-self:center;margin-left:auto">${kyc.length} submission(s)</span>
+      </div>
+      <div class="admin-grid">${cards}</div>`;
+  }
+
+  if (tab === 'signups') {
+    const data = await api('/admin/signups?days=30');
+    const totals = data.totals || {};
+    const daily = data.daily || [];
+    const recent = data.recent || [];
+    const sources = data.sources || {};
+    const max = Math.max(1, ...daily.map((d) => d.count));
+    const bars = daily
+      .slice(-21)
+      .map(
+        (d) =>
+          `<div title="${esc(d.day)}: ${d.count}" style="flex:1;display:flex;align-items:flex-end"><i style="display:block;width:100%;border-radius:4px 4px 0 0;background:${
+            d.count ? 'var(--emerald-2)' : 'rgba(148,163,184,.25)'
+          };height:${Math.max(4, Math.round((d.count / max) * 80))}px"></i></div>`
+      )
+      .join('');
+    return `
+      <div class="stat-grid" style="margin-bottom:16px">
+        <div class="stat-card"><div class="ic">${icon('users')}</div><div class="k">Total members</div><div class="v">${fmt(totals.total)}</div><div class="d">${fmt(totals.last7)} joined in 7d</div></div>
+        <div class="stat-card"><div class="ic">${icon('plus')}</div><div class="k">Today</div><div class="v">${fmt(totals.today)}</div><div class="d">new signups</div></div>
+        <div class="stat-card"><div class="ic">${icon('admin')}</div><div class="k">KYC pending</div><div class="v">${fmt(totals.kycPending)}</div><div class="d">awaiting review</div></div>
+        <div class="stat-card"><div class="ic">${icon('x')}</div><div class="k">Restricted</div><div class="v">${fmt(totals.banned)}</div><div class="d">${fmt(totals.suspended)} suspended</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-title"><h2>Signups · last 21 days</h2><span class="hint">daily</span></div>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:90px">${bars}</div>
+        <div class="small muted" style="margin-top:10px">Sources: ${
+          Object.entries(sources)
+            .map(([k, v]) => `<span class="pill plain small">${esc(k)}: ${fmt(v)}</span>`)
+            .join(' ') || 'web'
+        }</div>
+      </div>
+      <div class="card tight">
+        <div class="section-title"><h2>Recent signups</h2><span class="hint">${recent.length} newest</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>Joined</th><th>Source</th><th>KYC</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              ${recent
+                .map(
+                  (u) => `<tr>
+                    <td><b>${esc(u.name)}</b><div class="small faint">${esc(u.email)}</div></td>
+                    <td class="small muted">${timeAgo(u.createdAt)}</td>
+                    <td class="small muted">${esc(u.signupSource || 'web')}</td>
+                    <td class="small muted">${esc(u.kycStatus || 'unverified')}</td>
+                    <td>${statusPill(u.status || 'active')}</td>
+                    <td style="white-space:nowrap">
+                      ${
+                        u.status === 'active'
+                          ? `<button class="btn small ghost" data-user-suspend="${u.id}">Suspend 7d</button>
+                             <button class="btn small danger" data-user-ban="${u.id}">Ban</button>`
+                          : `<button class="btn small ghost" data-user-restore="${u.id}">Reactivate</button>`
+                      }
+                    </td>
+                  </tr>`
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'tokens') {
+    const flow = await api('/admin/token-flow?days=30');
+    const t = flow.totals || {};
+    const sp = flow.sponsors || {};
+    const byType = flow.byType || {};
+    const redeemed = flow.redeemedByType || {};
+    const earners = flow.topEarners || [];
+    const spenders = flow.topSpenders || [];
+    const funded = flow.projectsFunded || {};
+    return `
+      <div class="stat-grid" style="margin-bottom:16px">
+        <div class="stat-card"><div class="ic">${icon('bolt')}</div><div class="k">Circulating</div><div class="v">${fmtVic(t.circulating)}</div><div class="d">VIC in wallets</div></div>
+        <div class="stat-card"><div class="ic">${icon('plus')}</div><div class="k">Minted</div><div class="v">${fmtVic(t.minted)}</div><div class="d">all time</div></div>
+        <div class="stat-card"><div class="ic">${icon('money')}</div><div class="k">Redeemed</div><div class="v">${fmtVic(t.redeemed)}</div><div class="d">cashback &amp; rewards</div></div>
+        <div class="stat-card"><div class="ic">${icon('tree')}</div><div class="k">Allocated</div><div class="v">${fmtVic(t.allocated)}</div><div class="d">to restoration</div></div>
+      </div>
+      <div class="grid-2 even" style="margin-bottom:16px">
+        <div class="card">
+          <div class="section-title"><h2>Movement by ledger type</h2><span class="hint">${fmt(t.protocolFees)} VIC fees</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Entries</th><th>VIC</th></tr></thead>
+              <tbody>
+                ${
+                  Object.entries(byType)
+                    .map(
+                      ([k, v]) => `<tr><td class="mono small">${esc(k)}</td><td>${fmt(v.count)}</td><td class="mono">${fmtVic(v.vics)}</td></tr>`
+                    )
+                    .join('') || '<tr><td colspan="3" class="empty">No movement yet.</td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h2>Redemptions</h2><span class="hint">by destination</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Destination</th><th>VIC</th></tr></thead>
+              <tbody>
+                ${
+                  Object.entries(redeemed)
+                    .map(([k, v]) => `<tr><td class="small">${esc(k)}</td><td class="mono">${fmtVic(v)}</td></tr>`)
+                    .join('') || '<tr><td colspan="2" class="empty">No redemptions yet.</td></tr>'
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="kv" style="margin-top:12px">
+            <span class="k">Sponsor committed</span><span class="v mono">${fmtVic(sp.committed)}</span>
+            <span class="k">Sponsor allocated</span><span class="v mono">${fmtVic(sp.allocated)}</span>
+            <span class="k">Sponsor available</span><span class="v mono">${fmtVic(sp.available)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2 even">
+        <div class="card">
+          <div class="section-title"><h2>Top earners</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Member</th><th>Earned</th><th>Balance</th></tr></thead>
+              <tbody>
+                ${earners
+                  .map(
+                    (u, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(u.name)}</td><td class="mono amount-pos">${fmtVic(u.totalVicsEarned)}</td><td class="mono">${fmtVic(u.vicsBalance)}</td></tr>`
+                  )
+                  .join('') || '<tr><td colspan="4" class="empty">No data.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-title"><h2>Top spenders</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Member</th><th>Spent</th></tr></thead>
+              <tbody>
+                ${spenders
+                  .map(
+                    (u, i) => `<tr><td class="muted">${i + 1}</td><td>${esc(u.name)}</td><td class="mono">${fmtVic(u.spentVics)}</td></tr>`
+                  )
+                  .join('') || '<tr><td colspan="3" class="empty">No data.</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+          ${
+            Object.keys(funded).length
+              ? `<div class="kv" style="margin-top:12px">${Object.entries(funded)
+                  .map(([k, v]) => `<span class="k">${esc(k)}</span><span class="v mono">${fmtVic(v)} VIC</span>`)
+                  .join('')}</div>`
+              : ''
+          }
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'products') {
+    const { listings } = await api('/admin/products');
+    return `
+      <div class="card tight">
+        <div class="section-title"><h2>Marketplace products</h2><span class="hint">${listings.length} listings</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Offer</th><th>Seller</th><th>Category</th><th>Price</th><th>VIC bonus</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              ${listings
+                .map(
+                  (l) => `<tr>
+                    <td><b>${esc(l.title)}</b><div class="small faint">${esc((l.description || '').slice(0, 70))}</div></td>
+                    <td class="small muted">${esc(l.seller?.name || 'member')}</td>
+                    <td class="small muted">${esc(l.category || 'general')}</td>
+                    <td><input class="input" type="number" min="0" step="1" value="${l.priceLocal}" data-pprice="${l.id}" style="width:104px;padding:7px 9px;font-size:12px" /></td>
+                    <td><input class="input" type="number" min="0" max="100" step="1" value="${l.vicsBonus}" data-pbonus="${l.id}" style="width:76px;padding:7px 9px;font-size:12px" /></td>
+                    <td>
+                      <select class="select" data-pstatus="${l.id}" style="padding:7px 26px 7px 9px;font-size:12px">
+                        ${['active', 'sold', 'removed', 'removed_by_admin']
+                          .map((s) => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s.replace(/_/g, ' ')}</option>`)
+                          .join('')}
+                      </select>
+                    </td>
+                    <td style="white-space:nowrap">
+                      <button class="btn small primary" data-psave="${l.id}">Save</button>
+                      <button class="btn small danger" data-pdel="${l.id}">Remove</button>
+                    </td>
+                  </tr>`
+                )
+                .join('') || '<tr><td colspan="7" class="empty">No listings yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  if (tab === 'community') {
+    const { posts } = await api('/community');
+    return `
+      <div class="card tight">
+        <div class="section-title"><h2>Community moderation</h2><span class="hint">${posts.length} posts</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Post</th><th>Author</th><th>Tag</th><th>Likes</th><th>Comments</th><th>Posted</th><th></th></tr></thead>
+            <tbody>
+              ${posts
+                .map(
+                  (p) => `<tr>
+                    <td class="small" style="max-width:320px"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.body)}</div></td>
+                    <td class="small muted">${esc(p.authorName || 'Member')}</td>
+                    <td><span class="pill plain small">${esc(p.tag || 'general')}</span></td>
+                    <td class="mono small">${fmt(p.likeCount)}</td>
+                    <td class="mono small">${fmt(p.commentCount)}</td>
+                    <td class="small muted">${timeAgo(p.createdAt)}</td>
+                    <td><button class="btn small danger" data-post-del="${p.id}">Delete</button></td>
+                  </tr>`
+                )
+                .join('') || '<tr><td colspan="7" class="empty">No posts yet.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -469,6 +744,126 @@ function bindAdminContent(tab, slot) {
           refreshView();
         } catch (err) {
           toast(err.message, 'error');
+        }
+      })
+    );
+  }
+
+  if (tab === 'kyc') {
+    $$('[data-kycfilter]', slot).forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.adminKycFilter = btn.dataset.kycfilter;
+        refreshView();
+      })
+    );
+    $$('[data-kyc-approve]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        try {
+          await api('/admin/kyc/' + btn.dataset.kycApprove + '/approve', { method: 'POST', body: { note: '' } });
+          toast('KYC approved', 'success');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+    $$('[data-kyc-reject]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const note = prompt('Reason for rejection?', 'Documents unclear — please resubmit.');
+        if (note === null) return;
+        btn.disabled = true;
+        try {
+          await api('/admin/kyc/' + btn.dataset.kycReject + '/reject', { method: 'POST', body: { note } });
+          toast('KYC rejected');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+  }
+
+  if (tab === 'signups') {
+    const updateUser = async (id, body, message) => {
+      try {
+        await api('/admin/users/' + id, { method: 'PATCH', body });
+        toast(message, 'success');
+        refreshView();
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    };
+    $$('[data-user-suspend]', slot).forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const reason = prompt('Reason for 7-day suspension?', 'Policy review');
+        if (reason === null) return;
+        updateUser(btn.dataset.userSuspend, { status: 'suspended', suspendedDays: 7, reason }, 'Account suspended for 7 days');
+      })
+    );
+    $$('[data-user-ban]', slot).forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const reason = prompt('Reason for permanent ban?', 'Fraud or repeated abuse');
+        if (reason === null) return;
+        updateUser(btn.dataset.userBan, { status: 'banned', reason }, 'Account banned');
+      })
+    );
+    $$('[data-user-restore]', slot).forEach((btn) =>
+      btn.addEventListener('click', () => updateUser(btn.dataset.userRestore, { status: 'active' }, 'Account reactivated'))
+    );
+  }
+
+  if (tab === 'products') {
+    $$('[data-psave]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.psave;
+        const price = Number($('[data-pprice="' + id + '"]', slot)?.value);
+        const bonus = Number($('[data-pbonus="' + id + '"]', slot)?.value);
+        const status = $('[data-pstatus="' + id + '"]', slot)?.value;
+        btn.disabled = true;
+        try {
+          await api('/admin/products/' + id, {
+            method: 'PATCH',
+            body: { priceLocal: price, vicsBonus: bonus, status },
+          });
+          toast('Product updated', 'success');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+    $$('[data-pdel]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        if (!confirm('Remove this listing from the marketplace?')) return;
+        btn.disabled = true;
+        try {
+          await api('/marketplace/' + btn.dataset.pdel, { method: 'DELETE' });
+          toast('Listing removed by admin');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
+        }
+      })
+    );
+  }
+
+  if (tab === 'community') {
+    $$('[data-post-del]', slot).forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        if (!confirm('Delete this community post?')) return;
+        btn.disabled = true;
+        try {
+          await api('/community/' + btn.dataset.postDel, { method: 'DELETE' });
+          toast('Post deleted');
+          refreshView();
+        } catch (err) {
+          toast(err.message, 'error');
+          btn.disabled = false;
         }
       })
     );

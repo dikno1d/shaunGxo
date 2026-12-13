@@ -5,7 +5,6 @@ import '../core/data.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
 import '../widgets/ui.dart';
-import 'admin/admin_home.dart';
 import 'kyc_screen.dart';
 import 'proof_screen.dart';
 import 'trust_screen.dart';
@@ -103,46 +102,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            if (state.isAdmin) ...[
-              AppCard(
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const AdminHome()),
-                ),
-                color: AppColors.primary,
-                border: AppColors.primary,
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(11),
-                      decoration: BoxDecoration(
-                        color: AppColors.mint.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.mint, size: 23),
-                    ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Admin org panel',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'KYC review · manual verification · bans · token flow',
-                            style: TextStyle(color: Colors.white70, fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.arrow_forward_ios_rounded, color: AppColors.mint, size: 14),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-            ],
             Text('Account', style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             AppCard(
@@ -295,7 +254,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text('Help', style: theme.textTheme.titleLarge),
                           const SizedBox(height: 10),
                           Text(
-                            'Demo accounts: member, merchant, and admin. Use the admin org panel to review KYC, approve pending actions, suspend or ban accounts, inspect token flow, and update products.',
+                            'Demo accounts: member and merchant. Organisation admins review KYC, approve pending actions, suspend or ban accounts, inspect token flow, and update products from the web control room at shaungxo.onrender.com.',
                             style: theme.textTheme.bodyMedium,
                           ),
                           const SizedBox(height: 12),

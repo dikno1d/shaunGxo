@@ -98,8 +98,19 @@ class AppState extends ChangeNotifier {
         auth: false,
         body: {'email': email.trim(), 'password': password},
       ));
+      final profile = asMap(data['user']);
+      if (strOf(profile['role']) == 'admin') {
+        token = null;
+        user = {};
+        api.token = null;
+        await _prefs?.remove('token');
+        error = 'Organisation admins sign in on the web control room at ${ApiClient.renderBaseUrl}';
+        busy = false;
+        notifyListeners();
+        return false;
+      }
       token = strOf(data['token']);
-      user = asMap(data['user']);
+      user = profile;
       api.token = token;
       await _prefs?.setString('token', token ?? '');
       await refreshAll();

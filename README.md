@@ -231,18 +231,21 @@ render.yaml         Render Blueprint (free plan, rootDir: backend)
 .github/workflows/  Scheduled keep-alive ping for the Render service
 ```
 
-## Flutter App (Android + Web)
+## Flutter App (members) & Web Admin Panel
 
-The Flutter client mirrors the reference designs and talks to the same Express API. It covers the member journey (proof-of-action upload, VIC wallet, marketplace, community) and the admin org panel (KYC review, manual verification, signups/ban/suspend, token flow, product updates).
+The Flutter app is the member/merchant client: proof-of-action upload, VIC wallet, marketplace, community, KYC submission, and profile. **Organisation admins do not sign in through the app** — the app rejects admin accounts and points them to the web control room served by the Render deployment.
+
+The admin org panel ships with the Express backend (`app/` folder) and is served at the Render URL. It includes the KYC queue, manual action verification, signups/acccount controls (ban, suspend, restore), token flow, product updates, community moderation, projects, sponsors, settings, AI insights, and the audit log.
 
 - **Prebuilt APK:** [`apk/BioPulse-Shaun-release.apk`](apk/BioPulse-Shaun-release.apk) (Android 5.0+, release build).
 - **App logo:** `mobile/assets/icon/app_icon.png`, applied to Android launcher icons and web PWA icons.
-- **Server URL:** defaults to `http://10.0.2.2:4000` on Android and `http://localhost:4000` on web; override with `--dart-define=API_BASE=https://your-api.onrender.com` or from Profile → server settings.
+- **Server URL:** release builds talk to `https://shaungxo.onrender.com` (the Render service defined in `render.yaml`). Debug builds use `localhost:4000` / `10.0.2.2:4000`. Override with `--dart-define=API_BASE=https://your-service.onrender.com` or Profile → server settings.
+- **MongoDB Atlas:** set `MONGODB_URI` + `MONGODB_DB` in Render env vars (local values live in `envcrediantials/.env`, gitignored). The API persists users, KYC, community, ledger, and audit data to Atlas when configured, with a JSON fallback for offline demos.
 
 ```bash
 cd mobile
 flutter pub get
-flutter run                                   # device/emulator
+flutter run                                   # device/emulator (local API)
 flutter build apk --release                  # -> build/app/outputs/flutter-apk/
 flutter build web --release                  # -> build/web
 flutter analyze && flutter test              # checks
@@ -256,11 +259,11 @@ npm install
 npm start          # http://localhost:4000 (PORT env overrides)
 ```
 
-**Render (free plan):** create a Blueprint from this repo (`render.yaml`) or a Web Service with root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`. Add secrets (`MONGODB_URI`, `JWT_SECRET`, AI keys, admin credentials) in the Render dashboard.
+**Render (free plan):** create a Blueprint from this repo (`render.yaml`) or a Web Service with root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`. Add secrets (`MONGODB_URI`, `JWT_SECRET`, AI keys, admin credentials) in the Render dashboard. Render serves both the API and the PWA/admin control room, so `https://shaungxo.onrender.com` is the single URL the app and admins use.
 
 **Never-sleep strategy:** the server self-pings `/api/health` using `RENDER_EXTERNAL_URL`, and `.github/workflows/keepalive.yml` pings every 10 minutes. Add the deployed URL as the `RENDER_URL` GitHub Actions secret. Optionally add an UptimeRobot HTTP monitor as a third layer.
 
-Demo accounts: `admin@biopulse.earth / Admin@123` (org panel), `demo@biopulse.earth / Demo@123` (member), and `merchant@biopulse.earth / Merchant@123` (marketplace seller). Change these in production.
+Demo accounts: `admin@biopulse.earth / Admin@123` (web control room only), `demo@biopulse.earth / Demo@123` (member app), and `merchant@biopulse.earth / Merchant@123` (marketplace seller). Change these in production.
 
 ---
 

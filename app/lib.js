@@ -4,6 +4,7 @@ export const state = {
   authMode: 'login',
   adminTab: 'overview',
   adminActionFilter: 'all',
+  adminKycFilter: 'pending',
   lastInsights: null,
 };
 

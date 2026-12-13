@@ -1,8 +1,9 @@
 # BioPulse Ledger — Flutter app
 
-Cross-platform client for BioPulse Ledger: verified climate actions, VIC wallet,
-circular marketplace, community feed, KYC, and the admin org panel. Talks to the
-Express API in `../backend`.
+Member/merchant client for BioPulse Ledger: verified climate actions, VIC wallet,
+circular marketplace, community feed, KYC, and profile. Talks to the Express API
+in `../backend`. Organisation admins use the web control room served by the
+backend (Render), not this app.
 
 ## Run
 
@@ -11,8 +12,8 @@ flutter pub get
 flutter run
 ```
 
-The API base URL defaults to `http://10.0.2.2:4000` on Android and
-`http://localhost:4000` elsewhere. Override it with:
+Release builds target `https://shaungxo.onrender.com`; debug builds use
+`http://10.0.2.2:4000` (Android) or `http://localhost:4000`. Override with:
 
 ```bash
 flutter run --dart-define=API_BASE=https://your-deployment.onrender.com
@@ -31,14 +32,14 @@ flutter build web --release   # -> build/web
 
 A prebuilt APK is committed at `../apk/BioPulse-Shaun-release.apk`.
 
-Demo accounts: `admin@biopulse.earth / Admin@123` (org panel),
-`demo@biopulse.earth / Demo@123` (member),
-`merchant@biopulse.earth / Merchant@123` (seller).
+Demo accounts: `demo@biopulse.earth / Demo@123` (member),
+`merchant@biopulse.earth / Merchant@123` (seller). Admin org accounts are
+rejected here — sign in on the web control room instead.
 
 ## Structure
 
 - `lib/core` — API client, theme, data helpers
-- `lib/state` — `AppState` store for member and admin flows
+- `lib/state` — `AppState` store for member flows
 - `lib/widgets` — shared UI kit
-- `lib/screens` — member screens plus `screens/admin/*`
+- `lib/screens` — member screens (admin screens retained for the web console build)
 - `assets/icon` — app logo master artwork
